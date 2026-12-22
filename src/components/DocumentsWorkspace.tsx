@@ -342,7 +342,7 @@ export function DocumentsWorkspace({ documents, onDocumentsChange }: DocumentsWo
                 value={transcriptTitle}
                 onChange={(e) => setTranscriptTitle(e.target.value)}
                 placeholder="Optional transcript title"
-                className="h-9 w-44 rounded-lg border border-lab-strong bg-lab-surface px-3 text-xs text-neutral-900 outline-none focus-accent border-lab dark:text-neutral-100"
+                className="h-9 w-full sm:w-48 rounded-lg border border-lab-strong bg-lab-surface px-3 text-xs text-lab placeholder:text-lab-subtle outline-none focus-accent"
               />
               {recording ? (
                 <button
@@ -472,15 +472,15 @@ export function DocumentsWorkspace({ documents, onDocumentsChange }: DocumentsWo
 
         <div className="grid grid-cols-1 gap-6 lg:grid-cols-12 items-start">
           {/* Library */}
-          <div className="rounded-xl border border-lab bg-lab-surface overflow-hidden lg:col-span-5">
-            <div className="flex items-center gap-2 border-b border-lab px-3 py-2.5">
-              <Search className="h-4 w-4 shrink-0 text-neutral-400" />
+          <div className="flex max-h-72 lg:max-h-[calc(100dvh-16rem)] flex-col rounded-xl border border-lab bg-lab-surface overflow-hidden lg:col-span-5">
+            <div className="flex shrink-0 items-center gap-2 border-b border-lab px-3 py-2.5">
+              <Search className="h-4 w-4 shrink-0 text-lab-subtle" />
               <input
                 type="search"
                 value={search}
                 onChange={(e) => setSearch(e.target.value)}
                 placeholder="Search library..."
-                className="w-full bg-transparent text-sm outline-none"
+                className="w-full bg-transparent text-sm text-lab placeholder:text-lab-subtle outline-none"
               />
             </div>
             {filtered.length === 0 ? (
@@ -488,17 +488,17 @@ export function DocumentsWorkspace({ documents, onDocumentsChange }: DocumentsWo
                 No documents yet. Upload a file, import a URL, or create one.
               </div>
             ) : (
-              <ul className="divide-y divide-lab">
+              <ul className="flex-1 overflow-y-auto divide-y divide-lab">
                 {filtered.map((doc) => (
                   <li key={doc.id}>
                     <button
                       type="button"
                       onClick={() => setSelectedId(doc.id)}
                       className={`w-full px-4 py-3 text-left transition-colors ${
- selected?.id === doc.id
- ? 'bg-accent-soft'
- : 'hover-lab'
- }`}
+                        selected?.id === doc.id
+                          ? 'bg-accent-soft'
+                          : 'hover-lab'
+                      }`}
                     >
                       <p className="truncate text-sm font-medium text-lab">
                         {doc.title}
@@ -615,7 +615,7 @@ export function DocumentsWorkspace({ documents, onDocumentsChange }: DocumentsWo
                 </div>
               </section>
             ) : (
-              <div className="rounded-xl border border-lab bg-lab-surface p-10 text-center text-sm text-neutral-500 dark:text-neutral-400">
+              <div className="rounded-xl border border-lab bg-lab-surface p-10 text-center text-sm text-lab-subtle">
                 Select a document to inspect, analyze, or export as PDF.
               </div>
             )}

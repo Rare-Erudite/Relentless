@@ -53,7 +53,7 @@ export function AuthModal({ open, onClose, onAuthenticated }: AuthModalProps) {
         if (e.target === e.currentTarget) onClose();
       }}
     >
-      <div className="w-full max-w-md rounded-2xl border border-lab bg-lab-surface p-6 shadow-xl">
+      <div className="w-full max-w-md max-h-[92dvh] overflow-y-auto rounded-2xl border border-lab bg-lab-surface p-5 sm:p-6 shadow-xl">
         <div className="flex items-start justify-between gap-4">
           <div>
             <h2 id="rare-auth-title" className="text-lg font-semibold text-lab">
@@ -66,7 +66,7 @@ export function AuthModal({ open, onClose, onAuthenticated }: AuthModalProps) {
           <button
             type="button"
             onClick={onClose}
-            className="flex h-10 w-10 shrink-0 items-center justify-center rounded-lg text-neutral-500 transition-colors hover-lab hover:text-lab"
+            className="flex h-10 w-10 shrink-0 items-center justify-center rounded-lg text-lab-subtle transition-colors hover-lab hover:text-lab"
             aria-label="Close sign-in dialog"
           >
             <X className="h-5 w-5" />
@@ -118,7 +118,7 @@ export function AuthModal({ open, onClose, onAuthenticated }: AuthModalProps) {
                 value={displayName}
                 onChange={(e) => setDisplayName(e.target.value)}
                 placeholder="Jordan Ellis"
-                className="focus-accent mt-1.5 h-11 w-full rounded-lg border border-lab-strong bg-lab-surface px-3 text-sm text-neutral-900 outline-none border-lab dark:text-neutral-100"
+                className="focus-accent mt-1.5 h-11 w-full rounded-lg border border-lab-strong bg-lab-surface px-3 text-sm text-lab placeholder:text-lab-subtle outline-none"
               />
             </div>
           )}
@@ -135,7 +135,7 @@ export function AuthModal({ open, onClose, onAuthenticated }: AuthModalProps) {
               value={email}
               onChange={(e) => setEmail(e.target.value)}
               placeholder="you@example.com"
-              className="focus-accent mt-1.5 h-11 w-full rounded-lg border border-lab-strong bg-lab-surface px-3 text-sm text-neutral-900 outline-none border-lab dark:text-neutral-100"
+              className="focus-accent mt-1.5 h-11 w-full rounded-lg border border-lab-strong bg-lab-surface px-3 text-sm text-lab placeholder:text-lab-subtle outline-none"
             />
           </div>
 
@@ -152,7 +152,7 @@ export function AuthModal({ open, onClose, onAuthenticated }: AuthModalProps) {
               value={password}
               onChange={(e) => setPassword(e.target.value)}
               placeholder={mode === 'register' ? 'Minimum 8 characters' : 'Enter password'}
-              className="focus-accent mt-1.5 h-11 w-full rounded-lg border border-lab-strong bg-lab-surface px-3 text-sm text-neutral-900 outline-none border-lab dark:text-neutral-100"
+              className="focus-accent mt-1.5 h-11 w-full rounded-lg border border-lab-strong bg-lab-surface px-3 text-sm text-lab placeholder:text-lab-subtle outline-none"
             />
           </div>
 

@@ -331,18 +331,18 @@ export function ProjectsWorkspace({
 
             <div className="grid grid-cols-1 lg:grid-cols-12">
               <div className="border-b border-lab p-3 lg:col-span-3 lg:border-b-0 lg:border-r">
-                <p className="mb-2 px-2 text-[11px] font-semibold text-neutral-500">Files</p>
-                <ul className="space-y-1">
+                <p className="mb-2 px-2 text-[11px] font-semibold text-lab-subtle">Files</p>
+                <ul className="max-h-56 lg:max-h-[380px] space-y-1 overflow-y-auto">
                   {selectedProject.files.map((file) => (
                     <li key={file.path}>
                       <button
                         type="button"
                         onClick={() => openFile(file.path, file.content)}
                         className={`w-full truncate rounded-md px-2 py-1.5 text-left font-mono text-xs ${
- activeFile?.path === file.path
- ? 'bg-accent-soft text-accent'
- : 'text-lab-muted hover-lab'
- }`}
+                          activeFile?.path === file.path
+                            ? 'bg-accent-soft text-accent'
+                            : 'text-lab-muted hover-lab'
+                        }`}
                       >
                         {file.path}
                       </button>
@@ -368,15 +368,15 @@ export function ProjectsWorkspace({
               <div className="flex flex-col lg:col-span-9">
                 {activeFile && (
                   <>
-                    <div className="flex items-center justify-between border-b border-lab px-4 py-2">
-                      <span className="font-mono text-xs text-lab-muted">
+                    <div className="flex items-center justify-between gap-2 border-b border-lab px-4 py-2">
+                      <span className="min-w-0 truncate font-mono text-xs text-lab-muted">
                         {activeFile.path}
                       </span>
                       <button
                         type="button"
                         disabled={!dirty || busy}
                         onClick={() => void handleSaveFile()}
-                        className="flex h-7 items-center gap-1 rounded-md bg-neutral-900 px-2.5 text-[11px] font-medium text-white disabled:opacity-40 dark:bg-neutral-100 dark:text-neutral-900"
+                        className="bg-accent flex h-8 shrink-0 items-center gap-1 rounded-md px-2.5 text-[11px] font-semibold disabled:opacity-40 whitespace-nowrap"
                       >
                         <Save className="h-3 w-3" />
                         <span>Save &amp; check</span>

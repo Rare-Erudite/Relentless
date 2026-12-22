@@ -212,11 +212,11 @@ export function AssistantOverlay({
 
   return (
     <div
-      className="fixed inset-x-0 bottom-0 z-50 flex justify-center p-3 sm:p-6 pointer-events-none"
+      className="fixed inset-x-0 bottom-0 z-50 flex justify-center p-3 pb-[max(0.75rem,env(safe-area-inset-bottom))] sm:p-6 pointer-events-none"
       role="dialog"
       aria-label={`${assistantName} overlay`}
     >
-      <div className="pointer-events-auto w-full max-w-xl rounded-3xl border border-lab-strong bg-lab-surface/95 p-5 shadow-2xl backdrop-blur-xl space-y-4">
+      <div className="pointer-events-auto w-full max-w-xl max-h-[88dvh] overflow-y-auto rounded-3xl border border-lab-strong bg-lab-surface/95 p-4 sm:p-5 shadow-2xl backdrop-blur-xl space-y-4">
         <div className="flex items-center justify-between gap-3">
           <div className="flex items-center gap-3.5 min-w-0">
             <button

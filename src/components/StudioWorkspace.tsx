@@ -240,9 +240,9 @@ export function StudioWorkspace({
     })[t];
 
   return (
-    <div className="flex h-full min-h-0 flex-1 flex-col lg:flex-row overflow-hidden">
+    <div className="flex h-full min-h-0 flex-1 flex-col overflow-y-auto lg:flex-row lg:overflow-hidden">
       {/* Left Studio Generator + Saved Catalog */}
-      <div className="flex w-full shrink-0 flex-col border-b border-lab bg-lab-shell lg:w-[360px] lg:border-b-0 lg:border-r overflow-y-auto">
+      <div className="flex w-full shrink-0 flex-col border-b border-lab bg-lab-shell lg:w-80 xl:w-[360px] lg:min-h-0 lg:border-b-0 lg:border-r lg:overflow-y-auto">
         <div className="p-4 border-b border-lab space-y-3">
           <div className="flex items-center justify-between">
             <h2 className="font-display text-base font-bold text-lab">Rare Studio</h2>
@@ -307,7 +307,7 @@ export function StudioWorkspace({
             />
 
             {mode === 'graphics' && (
-              <div className="flex items-center gap-2 text-xs text-lab-muted">
+              <div className="flex flex-wrap items-center gap-1.5 text-xs text-lab-muted">
                 <span>Palette:</span>
                 {(['blue', 'purple', 'red', 'green', 'yellow'] as const).map((p) => (
                   <button
@@ -378,7 +378,7 @@ export function StudioWorkspace({
         </div>
 
         {/* Saved Studio Catalog */}
-        <div className="flex-1 p-3 space-y-1.5 overflow-y-auto">
+        <div className="max-h-56 lg:max-h-none lg:flex-1 p-3 space-y-1.5 overflow-y-auto">
           <p className="px-2 pb-1 text-[11px] font-medium text-lab-subtle">Studio catalog</p>
           {artifacts.length === 0 ? (
             <p className="px-2 py-4 text-xs text-lab-subtle">
@@ -405,7 +405,7 @@ export function StudioWorkspace({
       </div>
 
       {/* Right Preview / Editor Pane */}
-      <div className="flex-1 overflow-y-auto p-5 sm:p-8 bg-lab-canvas">
+      <div className="flex-1 lg:min-h-0 lg:overflow-y-auto p-4 sm:p-8 bg-lab-canvas">
         {!selected ? (
           <div className="mx-auto max-w-xl py-16 text-center">
             <h3 className="font-display text-2xl font-bold text-lab">Studio</h3>

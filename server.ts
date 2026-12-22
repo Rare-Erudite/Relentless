@@ -83,6 +83,19 @@ import {
   readBinaryDocument,
   saveBinaryDocument,
 } from './server/store.ts';
+import { listAllAgents } from './server/agentRegistry.ts';
+import {
+  cancelMission,
+  createMission,
+  pauseMission,
+  recoverInterruptedMissionsOnBoot,
+  redirectMission,
+  resolveMissionApproval,
+  resumeMission,
+  runMissionToCompletion,
+} from './server/autonomousOrchestrator.ts';
+import { deleteMemoryForOwner, listMemoriesForOwner, upsertMemory } from './server/memoryEngine.ts';
+import { runAutonomousOsVerificationSuite } from './server/verificationSuite.ts';
 
 dotenv.config();
 
@@ -426,7 +439,11 @@ app.post('/api/chat/stream', aiLimiter, async (req: Request, res: Response) => {
   sendEvent('thread', { threadId: thread.id, userMessage: userMsg });
 
   const abortController = new AbortController();
-  req.on('close', () => abortController.abort());
+  res.on('close', () => {
+    if (!res.writableEnded) {
+      abortController.abort();
+    }
+  });
 
   const effectiveExecMode = parsed.data.executionMode || req.auth!.user.preferences.executionMode || 'work';
   const effectivePermMode = parsed.data.permissionMode || req.auth!.user.preferences.permissionMode || 'auto';
@@ -566,7 +583,56 @@ app.post('/api/chat/stream', aiLimiter, async (req: Request, res: Response) => {
     return;
   }
 
-  // Check for cross-workspace integrated command first (Documents, Studio, Coding, Research, Scheduled Tasks, Offline Device Sandbox)
+  // Multi-Department / Complex Autonomous Mission Detection
+  const lowerMsg = userMsg.text.toLowerCase();
+  const multiCapabilityMatches = [
+    /(research|investigate|compare|market|sources)/i.test(lowerMsg),
+    /(document|report|plan|roadmap|pdf|memo)/i.test(lowerMsg),
+    /(spreadsheet|csv|table|budget|matrix)/i.test(lowerMsg),
+    /(slide|presentation|deck|pptx)/i.test(lowerMsg),
+    /(build|create|code|app|website|project|module)/i.test(lowerMsg),
+    /(self[- ]build|upgrade rare|capability gap)/i.test(lowerMsg),
+    /(alarm|wifi|wi-fi|bluetooth|do not disturb|dnd)/i.test(lowerMsg),
+  ].filter(Boolean).length;
+  const wantsAutonomousMission =
+    /\b(orchestrate|multi[- ]agent|autonomous mission|run mission)\b/i.test(lowerMsg) ||
+    multiCapabilityMatches >= 2;
+
+  if (parsed.data.autoTaskMode !== false && wantsAutonomousMission) {
+    try {
+      const mission = await createMission({
+        ownerId,
+        objective: userMsg.text,
+        preferredModelId: parsed.data.modelId || req.auth!.user.preferences.defaultModelId,
+        useAiPlanner: true,
+        autoStart: true,
+      });
+      sendEvent('mission_created', { mission });
+      const introText = mission.approvalRequired
+        ? `Mission queued at **safety approval gate** (${mission.complexity}, ${mission.nodes.length} DAG nodes): ${mission.approvalRequired.reason}`
+        : `Dispatched **${mission.complexity.replace('_', ' ')} autonomous mission** (\`${mission.id}\`) with ${mission.teamStrategy.activeAgentIds.length} specialist agent(s) across ${mission.nodes.length} dependency node(s).\n\n${mission.teamStrategy.summary}`;
+      sendEvent('delta', { text: introText });
+      const assistantMsg: ChatMessage = {
+        id: crypto.randomUUID(),
+        role: 'assistant',
+        text: introText,
+        modelUsed: 'rare-orchestrator',
+        routeReason: mission.teamStrategy.summary,
+        linkedMissionId: mission.id,
+        createdAt: new Date().toISOString(),
+      };
+      thread.messages.push(assistantMsg);
+      thread.updatedAt = new Date().toISOString();
+      persistStore();
+      sendEvent('done', { message: assistantMsg });
+      res.end();
+      return;
+    } catch (missionErr) {
+      console.error('Autonomous mission dispatch error:', missionErr);
+    }
+  }
+
+  // Check for single-workspace integrated command (Documents, Studio, Coding, Research, Scheduled Tasks, Offline Device Sandbox)
   if (parsed.data.autoTaskMode !== false) {
     try {
       const dispatched = await executeIntegratedRequest({
@@ -752,7 +818,7 @@ app.post('/api/chat/stream', aiLimiter, async (req: Request, res: Response) => {
   const assistantMsg: ChatMessage = {
     id: crypto.randomUUID(),
     role: 'assistant',
-    text: assistantText || 'Completed without additional text.',
+    text: assistantText || (abortController.signal.aborted ? 'Stopped by user.' : 'No response text was returned by the model.'),
     modelUsed,
     switchedFrom,
     routeReason,
@@ -1269,6 +1335,21 @@ app.get('/api/documents/:id/export-pptx', async (req, res) => {
   } catch (err) {
     res.status(500).json({ error: err instanceof Error ? err.message : 'PPTX export failed.' });
   }
+});
+
+app.get('/api/documents/:id/export-csv', (req, res) => {
+  const store = loadStore();
+  const doc = store.documents[req.params.id];
+  if (!doc || doc.ownerId !== req.auth!.ownerId) {
+    res.status(404).json({ error: 'Document not found.' });
+    return;
+  }
+  const safeFilename = doc.title.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '') || 'rare-sheet';
+  const buf = Buffer.from(doc.contentText, 'utf8');
+  res.setHeader('Content-Type', 'text/csv; charset=utf-8');
+  res.setHeader('Content-Disposition', `attachment; filename="${safeFilename}.csv"`);
+  res.setHeader('Content-Length', String(buf.byteLength));
+  res.send(buf);
 });
 
 // Universal SSRF-safe public link reader (web articles, Telegram public previews, YouTube oEmbed metadata)
@@ -2905,6 +2986,220 @@ app.post('/api/plugins/:id/action', async (req, res) => {
   res.json(result);
 });
 
+// ---------------------------------------------------------------------------
+// RARE Autonomous Operating System: Agents, Memory, Missions & Verification
+// ---------------------------------------------------------------------------
+app.get('/api/agents', (req, res) => {
+  res.json({ agents: listAllAgents(req.auth!.ownerId) });
+});
+
+app.get('/api/memory', (req, res) => {
+  const cat = typeof req.query.category === 'string' ? req.query.category : undefined;
+  const allowed = new Set([
+    'user_memory',
+    'project_memory',
+    'task_memory',
+    'agent_working_memory',
+    'technical_knowledge',
+    'execution_history',
+  ]);
+  const memories = listMemoriesForOwner(
+    req.auth!.ownerId,
+    cat && allowed.has(cat) ? (cat as Parameters<typeof listMemoriesForOwner>[1]) : undefined
+  );
+  res.json({ memories });
+});
+
+app.post('/api/memory', (req, res) => {
+  const parsed = z
+    .object({
+      category: z.enum([
+        'user_memory',
+        'project_memory',
+        'task_memory',
+        'agent_working_memory',
+        'technical_knowledge',
+        'execution_history',
+      ]),
+      key: z.string().min(1).max(80),
+      title: z.string().min(1).max(140),
+      content: z.string().min(1).max(8000),
+      tags: z.array(z.string().max(32)).max(12).optional(),
+      confidence: z.number().min(0.05).max(1).optional(),
+      uncertainty: z.string().max(300).optional(),
+    })
+    .safeParse(req.body);
+  if (!parsed.success) {
+    res.status(400).json({ error: parsed.error.issues[0]?.message || 'Invalid memory payload.' });
+    return;
+  }
+  const result = upsertMemory({
+    ownerId: req.auth!.ownerId,
+    category: parsed.data.category,
+    key: parsed.data.key,
+    title: parsed.data.title,
+    content: parsed.data.content,
+    tags: parsed.data.tags,
+    source: 'user_explicit',
+    confidence: parsed.data.confidence ?? 0.95,
+    uncertainty: parsed.data.uncertainty,
+  });
+  res.status(201).json({ memory: result.entry, deduplicated: result.deduplicated });
+});
+
+app.delete('/api/memory/:id', (req, res) => {
+  const ok = deleteMemoryForOwner(req.auth!.ownerId, req.params.id);
+  if (!ok) {
+    res.status(404).json({ error: 'Memory entry not found.' });
+    return;
+  }
+  res.json({ ok: true });
+});
+
+app.get('/api/missions', (req, res) => {
+  const store = loadStore();
+  const missions = Object.values(store.missions || {})
+    .filter((m) => m.ownerId === req.auth!.ownerId)
+    .sort((a, b) => b.updatedAt.localeCompare(a.updatedAt));
+  res.json({ missions });
+});
+
+app.get('/api/missions/:id', (req, res) => {
+  const store = loadStore();
+  const mission = store.missions?.[req.params.id];
+  if (!mission || mission.ownerId !== req.auth!.ownerId) {
+    res.status(404).json({ error: 'Mission not found.' });
+    return;
+  }
+  res.json({ mission });
+});
+
+app.post('/api/missions', aiLimiter, async (req, res) => {
+  const parsed = z
+    .object({
+      objective: z.string().min(3).max(2000),
+      useAiPlanner: z.boolean().optional(),
+      runSync: z.boolean().optional(),
+    })
+    .safeParse(req.body);
+  if (!parsed.success) {
+    res.status(400).json({ error: 'Provide a clear mission objective (minimum 3 characters).' });
+    return;
+  }
+  try {
+    const mission = await createMission({
+      ownerId: req.auth!.ownerId,
+      objective: parsed.data.objective,
+      preferredModelId: req.auth!.user.preferences.defaultModelId,
+      useAiPlanner: parsed.data.useAiPlanner ?? true,
+      autoStart: !parsed.data.runSync,
+    });
+    if (parsed.data.runSync && !mission.approvalRequired) {
+      const done = await runMissionToCompletion(mission.id);
+      res.status(201).json({ mission: done });
+      return;
+    }
+    res.status(201).json({ mission });
+  } catch (err) {
+    const classified = classifyUpstreamError(err);
+    res.status(classified.status).json({ error: classified.message });
+  }
+});
+
+app.post('/api/missions/:id/pause', (req, res) => {
+  try {
+    const mission = pauseMission(req.auth!.ownerId, req.params.id);
+    res.json({ mission });
+  } catch (err) {
+    res.status(404).json({ error: err instanceof Error ? err.message : 'Mission not found.' });
+  }
+});
+
+app.post('/api/missions/:id/resume', (req, res) => {
+  try {
+    const mission = resumeMission(req.auth!.ownerId, req.params.id);
+    res.json({ mission });
+  } catch (err) {
+    res.status(404).json({ error: err instanceof Error ? err.message : 'Mission not found.' });
+  }
+});
+
+app.post('/api/missions/:id/cancel', (req, res) => {
+  try {
+    const mission = cancelMission(req.auth!.ownerId, req.params.id);
+    res.json({ mission });
+  } catch (err) {
+    res.status(404).json({ error: err instanceof Error ? err.message : 'Mission not found.' });
+  }
+});
+
+app.post('/api/missions/:id/redirect', (req, res) => {
+  const parsed = z.object({ instruction: z.string().min(3).max(800) }).safeParse(req.body);
+  if (!parsed.success) {
+    res.status(400).json({ error: 'Provide a clear redirection instruction.' });
+    return;
+  }
+  try {
+    const mission = redirectMission(req.auth!.ownerId, req.params.id, parsed.data.instruction);
+    res.json({ mission });
+  } catch (err) {
+    res.status(404).json({ error: err instanceof Error ? err.message : 'Mission not found.' });
+  }
+});
+
+app.post('/api/missions/:id/approve', (req, res) => {
+  const parsed = z.object({ decision: z.enum(['approved', 'rejected']) }).safeParse(req.body);
+  if (!parsed.success) {
+    res.status(400).json({ error: 'Decision must be approved or rejected.' });
+    return;
+  }
+  try {
+    const mission = resolveMissionApproval(req.auth!.ownerId, req.params.id, parsed.data.decision);
+    res.json({ mission });
+  } catch (err) {
+    res.status(404).json({ error: err instanceof Error ? err.message : 'Mission not found.' });
+  }
+});
+
+app.delete('/api/missions/:id', (req, res) => {
+  const store = loadStore();
+  const mission = store.missions?.[req.params.id];
+  if (!mission || mission.ownerId !== req.auth!.ownerId) {
+    res.status(404).json({ error: 'Mission not found.' });
+    return;
+  }
+  delete store.missions[req.params.id];
+  persistStore();
+  res.json({ ok: true });
+});
+
+app.get('/api/tests/runs', (req, res) => {
+  const store = loadStore();
+  const runs = Object.values(store.testSuiteRuns || {})
+    .filter((r) => r.ownerId === req.auth!.ownerId)
+    .sort((a, b) => b.startedAt.localeCompare(a.startedAt))
+    .slice(0, 10);
+  res.json({ runs });
+});
+
+app.post('/api/tests/run', aiLimiter, async (req, res) => {
+  const useLiveAi = Boolean(req.body?.useLiveAi);
+  try {
+    const run = await runAutonomousOsVerificationSuite(req.auth!.ownerId, { useLiveAi });
+    appendAudit({
+      ownerId: req.auth!.ownerId,
+      action: 'os.verification_suite',
+      actor: req.auth!.ownerId,
+      outcome: run.totalFailed === 0 ? 'succeeded' : 'failed',
+      detail: `Executed Tests A-L verification suite: ${run.totalPassed} passed, ${run.totalDegraded} degraded, ${run.totalFailed} failed.`,
+      evidence: run.id,
+    });
+    res.status(201).json({ run });
+  } catch (err) {
+    res.status(500).json({ error: err instanceof Error ? err.message : 'Verification suite failed.' });
+  }
+});
+
 app.use('/api/*', (_req, res) => {
   res.status(404).json({ error: 'API endpoint not found.' });
 });
@@ -3105,8 +3400,9 @@ async function startServer() {
     });
   });
 
+  const recoveredMissions = recoverInterruptedMissionsOnBoot();
   server.listen(PORT, '0.0.0.0', () => {
-    console.log(`Rare server listening on http://localhost:${PORT}`);
+    console.log(`Rare server listening on http://localhost:${PORT}${recoveredMissions ? ` (resumed ${recoveredMissions} checkpointed mission(s))` : ''}`);
   });
 }
 

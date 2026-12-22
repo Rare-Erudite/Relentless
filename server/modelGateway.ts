@@ -2,7 +2,7 @@ import { GoogleGenAI } from '@google/genai';
 import type { ModelCapabilityEntry, TaskCategory, TaskRoutingEntry } from '../src/types.ts';
 import { redactSecrets } from './security.ts';
 
-const REQUEST_TIMEOUT_MS = 22_000;
+const REQUEST_TIMEOUT_MS = 45_000;
 const CIRCUIT_BREAKER_THRESHOLD = 3;
 const CIRCUIT_BREAKER_COOLDOWN_MS = 45_000;
 const LIMIT_COOLDOWN_MS = 90_000;
@@ -1006,13 +1006,18 @@ export function getFailoverChain(params: {
     candidates.sort((a, b) => (a.failoverOrder ?? 99) - (b.failoverOrder ?? 99));
   }
 
-  const preferredId = params.preferFast && (!params.taskCategory || params.taskCategory === 'chat')
-    ? 'gemini-3.5-flash-lite'
-    : params.taskCategory && params.taskCategory !== 'chat' && !params.requestedModelId
-      ? priorityList?.[0]
-      : params.requestedModelId?.trim() || priorityList?.[0] || 'gemini-helium';
+  const explicitRequestedId =
+    params.requestedModelId && params.requestedModelId.trim() !== '' && params.requestedModelId.trim() !== 'auto'
+      ? params.requestedModelId.trim()
+      : undefined;
 
-  if (preferredId && (!params.taskCategory || params.taskCategory === 'chat' || params.requestedModelId === preferredId || params.preferFast)) {
+  const preferredId = explicitRequestedId
+    ? explicitRequestedId
+    : params.preferFast && (!params.taskCategory || params.taskCategory === 'chat')
+      ? 'gemini-3.5-flash-lite'
+      : priorityList?.[0] || 'gemini-helium';
+
+  if (preferredId) {
     const preferredIdx = candidates.findIndex((c) => c.id === preferredId);
     if (preferredIdx > 0) {
       const [picked] = candidates.splice(preferredIdx, 1);
@@ -1020,6 +1025,34 @@ export function getFailoverChain(params: {
     }
   }
   return candidates;
+}
+
+function resolveThinkingLevelForModel(
+  modelId: string,
+  requested?: 'minimal' | 'low' | 'medium' | 'high'
+): 'minimal' | 'low' | 'medium' | 'high' | undefined {
+  if (!requested) return undefined;
+  // Per Gemini Interactions API guide, omit thinking_level for default fast/low latency
+  // so models use their native fast path (avoids empty minimal streams on gemini-helium
+  // and avoids 400 errors on gemini-4-* which do not accept 'minimal').
+  if (requested === 'minimal' || requested === 'low') {
+    return undefined;
+  }
+  if (modelId === 'gemini-3.5-flash-lite' && requested === 'medium') {
+    return 'low';
+  }
+  return requested;
+}
+
+function describeModelSkipReason(modelId: string): string {
+  const entry = modelRegistry.find((m) => m.id === modelId);
+  if (!entry) return 'model not in active chain';
+  refreshDynamicState(entry);
+  if (entry.costTier === 'paid' || !entry.enabledByPolicy) return 'blocked by free-only cost policy';
+  if (!entry.configured) return 'provider API key not configured';
+  if (entry.health === 'limit_reached') return entry.cooldownReason || 'rate limit cooldown active';
+  if (entry.circuitBreakerState === 'open') return 'temporary circuit breaker cooldown';
+  return 'capability mismatch for this request';
 }
 
 export function classifyUpstreamError(err: unknown): { message: string; status: number; isQuota: boolean; isRetryable: boolean; raw: string } {
@@ -1201,8 +1234,9 @@ export async function runInteraction(params: {
         if (params.systemInstruction) payload.system_instruction = params.systemInstruction;
         if (params.tools && params.tools.length > 0) payload.tools = params.tools;
         if (params.responseFormat) payload.response_format = params.responseFormat;
-        if (params.thinkingLevel) {
-          payload.generation_config = { thinking_level: params.thinkingLevel };
+        const level = resolveThinkingLevelForModel(candidate.id, params.thinkingLevel);
+        if (level) {
+          payload.generation_config = { thinking_level: level };
         }
         const interaction = await withTimeout(
           client.interactions.create(payload as Parameters<typeof client.interactions.create>[0]),
@@ -1210,7 +1244,8 @@ export async function runInteraction(params: {
           params.signal
         );
         recordSuccess(candidate.id, Date.now() - start);
-        const switchedFrom = i > 0 ? chain[0].id : requestedId && requestedId !== candidate.id ? requestedId : undefined;
+        const explicitReq = requestedId && requestedId !== 'auto' ? requestedId : undefined;
+        const switchedFrom = i > 0 ? chain[0].id : explicitReq && explicitReq !== candidate.id ? explicitReq : undefined;
         const routeReason = switchedFrom
           ? `Automatically switched from ${switchedFrom} to ${candidate.label} (${attemptedErrors[0] || 'limit/policy failover'}).`
           : `Selected ${candidate.label} (free-tier policy compliant).`;
@@ -1227,7 +1262,8 @@ export async function runInteraction(params: {
           params.signal
         );
         recordSuccess(candidate.id, Date.now() - start);
-        const switchedFrom = i > 0 ? chain[0].id : requestedId && requestedId !== candidate.id ? requestedId : undefined;
+        const explicitReq = requestedId && requestedId !== 'auto' ? requestedId : undefined;
+        const switchedFrom = i > 0 ? chain[0].id : explicitReq && explicitReq !== candidate.id ? explicitReq : undefined;
         const routeReason = switchedFrom
           ? `Automatically switched from ${switchedFrom} to ${candidate.label} (${attemptedErrors[0] || 'limit/policy failover'}).`
           : `Selected ${candidate.label} (free-tier external provider).`;
@@ -1274,6 +1310,7 @@ export async function runStreamingInteraction(params: {
   }
 
   const requestedId = params.modelId?.trim();
+  const explicitRequestedId = requestedId && requestedId !== 'auto' ? requestedId : undefined;
   const attemptedErrors: string[] = [];
 
   for (let i = 0; i < chain.length; i += 1) {
@@ -1287,11 +1324,11 @@ export async function runStreamingInteraction(params: {
         to: candidate.id,
         reason: attemptedErrors[attemptedErrors.length - 1] || 'limit reached',
       });
-    } else if (requestedId && requestedId !== candidate.id) {
+    } else if (explicitRequestedId && explicitRequestedId !== candidate.id) {
       params.onModelSwitch?.({
-        from: requestedId,
+        from: explicitRequestedId,
         to: candidate.id,
-        reason: 'preferred route paused, blocked by cost policy, or unavailable',
+        reason: describeModelSkipReason(explicitRequestedId),
       });
     }
 
@@ -1306,12 +1343,15 @@ export async function runStreamingInteraction(params: {
         };
         if (params.systemInstruction) payload.system_instruction = params.systemInstruction;
         if (params.tools && params.tools.length > 0) payload.tools = params.tools;
-        if (params.thinkingLevel) {
-          payload.generation_config = { thinking_level: params.thinkingLevel };
+        const level = resolveThinkingLevelForModel(candidate.id, params.thinkingLevel);
+        if (level) {
+          payload.generation_config = { thinking_level: level };
         }
 
-        const stream = await client.interactions.create(
-          payload as Parameters<typeof client.interactions.create>[0]
+        const stream = await withTimeout(
+          client.interactions.create(payload as Parameters<typeof client.interactions.create>[0]),
+          REQUEST_TIMEOUT_MS,
+          params.signal
         );
         let fullText = '';
         const collectedSteps: Array<Record<string, unknown>> = [];
@@ -1327,10 +1367,21 @@ export async function runStreamingInteraction(params: {
             }
           } else if (event.event_type === 'step.stop' && event.step) {
             collectedSteps.push(event.step as Record<string, unknown>);
+          } else if (event.event_type === 'interaction.completed' && !fullText) {
+            const completed = event.interaction as { output_text?: string } | undefined;
+            const fallbackText = completed?.output_text?.trim();
+            if (fallbackText) {
+              streamedAny = true;
+              fullText += fallbackText;
+              params.onTextDelta(fallbackText);
+            }
           }
         }
+        if (!params.signal?.aborted && !fullText.trim()) {
+          throw new Error(`${candidate.label} returned no response text.`);
+        }
         recordSuccess(candidate.id, Date.now() - start);
-        const switchedFrom = i > 0 ? chain[0].id : requestedId && requestedId !== candidate.id ? requestedId : undefined;
+        const switchedFrom = i > 0 ? chain[0].id : explicitRequestedId && explicitRequestedId !== candidate.id ? explicitRequestedId : undefined;
         return {
           fullText,
           steps: collectedSteps,
@@ -1346,12 +1397,15 @@ export async function runStreamingInteraction(params: {
           inputToPlainMessages(params.input, params.systemInstruction),
           params.signal
         );
+        if (!params.signal?.aborted && !text.trim()) {
+          throw new Error(`${candidate.label} returned an empty response.`);
+        }
         if (text) {
           streamedAny = true;
           params.onTextDelta(text);
         }
         recordSuccess(candidate.id, Date.now() - start);
-        const switchedFrom = i > 0 ? chain[0].id : requestedId && requestedId !== candidate.id ? requestedId : undefined;
+        const switchedFrom = i > 0 ? chain[0].id : explicitRequestedId && explicitRequestedId !== candidate.id ? explicitRequestedId : undefined;
         return {
           fullText: text,
           steps: [],
@@ -1463,13 +1517,17 @@ export async function checkModelHealth(modelId: string): Promise<ModelCapability
     if (entry.modality === 'chat') {
       if (entry.endpointType === 'official_sdk') {
         const client = getGeminiClient();
+        const healthPayload: Record<string, unknown> = {
+          model: entry.id,
+          input: 'Reply with OK.',
+          store: false,
+        };
+        const healthLevel = resolveThinkingLevelForModel(entry.id, 'minimal');
+        if (healthLevel) {
+          healthPayload.generation_config = { thinking_level: healthLevel };
+        }
         await withTimeout(
-          client.interactions.create({
-            model: entry.id,
-            input: 'Reply with OK.',
-            generation_config: { thinking_level: 'minimal' },
-            store: false,
-          }),
+          client.interactions.create(healthPayload as Parameters<typeof client.interactions.create>[0]),
           15_000
         );
       } else if (entry.endpointType === 'openai_compatible') {

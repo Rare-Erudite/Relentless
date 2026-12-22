@@ -83,8 +83,8 @@ export function ResearchWorkspace({
         )}
 
         <div className="grid grid-cols-1 gap-6 lg:grid-cols-12 items-start">
-          <div className="rounded-xl border border-lab bg-lab-surface overflow-hidden lg:col-span-4">
-            <div className="border-b border-lab px-4 py-3 text-xs font-medium text-lab-subtle">
+          <div className="flex max-h-72 lg:max-h-[calc(100dvh-16rem)] flex-col rounded-xl border border-lab bg-lab-surface overflow-hidden lg:col-span-4">
+            <div className="shrink-0 border-b border-lab px-4 py-3 text-xs font-medium text-lab-subtle">
               Saved reports ({reports.length})
             </div>
             {reports.length === 0 ? (
@@ -92,17 +92,17 @@ export function ResearchWorkspace({
                 No reports yet. Submit a question above to generate a cited report.
               </p>
             ) : (
-              <ul className="divide-y divide-lab">
+              <ul className="flex-1 overflow-y-auto divide-y divide-lab">
                 {reports.map((report) => (
                   <li key={report.id}>
                     <button
                       type="button"
                       onClick={() => setSelectedId(report.id)}
                       className={`w-full px-4 py-3 text-left transition-colors ${
- selected?.id === report.id
- ? 'bg-accent-soft'
- : 'hover-lab'
- }`}
+                        selected?.id === report.id
+                          ? 'bg-accent-soft'
+                          : 'hover-lab'
+                      }`}
                     >
                       <p className="line-clamp-2 text-sm font-medium text-lab">
                         {report.title}
@@ -199,7 +199,7 @@ export function ResearchWorkspace({
                 </div>
               </article>
             ) : (
-              <div className="rounded-xl border border-lab bg-lab-surface p-10 text-center text-sm text-neutral-500 dark:text-neutral-400">
+              <div className="rounded-xl border border-lab bg-lab-surface p-10 text-center text-sm text-lab-subtle">
                 Run a research query to generate a structured, source-cited report.
               </div>
             )}

@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { ArrowLeft, Home, MessageSquare, PanelLeft, WifiOff } from 'lucide-react';
 import type {
+  AgentDefinition,
   AuditEntry,
   ChatThread,
   DeviceSandboxState,
@@ -8,6 +9,8 @@ import type {
   DurableTask,
   GapMatrixRow,
   IntegrationEntry,
+  MemoryEntry,
+  MissionRun,
   ModelCapabilityEntry,
   PluginCatalogItem,
   ResearchReport,
@@ -15,6 +18,7 @@ import type {
   SoftwareProject,
   StudioArtifact,
   TaskRoutingEntry,
+  TestSuiteRun,
   UpdateStatusInfo,
   UserProfile,
   WorkspaceId,
@@ -79,13 +83,25 @@ export default function App() {
   const [activeWorkspace, setActiveWorkspace] = useState<WorkspaceId>('chat');
   const [navStack, setNavStack] = useState<WorkspaceId[]>([]);
   const [offline, setOffline] = useState(() => (typeof navigator !== 'undefined' ? !navigator.onLine : false));
-  const [desktopSidebarOpen, setDesktopSidebarOpen] = useState(true);
+  const [desktopSidebarOpen, setDesktopSidebarOpen] = useState(() => {
+    try {
+      const saved = localStorage.getItem('rare_desktop_sidebar');
+      return saved === null ? true : saved === 'true';
+    } catch {
+      return true;
+    }
+  });
   const [mobileSidebarOpen, setMobileSidebarOpen] = useState(false);
   const [user, setUser] = useState<UserProfile | null>(null);
   const [threads, setThreads] = useState<ChatThread[]>([]);
   const [activeThreadId, setActiveThreadId] = useState<string | null>(null);
   const [tasks, setTasks] = useState<DurableTask[]>([]);
   const [selectedTaskId, setSelectedTaskId] = useState<string | null>(null);
+  const [missions, setMissions] = useState<MissionRun[]>([]);
+  const [selectedMissionId, setSelectedMissionId] = useState<string | null>(null);
+  const [memories, setMemories] = useState<MemoryEntry[]>([]);
+  const [agents, setAgents] = useState<AgentDefinition[]>([]);
+  const [testRuns, setTestRuns] = useState<TestSuiteRun[]>([]);
   const [deviceState, setDeviceState] = useState<DeviceSandboxState>(DEFAULT_DEVICE);
   const [documents, setDocuments] = useState<DocumentItem[]>([]);
   const [studioArtifacts, setStudioArtifacts] = useState<StudioArtifact[]>([]);
@@ -134,6 +150,10 @@ export default function App() {
         auditRes,
         gapRes,
         updatesRes,
+        missionsRes,
+        memoryRes,
+        agentsRes,
+        testsRes,
       ] = await Promise.all([
         apiFetch<{ user: UserProfile }>('/api/auth/me'),
         apiFetch<{ threads: ChatThread[] }>('/api/chat/threads'),
@@ -150,6 +170,10 @@ export default function App() {
         apiFetch<{ entries: AuditEntry[] }>('/api/audit'),
         apiFetch<{ rows: GapMatrixRow[] }>('/api/gap-matrix'),
         apiFetch<{ status: UpdateStatusInfo }>('/api/updates/status'),
+        apiFetch<{ missions: MissionRun[] }>('/api/missions'),
+        apiFetch<{ memories: MemoryEntry[] }>('/api/memory'),
+        apiFetch<{ agents: AgentDefinition[] }>('/api/agents'),
+        apiFetch<{ runs: TestSuiteRun[] }>('/api/tests/runs'),
       ]);
 
       setUser(authRes.user);
@@ -161,6 +185,15 @@ export default function App() {
       setSelectedTaskId((prev) =>
         prev && tasksRes.tasks.some((t) => t.id === prev) ? prev : tasksRes.tasks[0]?.id ?? null
       );
+      setMissions(missionsRes.missions || []);
+      setSelectedMissionId((prev) =>
+        prev && (missionsRes.missions || []).some((m) => m.id === prev)
+          ? prev
+          : missionsRes.missions?.[0]?.id ?? null
+      );
+      setMemories(memoryRes.memories || []);
+      setAgents(agentsRes.agents || []);
+      setTestRuns(testsRes.runs || []);
       setDeviceState(deviceRes.deviceState);
       setDocuments(docsRes.documents);
       try {
@@ -239,17 +272,30 @@ export default function App() {
     return () => window.removeEventListener('popstate', onPopState);
   }, [overlayOpen, mobileSidebarOpen, activeWorkspace, navStack]);
 
-  // Keyboard shortcut Alt+R / Ctrl+K opens assistant overlay
+  // Keyboard shortcuts: Alt+R / Ctrl+K toggles overlay, Escape closes active modal/drawer
   useEffect(() => {
     const onKeyDown = (e: KeyboardEvent) => {
       if ((e.altKey && e.key.toLowerCase() === 'r') || ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === 'k')) {
         e.preventDefault();
         setOverlayOpen((prev) => !prev);
+      } else if (e.key === 'Escape') {
+        if (authOpen) setAuthOpen(false);
+        else if (voiceCallOpen) setVoiceCallOpen(false);
+        else if (overlayOpen) setOverlayOpen(false);
+        else if (mobileSidebarOpen) setMobileSidebarOpen(false);
       }
     };
     window.addEventListener('keydown', onKeyDown);
     return () => window.removeEventListener('keydown', onKeyDown);
-  }, []);
+  }, [authOpen, voiceCallOpen, overlayOpen, mobileSidebarOpen]);
+
+  useEffect(() => {
+    try {
+      localStorage.setItem('rare_desktop_sidebar', String(desktopSidebarOpen));
+    } catch {
+      // ignore storage errors
+    }
+  }, [desktopSidebarOpen]);
 
   // Optional active-tab "Hey Rare" wake-phrase listener
   useEffect(() => {
@@ -423,12 +469,16 @@ export default function App() {
     tasks.find((t) =>
       ['running', 'queued', 'planning', 'paused', 'recovering', 'waiting_for_user'].includes(t.status)
     ) || null;
-  const activeTaskCount = tasks.filter((t) =>
-    ['running', 'queued', 'planning', 'recovering', 'waiting_for_user'].includes(t.status)
-  ).length;
+  const activeTaskCount =
+    tasks.filter((t) =>
+      ['running', 'queued', 'planning', 'recovering', 'waiting_for_user'].includes(t.status)
+    ).length +
+    missions.filter((m) =>
+      ['running', 'queued', 'planning', 'waiting_for_approval'].includes(m.status)
+    ).length;
 
   return (
-    <div className="flex h-screen overflow-hidden bg-lab-canvas text-lab">
+    <div className="flex h-dvh min-h-0 w-full overflow-hidden bg-lab-canvas text-lab">
       <Sidebar
         active={activeWorkspace}
         onSelect={navigateWorkspace}
@@ -444,7 +494,7 @@ export default function App() {
       />
 
       <div className="flex min-w-0 flex-1 flex-col overflow-hidden">
-        <header className="flex h-14 shrink-0 items-center justify-between gap-3 border-b border-lab bg-lab-shell px-3 sm:px-6">
+        <header className="flex h-14 shrink-0 items-center justify-between gap-2 sm:gap-3 border-b border-lab bg-lab-shell px-2.5 sm:px-6">
           <div className="flex items-center gap-1.5 sm:gap-2 min-w-0">
             <button
               type="button"
@@ -548,8 +598,23 @@ export default function App() {
                 setTasks((prev) => [task, ...prev.filter((t) => t.id !== task.id)]);
                 setSelectedTaskId(task.id);
               }}
+              missions={missions}
+              onMissionCreated={(mission) => {
+                setMissions((prev) => [mission, ...prev.filter((m) => m.id !== mission.id)]);
+                setSelectedMissionId(mission.id);
+              }}
+              onMissionUpdated={(mission) => {
+                setMissions((prev) => {
+                  const exists = prev.some((m) => m.id === mission.id);
+                  return exists ? prev.map((m) => (m.id === mission.id ? mission : m)) : [mission, ...prev];
+                });
+              }}
               onOpenTask={(taskId) => {
                 setSelectedTaskId(taskId);
+                navigateWorkspace('tasks');
+              }}
+              onOpenMission={(missionId) => {
+                setSelectedMissionId(missionId);
                 navigateWorkspace('tasks');
               }}
               onOpenWorkspace={navigateWorkspace}
@@ -576,6 +641,17 @@ export default function App() {
               selectedTaskId={selectedTaskId}
               onSelectTask={setSelectedTaskId}
               onTasksChange={setTasks}
+              missions={missions}
+              selectedMissionId={selectedMissionId}
+              onSelectMission={setSelectedMissionId}
+              onMissionsChange={setMissions}
+              memories={memories}
+              onMemoriesChange={setMemories}
+              agents={agents}
+              testRuns={testRuns}
+              onTestRunsChange={setTestRuns}
+              onRefreshData={() => void hydrateAll()}
+              onOpenWorkspace={navigateWorkspace}
               deviceState={deviceState}
               onDeviceStateChange={setDeviceState}
               preferences={user.preferences}

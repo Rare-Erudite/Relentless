@@ -174,7 +174,7 @@ function SidebarContent({
               onLogout();
               if (isMobile) onCloseAction();
             }}
-            className="mt-3 flex h-9 w-full items-center justify-center gap-2 rounded-lg border border-lab px-3 text-xs font-medium text-neutral-600 transition-colors hover:bg-neutral-100 hover:text-neutral-900 dark:text-neutral-400 dark:hover:bg-neutral-800 dark:hover:text-neutral-100"
+            className="mt-3 flex h-9 w-full items-center justify-center gap-2 rounded-lg border border-lab bg-lab-surface px-3 text-xs font-medium text-lab-muted transition-colors hover-lab hover:text-lab"
           >
             <LogOut className="h-3.5 w-3.5" />
             <span>Sign out</span>

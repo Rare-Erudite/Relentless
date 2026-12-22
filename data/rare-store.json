@@ -63,6 +63,9 @@
           "theme": "dark",
           "accentColor": "blue",
           "updateChannel": "web-stable",
+          "executionMode": "work",
+          "permissionMode": "auto",
+          "speedMode": "fast",
           "allowPaidFallback": false
         }
       },
@@ -250,6 +253,370 @@
       },
       "passwordHash": "6850cdc33f9b4285b2394b80a6ccf9bab99e60a2b9f005e0c200408ae50aac65865030d2c190a4f2031e0e32db29abb383a5251e9637456282e917e2aa669342",
       "passwordSalt": "f8c6d52d098dcb40da6905af4f5a096b"
+    },
+    "guest-77a708d9579088b59c4db55d": {
+      "profile": {
+        "id": "guest-77a708d9579088b59c4db55d",
+        "email": null,
+        "displayName": "Guest session",
+        "initials": "GS",
+        "isGuest": true,
+        "createdAt": "2026-12-22T06:12:39.735Z",
+        "preferences": {
+          "assistantName": "Rare",
+          "preferredUserName": "",
+          "defaultModelId": "gemini-helium",
+          "tapFeedbackEnabled": true,
+          "tapMarkerColor": "#1D4ED8",
+          "tapMarkerSize": "md",
+          "wakePhraseEnabled": false,
+          "theme": "light",
+          "accentColor": "blue",
+          "updateChannel": "web-stable",
+          "executionMode": "work",
+          "permissionMode": "auto",
+          "speedMode": "fast",
+          "allowPaidFallback": false
+        }
+      },
+      "passwordHash": "",
+      "passwordSalt": ""
+    },
+    "guest-fe4afacf818be6e77b6bb049": {
+      "profile": {
+        "id": "guest-fe4afacf818be6e77b6bb049",
+        "email": null,
+        "displayName": "Guest session",
+        "initials": "GS",
+        "isGuest": true,
+        "createdAt": "2026-12-22T06:12:44.672Z",
+        "preferences": {
+          "assistantName": "Rare",
+          "preferredUserName": "",
+          "defaultModelId": "gemini-helium",
+          "tapFeedbackEnabled": true,
+          "tapMarkerColor": "#1D4ED8",
+          "tapMarkerSize": "md",
+          "wakePhraseEnabled": false,
+          "theme": "light",
+          "accentColor": "blue",
+          "updateChannel": "web-stable",
+          "executionMode": "work",
+          "permissionMode": "auto",
+          "speedMode": "fast",
+          "allowPaidFallback": false
+        }
+      },
+      "passwordHash": "",
+      "passwordSalt": ""
+    },
+    "guest-3f3ae508198704d7551bb6a5": {
+      "profile": {
+        "id": "guest-3f3ae508198704d7551bb6a5",
+        "email": null,
+        "displayName": "Guest session",
+        "initials": "GS",
+        "isGuest": true,
+        "createdAt": "2026-12-22T06:14:00.313Z",
+        "preferences": {
+          "assistantName": "Rare",
+          "preferredUserName": "",
+          "defaultModelId": "gemini-helium",
+          "tapFeedbackEnabled": true,
+          "tapMarkerColor": "#1D4ED8",
+          "tapMarkerSize": "md",
+          "wakePhraseEnabled": false,
+          "theme": "light",
+          "accentColor": "blue",
+          "updateChannel": "web-stable",
+          "executionMode": "work",
+          "permissionMode": "auto",
+          "speedMode": "fast",
+          "allowPaidFallback": false
+        }
+      },
+      "passwordHash": "",
+      "passwordSalt": ""
+    },
+    "guest-385b06ea3e54961dd23801f1": {
+      "profile": {
+        "id": "guest-385b06ea3e54961dd23801f1",
+        "email": null,
+        "displayName": "Guest session",
+        "initials": "GS",
+        "isGuest": true,
+        "createdAt": "2026-12-22T06:14:58.128Z",
+        "preferences": {
+          "assistantName": "Rare",
+          "preferredUserName": "",
+          "defaultModelId": "gemini-helium",
+          "tapFeedbackEnabled": true,
+          "tapMarkerColor": "#1D4ED8",
+          "tapMarkerSize": "md",
+          "wakePhraseEnabled": false,
+          "theme": "light",
+          "accentColor": "blue",
+          "updateChannel": "web-stable",
+          "executionMode": "work",
+          "permissionMode": "auto",
+          "speedMode": "fast",
+          "allowPaidFallback": false
+        }
+      },
+      "passwordHash": "",
+      "passwordSalt": ""
+    },
+    "guest-bf1e969d584a3e82746ffe6f": {
+      "profile": {
+        "id": "guest-bf1e969d584a3e82746ffe6f",
+        "email": null,
+        "displayName": "Guest session",
+        "initials": "GS",
+        "isGuest": true,
+        "createdAt": "2026-12-22T06:15:48.339Z",
+        "preferences": {
+          "assistantName": "Rare",
+          "preferredUserName": "",
+          "defaultModelId": "gemini-helium",
+          "tapFeedbackEnabled": true,
+          "tapMarkerColor": "#1D4ED8",
+          "tapMarkerSize": "md",
+          "wakePhraseEnabled": false,
+          "theme": "light",
+          "accentColor": "blue",
+          "updateChannel": "web-stable",
+          "executionMode": "work",
+          "permissionMode": "auto",
+          "speedMode": "fast",
+          "allowPaidFallback": false
+        }
+      },
+      "passwordHash": "",
+      "passwordSalt": ""
+    },
+    "guest-1b858e1c9f84249f52906ea1": {
+      "profile": {
+        "id": "guest-1b858e1c9f84249f52906ea1",
+        "email": null,
+        "displayName": "Guest session",
+        "initials": "GS",
+        "isGuest": true,
+        "createdAt": "2026-12-22T06:17:34.100Z",
+        "preferences": {
+          "assistantName": "Rare",
+          "preferredUserName": "",
+          "defaultModelId": "gemini-helium",
+          "tapFeedbackEnabled": true,
+          "tapMarkerColor": "#1D4ED8",
+          "tapMarkerSize": "md",
+          "wakePhraseEnabled": false,
+          "theme": "light",
+          "accentColor": "blue",
+          "updateChannel": "web-stable",
+          "executionMode": "work",
+          "permissionMode": "auto",
+          "speedMode": "fast",
+          "allowPaidFallback": false
+        }
+      },
+      "passwordHash": "",
+      "passwordSalt": ""
+    },
+    "guest-5cff76857fa5653553fb1d27": {
+      "profile": {
+        "id": "guest-5cff76857fa5653553fb1d27",
+        "email": null,
+        "displayName": "Guest session",
+        "initials": "GS",
+        "isGuest": true,
+        "createdAt": "2026-12-22T06:18:17.571Z",
+        "preferences": {
+          "assistantName": "Rare",
+          "preferredUserName": "",
+          "defaultModelId": "gemini-helium",
+          "tapFeedbackEnabled": true,
+          "tapMarkerColor": "#1D4ED8",
+          "tapMarkerSize": "md",
+          "wakePhraseEnabled": false,
+          "theme": "light",
+          "accentColor": "blue",
+          "updateChannel": "web-stable",
+          "executionMode": "work",
+          "permissionMode": "auto",
+          "speedMode": "fast",
+          "allowPaidFallback": false
+        }
+      },
+      "passwordHash": "",
+      "passwordSalt": ""
+    },
+    "guest-5826c293bfb835574db8dcd8": {
+      "profile": {
+        "id": "guest-5826c293bfb835574db8dcd8",
+        "email": null,
+        "displayName": "Guest session",
+        "initials": "GS",
+        "isGuest": true,
+        "createdAt": "2026-12-22T06:18:17.577Z",
+        "preferences": {
+          "assistantName": "Rare",
+          "preferredUserName": "",
+          "defaultModelId": "gemini-helium",
+          "tapFeedbackEnabled": true,
+          "tapMarkerColor": "#1D4ED8",
+          "tapMarkerSize": "md",
+          "wakePhraseEnabled": false,
+          "theme": "light",
+          "accentColor": "blue",
+          "updateChannel": "web-stable",
+          "executionMode": "work",
+          "permissionMode": "auto",
+          "speedMode": "fast",
+          "allowPaidFallback": false
+        }
+      },
+      "passwordHash": "",
+      "passwordSalt": ""
+    },
+    "guest-7e217eddc753e3305856ff7d": {
+      "profile": {
+        "id": "guest-7e217eddc753e3305856ff7d",
+        "email": null,
+        "displayName": "Guest session",
+        "initials": "GS",
+        "isGuest": true,
+        "createdAt": "2026-12-22T06:18:17.581Z",
+        "preferences": {
+          "assistantName": "Rare",
+          "preferredUserName": "",
+          "defaultModelId": "gemini-helium",
+          "tapFeedbackEnabled": true,
+          "tapMarkerColor": "#1D4ED8",
+          "tapMarkerSize": "md",
+          "wakePhraseEnabled": false,
+          "theme": "light",
+          "accentColor": "blue",
+          "updateChannel": "web-stable",
+          "executionMode": "work",
+          "permissionMode": "auto",
+          "speedMode": "fast",
+          "allowPaidFallback": false
+        }
+      },
+      "passwordHash": "",
+      "passwordSalt": ""
+    },
+    "guest-b91a0e3d05db41508f13b07b": {
+      "profile": {
+        "id": "guest-b91a0e3d05db41508f13b07b",
+        "email": null,
+        "displayName": "Guest session",
+        "initials": "GS",
+        "isGuest": true,
+        "createdAt": "2026-12-22T06:18:17.585Z",
+        "preferences": {
+          "assistantName": "Rare",
+          "preferredUserName": "",
+          "defaultModelId": "gemini-helium",
+          "tapFeedbackEnabled": true,
+          "tapMarkerColor": "#1D4ED8",
+          "tapMarkerSize": "md",
+          "wakePhraseEnabled": false,
+          "theme": "light",
+          "accentColor": "blue",
+          "updateChannel": "web-stable",
+          "executionMode": "work",
+          "permissionMode": "auto",
+          "speedMode": "fast",
+          "allowPaidFallback": false
+        }
+      },
+      "passwordHash": "",
+      "passwordSalt": ""
+    },
+    "guest-e0c4055584028cf19e352e2a": {
+      "profile": {
+        "id": "guest-e0c4055584028cf19e352e2a",
+        "email": null,
+        "displayName": "Guest session",
+        "initials": "GS",
+        "isGuest": true,
+        "createdAt": "2026-12-22T06:18:17.588Z",
+        "preferences": {
+          "assistantName": "Rare",
+          "preferredUserName": "",
+          "defaultModelId": "gemini-helium",
+          "tapFeedbackEnabled": true,
+          "tapMarkerColor": "#1D4ED8",
+          "tapMarkerSize": "md",
+          "wakePhraseEnabled": false,
+          "theme": "light",
+          "accentColor": "blue",
+          "updateChannel": "web-stable",
+          "executionMode": "work",
+          "permissionMode": "auto",
+          "speedMode": "fast",
+          "allowPaidFallback": false
+        }
+      },
+      "passwordHash": "",
+      "passwordSalt": ""
+    },
+    "guest-5167ae1e246c7ad20c709347": {
+      "profile": {
+        "id": "guest-5167ae1e246c7ad20c709347",
+        "email": null,
+        "displayName": "Guest session",
+        "initials": "GS",
+        "isGuest": true,
+        "createdAt": "2026-12-22T06:19:52.044Z",
+        "preferences": {
+          "assistantName": "Rare",
+          "preferredUserName": "",
+          "defaultModelId": "gemini-helium",
+          "tapFeedbackEnabled": true,
+          "tapMarkerColor": "#1D4ED8",
+          "tapMarkerSize": "md",
+          "wakePhraseEnabled": false,
+          "theme": "light",
+          "accentColor": "blue",
+          "updateChannel": "web-stable",
+          "executionMode": "work",
+          "permissionMode": "auto",
+          "speedMode": "fast",
+          "allowPaidFallback": false
+        }
+      },
+      "passwordHash": "",
+      "passwordSalt": ""
+    },
+    "guest-220ef09cb441df2861c04c72": {
+      "profile": {
+        "id": "guest-220ef09cb441df2861c04c72",
+        "email": null,
+        "displayName": "Guest session",
+        "initials": "GS",
+        "isGuest": true,
+        "createdAt": "2026-12-22T06:20:34.018Z",
+        "preferences": {
+          "assistantName": "Rare",
+          "preferredUserName": "",
+          "defaultModelId": "gemini-helium",
+          "tapFeedbackEnabled": true,
+          "tapMarkerColor": "#1D4ED8",
+          "tapMarkerSize": "md",
+          "wakePhraseEnabled": false,
+          "theme": "light",
+          "accentColor": "blue",
+          "updateChannel": "web-stable",
+          "executionMode": "work",
+          "permissionMode": "auto",
+          "speedMode": "fast",
+          "allowPaidFallback": false
+        }
+      },
+      "passwordHash": "",
+      "passwordSalt": ""
     }
   },
   "usersByEmail": {
@@ -257,6 +624,10 @@
   },
   "sessions": {},
   "tasks": {},
+  "missions": {},
+  "memories": {},
+  "customAgents": {},
+  "testSuiteRuns": {},
   "threads": {
     "thr-0b5e9263": {
       "id": "thr-0b5e9263",
@@ -374,6 +745,153 @@
       ],
       "createdAt": "2026-12-22T05:18:57.716Z",
       "updatedAt": "2026-12-22T05:18:57.717Z"
+    },
+    "thr-b36ef7ee": {
+      "id": "thr-b36ef7ee",
+      "ownerId": "guest-fe4afacf818be6e77b6bb049",
+      "title": "Who are you?",
+      "messages": [
+        {
+          "id": "cce11d7a-ed7f-4151-9d32-1f0ab4eb3ff7",
+          "role": "user",
+          "text": "Who are you?",
+          "createdAt": "2026-12-22T06:12:44.683Z"
+        },
+        {
+          "id": "7afe6f2a-a8dd-449b-a4d3-7b9d753be17e",
+          "role": "assistant",
+          "text": "Completed without additional text.",
+          "modelUsed": "gemini-3.5-flash-lite",
+          "switchedFrom": "gemini-helium",
+          "routeReason": "Switched from gemini-helium to Gemini 3.5 Flash Lite during failover.",
+          "interrupted": true,
+          "createdAt": "2026-12-22T06:12:50.368Z"
+        }
+      ],
+      "createdAt": "2026-12-22T06:12:44.683Z",
+      "updatedAt": "2026-12-22T06:12:50.368Z"
+    },
+    "thr-e830d214": {
+      "id": "thr-e830d214",
+      "ownerId": "guest-3f3ae508198704d7551bb6a5",
+      "title": "Who are you?",
+      "messages": [
+        {
+          "id": "ef2f3475-75bb-43cf-bbbc-17a7a53c19b9",
+          "role": "user",
+          "text": "Who are you?",
+          "createdAt": "2026-12-22T06:14:00.323Z"
+        },
+        {
+          "id": "8ac49faf-91d4-4ab0-b849-6244aeda6a15",
+          "role": "assistant",
+          "text": "I am **Rare**, your calm, precise personal assistant and computer workspace. \n\nHow can I help you today?",
+          "modelUsed": "gemini-helium",
+          "routeReason": "Completed on Gemini Helium.",
+          "interrupted": false,
+          "createdAt": "2026-12-22T06:14:58.116Z"
+        }
+      ],
+      "createdAt": "2026-12-22T06:14:00.323Z",
+      "updatedAt": "2026-12-22T06:14:58.116Z"
+    },
+    "thr-e52f4486": {
+      "id": "thr-e52f4486",
+      "ownerId": "guest-385b06ea3e54961dd23801f1",
+      "title": "Who are you?",
+      "messages": [
+        {
+          "id": "8b9806a9-3769-4b72-8865-1a15d8e73325",
+          "role": "user",
+          "text": "Who are you?",
+          "createdAt": "2026-12-22T06:14:58.131Z"
+        },
+        {
+          "id": "7f88776c-9dbd-448d-ac92-d952649386a7",
+          "role": "assistant",
+          "text": "I am Rare, your calm, precise personal assistant and computer workspace.",
+          "modelUsed": "gemini-3.5-flash-lite",
+          "switchedFrom": "gemini-4-hydrogen",
+          "routeReason": "Switched from gemini-4-hydrogen to Gemini 3.5 Flash Lite during failover.",
+          "interrupted": false,
+          "createdAt": "2026-12-22T06:15:48.330Z"
+        }
+      ],
+      "createdAt": "2026-12-22T06:14:58.131Z",
+      "updatedAt": "2026-12-22T06:15:48.330Z"
+    },
+    "thr-c834e164": {
+      "id": "thr-c834e164",
+      "ownerId": "guest-bf1e969d584a3e82746ffe6f",
+      "title": "Who are you?",
+      "messages": [
+        {
+          "id": "bbfafa78-4546-44ee-b7e2-ffc12d1f1c1a",
+          "role": "user",
+          "text": "Who are you?",
+          "createdAt": "2026-12-22T06:15:48.342Z"
+        },
+        {
+          "id": "e1288a5f-3531-4cbe-b4b5-73488af0c43c",
+          "role": "assistant",
+          "text": "I am Rare, your personal assistant and computer workspace. I'm here to help you manage tasks, process information, and organize your workspace calmly and precisely. How can I assist you today?",
+          "modelUsed": "gemini-3.5-flash-lite",
+          "routeReason": "Completed on Gemini 3.5 Flash Lite.",
+          "interrupted": false,
+          "createdAt": "2026-12-22T06:15:56.228Z"
+        }
+      ],
+      "createdAt": "2026-12-22T06:15:48.342Z",
+      "updatedAt": "2026-12-22T06:15:56.228Z"
+    },
+    "thr-7a560c3c": {
+      "id": "thr-7a560c3c",
+      "ownerId": "guest-1b858e1c9f84249f52906ea1",
+      "title": "Who are you?",
+      "messages": [
+        {
+          "id": "f229dd18-3d7c-470e-9534-22cb7d4e7ddf",
+          "role": "user",
+          "text": "Who are you?",
+          "createdAt": "2026-12-22T06:17:34.111Z"
+        },
+        {
+          "id": "33779d75-adb4-4a2a-b866-562f8343ec16",
+          "role": "assistant",
+          "text": "I am Rare, your calm, precise personal assistant and computer workspace. How can I help you today?",
+          "modelUsed": "gemini-3.5-flash-lite",
+          "switchedFrom": "gemini-helium",
+          "routeReason": "Switched from gemini-helium to Gemini 3.5 Flash Lite during failover.",
+          "interrupted": false,
+          "createdAt": "2026-12-22T06:18:17.559Z"
+        }
+      ],
+      "createdAt": "2026-12-22T06:17:34.111Z",
+      "updatedAt": "2026-12-22T06:18:17.559Z"
+    },
+    "thr-62b03b50": {
+      "id": "thr-62b03b50",
+      "ownerId": "guest-5167ae1e246c7ad20c709347",
+      "title": "Who are you?",
+      "messages": [
+        {
+          "id": "b70ba40c-240b-4e64-b1bb-86309a6bc2df",
+          "role": "user",
+          "text": "Who are you?",
+          "createdAt": "2026-12-22T06:19:52.056Z"
+        },
+        {
+          "id": "cea0664f-9e7d-4534-9cb5-2c8d90ec36f1",
+          "role": "assistant",
+          "text": "I am **Rare**, your calm, precise personal assistant and computer workspace. Under the hood, I am powered by **Gemini Helium**, a large language model built by Google.\n\nHow can I help you today?",
+          "modelUsed": "gemini-helium",
+          "routeReason": "Completed on Gemini Helium.",
+          "interrupted": false,
+          "createdAt": "2026-12-22T06:20:34.009Z"
+        }
+      ],
+      "createdAt": "2026-12-22T06:19:52.056Z",
+      "updatedAt": "2026-12-22T06:20:34.009Z"
     }
   },
   "documents": {
@@ -535,6 +1053,40 @@
         }
       ],
       "lastUpdated": "2026-12-22T05:08:06.050Z"
+    },
+    "guest-7e5ef1cfccf4588a118a41c0": {
+      "activeScreen": "home",
+      "wifiEnabled": true,
+      "bluetoothEnabled": false,
+      "mobileDataEnabled": true,
+      "airplaneMode": false,
+      "locationEnabled": true,
+      "hotspotEnabled": false,
+      "flashlightEnabled": false,
+      "batterySaver": false,
+      "autoRotate": true,
+      "nfcEnabled": false,
+      "ringerMode": "ring",
+      "volume": 70,
+      "doNotDisturb": false,
+      "brightness": 72,
+      "alarms": [
+        {
+          "id": "alarm-default-1",
+          "time": "07:00",
+          "label": "Weekday morning",
+          "enabled": true
+        }
+      ],
+      "notes": [
+        {
+          "id": "note-default-1",
+          "title": "Rare Sandbox Checklist",
+          "body": "Verify closed-loop observe -> act -> verify before reporting task success.",
+          "updatedAt": "2026-12-22T05:57:45.147Z"
+        }
+      ],
+      "lastUpdated": "2026-12-22T05:57:45.147Z"
     }
   },
   "userIntegrations": {},
@@ -543,6 +1095,76 @@
   },
   "pluginMetadata": {},
   "auditLog": [
+    {
+      "id": "a572df1b-d7e7-4356-9b8a-1f3561915182",
+      "ownerId": "guest-5167ae1e246c7ad20c709347",
+      "action": "chat.reply",
+      "actor": "guest-5167ae1e246c7ad20c709347",
+      "provider": "gemini-helium",
+      "outcome": "succeeded",
+      "detail": "Generated streaming reply in thread thr-62b03b50.",
+      "timestamp": "2026-12-22T06:20:34.010Z"
+    },
+    {
+      "id": "1625cb8f-833e-4edd-b611-9080dcff455f",
+      "ownerId": "guest-1b858e1c9f84249f52906ea1",
+      "action": "chat.reply",
+      "actor": "guest-1b858e1c9f84249f52906ea1",
+      "provider": "gemini-3.5-flash-lite",
+      "outcome": "succeeded",
+      "detail": "Generated streaming reply in thread thr-7a560c3c (auto-switched from gemini-helium).",
+      "timestamp": "2026-12-22T06:18:17.560Z"
+    },
+    {
+      "id": "50cd50ec-66fd-4a40-9048-df94dec11e88",
+      "ownerId": "guest-bf1e969d584a3e82746ffe6f",
+      "action": "chat.reply",
+      "actor": "guest-bf1e969d584a3e82746ffe6f",
+      "provider": "gemini-3.5-flash-lite",
+      "outcome": "succeeded",
+      "detail": "Generated streaming reply in thread thr-c834e164.",
+      "timestamp": "2026-12-22T06:15:56.229Z"
+    },
+    {
+      "id": "2bd25499-a793-4059-820c-71d1554882d9",
+      "ownerId": "guest-385b06ea3e54961dd23801f1",
+      "action": "chat.reply",
+      "actor": "guest-385b06ea3e54961dd23801f1",
+      "provider": "gemini-3.5-flash-lite",
+      "outcome": "succeeded",
+      "detail": "Generated streaming reply in thread thr-e52f4486 (auto-switched from gemini-4-hydrogen).",
+      "timestamp": "2026-12-22T06:15:48.331Z"
+    },
+    {
+      "id": "1c8cca54-6203-49ce-ab77-c67a7ca60664",
+      "ownerId": "guest-3f3ae508198704d7551bb6a5",
+      "action": "chat.reply",
+      "actor": "guest-3f3ae508198704d7551bb6a5",
+      "provider": "gemini-helium",
+      "outcome": "succeeded",
+      "detail": "Generated streaming reply in thread thr-e830d214.",
+      "timestamp": "2026-12-22T06:14:58.118Z"
+    },
+    {
+      "id": "8cdf2bd2-27bb-4bb5-a5e5-bf059a158903",
+      "ownerId": "guest-fe4afacf818be6e77b6bb049",
+      "action": "chat.reply",
+      "actor": "guest-fe4afacf818be6e77b6bb049",
+      "provider": "gemini-3.5-flash-lite",
+      "outcome": "succeeded",
+      "detail": "Generated streaming reply in thread thr-b36ef7ee (auto-switched from gemini-helium).",
+      "timestamp": "2026-12-22T06:12:50.369Z"
+    },
+    {
+      "id": "3e392afc-8fed-4757-997a-0a1919dc5535",
+      "ownerId": "guest-7e5ef1cfccf4588a118a41c0",
+      "action": "chat.reply",
+      "actor": "guest-7e5ef1cfccf4588a118a41c0",
+      "provider": "gemini-3.5-flash-lite",
+      "outcome": "succeeded",
+      "detail": "Generated streaming reply in thread thr-25b64c9e.",
+      "timestamp": "2026-12-22T06:02:55.866Z"
+    },
     {
       "id": "118f3a38-9743-414d-a3fc-0b1c23602480",
       "ownerId": "usr-9485c715-f187-403d-8fac-cc443a6da387",

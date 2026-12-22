@@ -24,19 +24,51 @@ import {
   Volume2,
   Wifi,
 } from 'lucide-react';
-import type { DeviceSandboxState, DurableTask, UserProfile } from '../types.ts';
+import type {
+  AgentDefinition,
+  DeviceSandboxState,
+  DurableTask,
+  MemoryEntry,
+  MissionRun,
+  TestSuiteRun,
+  UserProfile,
+  WorkspaceId,
+} from '../types.ts';
 import { apiFetch, formatRelativeTime, statusLabel, statusTextClass } from '../lib/api.ts';
+import {
+  AgentsVerificationPanel,
+  AutonomousMissionsPanel,
+  SharedMemoryPanel,
+} from './MissionWorkstation.tsx';
 
 interface TasksWorkspaceProps {
   tasks: DurableTask[];
   selectedTaskId: string | null;
   onSelectTask: (id: string | null) => void;
   onTasksChange: (tasks: DurableTask[]) => void;
+  missions: MissionRun[];
+  selectedMissionId: string | null;
+  onSelectMission: (id: string | null) => void;
+  onMissionsChange: (missions: MissionRun[]) => void;
+  memories: MemoryEntry[];
+  onMemoriesChange: (memories: MemoryEntry[]) => void;
+  agents: AgentDefinition[];
+  testRuns: TestSuiteRun[];
+  onTestRunsChange: (runs: TestSuiteRun[]) => void;
+  onRefreshData: () => void;
+  onOpenWorkspace: (ws: WorkspaceId) => void;
   deviceState: DeviceSandboxState;
   onDeviceStateChange: (state: DeviceSandboxState) => void;
   preferences: UserProfile['preferences'];
   onUpdatePreferences: (patch: Partial<UserProfile['preferences']>) => Promise<void>;
 }
+
+const WORKSPACE_TABS = [
+  { id: 'missions', label: 'Autonomous Missions' },
+  { id: 'queue', label: 'Task Queue & Device' },
+  { id: 'memory', label: 'Shared Memory' },
+  { id: 'verification', label: 'Agents & Verification' },
+] as const;
 
 const FILTER_TABS = [
   { id: 'all', label: 'All' },
@@ -51,11 +83,23 @@ export function TasksWorkspace({
   selectedTaskId,
   onSelectTask,
   onTasksChange,
+  missions,
+  selectedMissionId,
+  onSelectMission,
+  onMissionsChange,
+  memories,
+  onMemoriesChange,
+  agents,
+  testRuns,
+  onTestRunsChange,
+  onRefreshData,
+  onOpenWorkspace,
   deviceState,
   onDeviceStateChange,
   preferences,
   onUpdatePreferences,
 }: TasksWorkspaceProps) {
+  const [viewTab, setViewTab] = useState<(typeof WORKSPACE_TABS)[number]['id']>('missions');
   const [objective, setObjective] = useState('');
   const [filter, setFilter] = useState<(typeof FILTER_TABS)[number]['id']>('all');
   const [busy, setBusy] = useState(false);
@@ -152,55 +196,99 @@ export function TasksWorkspace({
         <div className="flex flex-col gap-4 md:flex-row md:items-end md:justify-between">
           <div>
             <h1 className="font-display text-2xl font-bold tracking-tight text-lab">
-              Durable Task Orchestrator
+              Autonomous Orchestrator &amp; Tasks
             </h1>
             <p className="mt-1 text-sm text-lab-subtle">
-              Tasks persist across reloads with idempotent steps, pause/resume controls, and closed-loop verification.
+              Central multi-agent DAG coordinator, shared context memory, durable device steps, and live Tests A–L verification.
             </p>
           </div>
-          <div className="flex flex-wrap items-center gap-1 rounded-lg bg-lab-muted p-1 border border-lab">
-            {FILTER_TABS.map((tab) => (
-              <button
-                key={tab.id}
-                type="button"
-                onClick={() => setFilter(tab.id)}
-                className={`h-8 rounded-md px-3 text-xs font-medium transition-colors whitespace-nowrap ${
+          {viewTab === 'queue' && (
+            <div className="flex flex-wrap items-center gap-1 rounded-lg bg-lab-muted p-1 border border-lab">
+              {FILTER_TABS.map((tab) => (
+                <button
+                  key={tab.id}
+                  type="button"
+                  onClick={() => setFilter(tab.id)}
+                  className={`h-8 rounded-md px-3 text-xs font-medium transition-colors whitespace-nowrap ${
  filter === tab.id
  ? 'bg-lab-surface text-lab shadow-xs border border-lab'
  : 'text-lab-muted hover:text-lab'
  }`}
-              >
-                {tab.label}
-              </button>
-            ))}
-          </div>
+                >
+                  {tab.label}
+                </button>
+              ))}
+            </div>
+          )}
         </div>
 
-        {/* Create new task form */}
-        <form onSubmit={handleCreateTask} className="flex flex-col gap-2 sm:flex-row">
-          <input
-            type="text"
-            value={objective}
-            onChange={(e) => setObjective(e.target.value)}
-            placeholder="Describe a task (e.g., Set an alarm for 07:15, Turn on Do Not Disturb, Save a note)"
-            className="h-11 flex-1 rounded-xl border border-lab-strong bg-lab-surface px-4 text-sm text-neutral-900 outline-none focus-accent dark:text-neutral-100"
-          />
-          <button
-            type="submit"
-            disabled={busy || objective.trim().length < 3}
-            className="bg-accent h-11 shrink-0 rounded-xl px-5 text-sm font-semibold transition-colors disabled:cursor-not-allowed disabled:opacity-50 whitespace-nowrap"
-          >
-            Queue task
-          </button>
-        </form>
+        <div className="flex flex-wrap gap-1 rounded-xl border border-lab bg-lab-muted p-1 w-fit">
+          {WORKSPACE_TABS.map((t) => (
+            <button
+              key={t.id}
+              type="button"
+              onClick={() => setViewTab(t.id)}
+              className={`h-9 rounded-lg px-3.5 text-xs font-semibold transition-colors whitespace-nowrap ${
+                viewTab === t.id
+                  ? 'bg-lab-surface text-lab shadow-xs border border-lab'
+                  : 'text-lab-muted hover:text-lab'
+              }`}
+            >
+              {t.label}
+            </button>
+          ))}
+        </div>
 
-        {error && (
-          <p className="text-sm text-red-700 dark:text-red-400" role="alert">
-            {error}
-          </p>
+        {viewTab === 'missions' && (
+          <AutonomousMissionsPanel
+            missions={missions}
+            selectedMissionId={selectedMissionId}
+            onSelectMission={onSelectMission}
+            onMissionsChange={onMissionsChange}
+            onRefreshData={onRefreshData}
+            onOpenWorkspace={onOpenWorkspace}
+          />
         )}
 
-        <div className="grid grid-cols-1 gap-6 lg:grid-cols-12 items-start">
+        {viewTab === 'memory' && (
+          <SharedMemoryPanel memories={memories} onMemoriesChange={onMemoriesChange} />
+        )}
+
+        {viewTab === 'verification' && (
+          <AgentsVerificationPanel
+            agents={agents}
+            testRuns={testRuns}
+            onTestRunsChange={onTestRunsChange}
+          />
+        )}
+
+        {viewTab === 'queue' && (
+          <>
+            {/* Create new task form */}
+            <form onSubmit={handleCreateTask} className="flex flex-col gap-2 sm:flex-row">
+              <input
+                type="text"
+                value={objective}
+                onChange={(e) => setObjective(e.target.value)}
+                placeholder="Describe a task (e.g., Set an alarm for 07:15, Turn on Do Not Disturb, Save a note)"
+                className="h-11 flex-1 rounded-xl border border-lab-strong bg-lab-surface px-4 text-sm text-neutral-900 outline-none focus-accent dark:text-neutral-100"
+              />
+              <button
+                type="submit"
+                disabled={busy || objective.trim().length < 3}
+                className="bg-accent h-11 shrink-0 rounded-xl px-5 text-sm font-semibold transition-colors disabled:cursor-not-allowed disabled:opacity-50 whitespace-nowrap"
+              >
+                Queue task
+              </button>
+            </form>
+
+            {error && (
+              <p className="text-sm text-red-700 dark:text-red-400" role="alert">
+                {error}
+              </p>
+            )}
+
+            <div className="grid grid-cols-1 gap-6 lg:grid-cols-12 items-start">
           {/* Left: Task List + Selected Task Detail */}
           <div className="space-y-4 lg:col-span-7">
             <div className="overflow-hidden rounded-xl border border-lab bg-lab-surface">
@@ -419,8 +507,8 @@ export function TasksWorkspace({
           </div>
 
           {/* Right: Interactive Web Sandbox Device Simulator + Visible Tap Feedback */}
-          <aside className="space-y-4 lg:col-span-5">
-            <div className="rounded-xl border border-lab bg-lab-surface p-5">
+          <aside className="space-y-4 lg:sticky lg:top-6 lg:col-span-5">
+            <div className="rounded-xl border border-lab bg-lab-surface p-4 sm:p-5">
               <div className="flex items-center justify-between gap-2">
                 <div>
                   <h2 className="text-sm font-semibold text-lab">
@@ -432,14 +520,14 @@ export function TasksWorkspace({
                     type="checkbox"
                     checked={preferences.tapFeedbackEnabled}
                     onChange={(e) => void onUpdatePreferences({ tapFeedbackEnabled: e.target.checked })}
-                    className="h-4 w-4 rounded border-neutral-300 text-accent"
+                    className="h-4 w-4 rounded border-lab accent-control"
                   />
                   <span>Tap marker</span>
                 </label>
               </div>
 
               {/* Phone Viewport Frame */}
-              <div className="relative mx-auto mt-4 aspect-[9/15] max-w-[290px] overflow-hidden rounded-[2rem] border border-neutral-300 bg-neutral-950 p-2.5 shadow-sm dark:border-neutral-700">
+              <div className="relative mx-auto mt-4 aspect-[9/15] w-full max-w-[290px] overflow-hidden rounded-[2rem] border border-neutral-300 bg-neutral-950 p-2.5 shadow-sm dark:border-neutral-700">
                 <div className="relative flex h-full w-full flex-col overflow-hidden rounded-[1.45rem] bg-lab-canvas text-lab">
                   {/* Simulated status strip */}
                   <div className="flex items-center justify-between px-4 py-2 text-[11px] font-mono tabular-nums text-lab-muted">
@@ -677,7 +765,7 @@ export function TasksWorkspace({
                     <button
                       type="button"
                       onClick={() => void patchDevice({ activeScreen: 'home' })}
-                      className="flex h-8 w-10 items-center justify-center rounded-md text-neutral-600 hover:bg-neutral-100 dark:text-neutral-400"
+                      className="flex h-8 w-10 items-center justify-center rounded-md text-lab-muted hover-lab hover:text-lab"
                       aria-label="Sandbox home"
                     >
                       <Home className="h-4 w-4" />
@@ -685,15 +773,23 @@ export function TasksWorkspace({
                     <button
                       type="button"
                       onClick={() => void patchDevice({ activeScreen: 'clock' })}
-                      className="flex h-8 w-10 items-center justify-center rounded-md text-neutral-600 hover:bg-neutral-100 dark:text-neutral-400"
+                      className="flex h-8 w-10 items-center justify-center rounded-md text-lab-muted hover-lab hover:text-lab"
                       aria-label="Sandbox clock"
                     >
                       <Bell className="h-4 w-4" />
                     </button>
                     <button
                       type="button"
+                      onClick={() => void patchDevice({ activeScreen: 'notes' })}
+                      className="flex h-8 w-10 items-center justify-center rounded-md text-lab-muted hover-lab hover:text-lab"
+                      aria-label="Sandbox notes"
+                    >
+                      <FileText className="h-4 w-4" />
+                    </button>
+                    <button
+                      type="button"
                       onClick={() => void patchDevice({ activeScreen: 'settings' })}
-                      className="flex h-8 w-10 items-center justify-center rounded-md text-neutral-600 hover:bg-neutral-100 dark:text-neutral-400"
+                      className="flex h-8 w-10 items-center justify-center rounded-md text-lab-muted hover-lab hover:text-lab"
                       aria-label="Sandbox settings"
                     >
                       <Settings className="h-4 w-4" />
@@ -786,6 +882,8 @@ export function TasksWorkspace({
             </div>
           </aside>
         </div>
+          </>
+        )}
       </div>
     </div>
   );

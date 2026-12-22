@@ -352,7 +352,7 @@ export function VoiceCallModal({
       aria-modal="true"
       aria-label={`Live voice call with ${assistantName}`}
     >
-      <div className="flex w-full max-w-md flex-col overflow-hidden rounded-2xl border border-lab bg-lab-shell shadow-2xl">
+      <div className="flex w-full max-w-md max-h-[92dvh] flex-col overflow-y-auto rounded-2xl border border-lab bg-lab-shell shadow-2xl">
         {/* Top bar */}
         <div className="flex items-center justify-between gap-2 border-b border-lab px-5 py-3.5">
           <div className="min-w-0">
@@ -375,7 +375,7 @@ export function VoiceCallModal({
               type="button"
               onClick={onClose}
               aria-label="Close voice call"
-              className="flex h-8 w-8 items-center justify-center rounded-lg text-neutral-500 hover:bg-neutral-100 hover:text-neutral-900 dark:text-neutral-400 dark:hover:bg-neutral-800 dark:hover:text-neutral-100"
+              className="flex h-8 w-8 items-center justify-center rounded-lg text-lab-subtle transition-colors hover-lab hover:text-lab"
             >
               <X className="h-4 w-4" />
             </button>
@@ -383,7 +383,7 @@ export function VoiceCallModal({
         </div>
 
         {/* Center reactive orb */}
-        <div className="flex flex-col items-center px-6 py-8">
+        <div className="flex flex-col items-center px-6 py-5 sm:py-8">
           <div className="relative flex h-28 w-28 items-center justify-center">
             <div
               className={`absolute inset-0 rounded-full transition-transform duration-150 ${

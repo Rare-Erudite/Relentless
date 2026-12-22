@@ -222,6 +222,7 @@ export interface ChatMessage {
   switchedFrom?: string;
   createdAt: string;
   linkedTaskId?: string;
+  linkedMissionId?: string;
   linkedDocumentId?: string;
   linkedArtifacts?: LinkedArtifactCard[];
   citations?: CitationSource[];
@@ -559,3 +560,219 @@ export interface GapMatrixRow {
   evidence: string;
   remainingAction: string;
 }
+
+// ---------------------------------------------------------------------------
+// RARE Autonomous Operating System & Multi-Agent Ecosystem Types
+// ---------------------------------------------------------------------------
+export type AgentDepartment =
+  | 'management'
+  | 'research'
+  | 'development'
+  | 'testing'
+  | 'document'
+  | 'device'
+  | 'self_development';
+
+export interface AgentDefinition {
+  id: string;
+  name: string;
+  role: string;
+  department: AgentDepartment;
+  description: string;
+  capabilities: string[];
+  preferredCategory: TaskCategory;
+  writeScope: string;
+  canChallenge: boolean;
+  isDynamic?: boolean;
+}
+
+export type MemoryCategory =
+  | 'user_memory'
+  | 'project_memory'
+  | 'task_memory'
+  | 'agent_working_memory'
+  | 'technical_knowledge'
+  | 'execution_history';
+
+export interface MemoryEntry {
+  id: string;
+  ownerId: string;
+  category: MemoryCategory;
+  key: string;
+  title: string;
+  content: string;
+  tags: string[];
+  source: string;
+  confidence: number;
+  uncertainty?: string;
+  projectId?: string;
+  missionId?: string;
+  createdAt: string;
+  updatedAt: string;
+}
+
+export type MissionComplexity = 'simple' | 'moderate' | 'complex' | 'cross_department';
+
+export type MissionStatus =
+  | 'queued'
+  | 'planning'
+  | 'running'
+  | 'paused'
+  | 'waiting_for_approval'
+  | 'succeeded'
+  | 'partially_completed'
+  | 'failed'
+  | 'cancelled';
+
+export type NodeStatus =
+  | 'pending'
+  | 'blocked'
+  | 'running'
+  | 'reviewing'
+  | 'revising'
+  | 'succeeded'
+  | 'failed'
+  | 'skipped';
+
+export type OrchestrationToolType =
+  | 'research'
+  | 'document'
+  | 'spreadsheet'
+  | 'slides'
+  | 'project_code'
+  | 'self_build'
+  | 'device'
+  | 'plugin'
+  | 'qa_review'
+  | 'synthesize'
+  | 'analysis';
+
+export interface QaCheckItem {
+  name: string;
+  passed: boolean;
+  detail: string;
+}
+
+export interface NodeQaVerdict {
+  passed: boolean;
+  reviewerId: string;
+  reviewerName: string;
+  checks: QaCheckItem[];
+  feedback?: string;
+  checkedAt: string;
+}
+
+export interface OrchestrationNode {
+  id: string;
+  title: string;
+  description: string;
+  department: AgentDepartment;
+  agentId: string;
+  agentName: string;
+  taskCategory: TaskCategory;
+  toolType: OrchestrationToolType;
+  dependsOn: string[];
+  writeLocks: string[];
+  inputContext?: Record<string, unknown>;
+  status: NodeStatus;
+  attempts: number;
+  maxAttempts: number;
+  modelUsed?: string;
+  switchedFrom?: string;
+  routeReason?: string;
+  startedAt?: string;
+  completedAt?: string;
+  durationMs?: number;
+  outputSummary?: string;
+  outputData?: unknown;
+  artifacts?: LinkedArtifactCard[];
+  qaVerdict?: NodeQaVerdict;
+  error?: string;
+}
+
+export interface AgentMessage {
+  id: string;
+  missionId: string;
+  fromAgentId: string;
+  fromAgentName: string;
+  toAgentId: string;
+  nodeId?: string;
+  kind: 'finding' | 'handoff' | 'request_help' | 'challenge' | 'blocker' | 'qa_verdict' | 'redirect' | 'recovery';
+  content: string;
+  artifactIds?: string[];
+  timestamp: string;
+}
+
+export interface MissionConflictRecord {
+  id: string;
+  resourceKey: string;
+  requestedByNodeId: string;
+  heldByNodeId: string;
+  resolution: string;
+  timestamp: string;
+}
+
+export interface MissionRun {
+  id: string;
+  ownerId: string;
+  objective: string;
+  complexity: MissionComplexity;
+  teamStrategy: {
+    summary: string;
+    activeAgentIds: string[];
+    dynamicAgentsSpawned: AgentDefinition[];
+  };
+  status: MissionStatus;
+  approvalRequired?: {
+    id: string;
+    reason: string;
+    riskLevel: 'medium' | 'high';
+    actionSummary: string;
+    resolved?: 'approved' | 'rejected';
+    resolvedAt?: string;
+  };
+  nodes: OrchestrationNode[];
+  messages: AgentMessage[];
+  conflicts: MissionConflictRecord[];
+  parallelBatches: string[][];
+  memoryIdsUsed: string[];
+  memoryIdsCreated: string[];
+  finalSummary?: string;
+  linkedArtifacts: LinkedArtifactCard[];
+  qaOverallPassed?: boolean;
+  qaReport?: {
+    summary: string;
+    totalChecks: number;
+    passedChecks: number;
+    issues: string[];
+    verifiedAt: string;
+  };
+  redirectInstructions?: string[];
+  createdAt: string;
+  updatedAt: string;
+  startedAt?: string;
+  completedAt?: string;
+}
+
+export interface VerificationTestResult {
+  id: string;
+  code: 'A' | 'B' | 'C' | 'D' | 'E' | 'F' | 'G' | 'H' | 'I' | 'J' | 'K' | 'L';
+  name: string;
+  status: 'passed' | 'failed' | 'degraded';
+  durationMs: number;
+  summary: string;
+  evidence: string;
+  notes?: string;
+}
+
+export interface TestSuiteRun {
+  id: string;
+  ownerId: string;
+  startedAt: string;
+  completedAt: string;
+  totalPassed: number;
+  totalDegraded: number;
+  totalFailed: number;
+  results: VerificationTestResult[];
+}
+

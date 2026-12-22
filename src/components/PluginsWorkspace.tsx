@@ -1,4 +1,4 @@
-import { useMemo, useState, type FormEvent } from 'react';
+import { useEffect, useMemo, useState, type FormEvent } from 'react';
 import {
   CheckCircle2,
   ExternalLink,
@@ -66,6 +66,19 @@ export function PluginsWorkspace({
   const [actionOutput, setActionOutput] = useState('');
 
   const connectedCount = useMemo(() => plugins.filter((p) => p.connected).length, [plugins]);
+
+  useEffect(() => {
+    if (!connecting && !customOpen && !runnerPlugin) return;
+    const onKeyDown = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') {
+        if (runnerPlugin) setRunnerPlugin(null);
+        else if (customOpen) setCustomOpen(false);
+        else if (connecting) setConnecting(null);
+      }
+    };
+    window.addEventListener('keydown', onKeyDown);
+    return () => window.removeEventListener('keydown', onKeyDown);
+  }, [connecting, customOpen, runnerPlugin]);
 
   const filtered = useMemo(() => {
     const q = query.trim().toLowerCase();
@@ -273,7 +286,7 @@ export function PluginsWorkspace({
             />
           </div>
 
-          <div className="flex flex-wrap gap-1.5">
+          <div className="flex flex-nowrap gap-1.5 overflow-x-auto pb-1 no-scrollbar sm:flex-wrap sm:overflow-visible sm:pb-0">
             {CATEGORIES.map((cat) => {
               const active = category === cat;
               return (
@@ -404,7 +417,7 @@ export function PluginsWorkspace({
             if (e.target === e.currentTarget) setConnecting(null);
           }}
         >
-          <div className="w-full max-w-md rounded-2xl border border-lab bg-lab-surface p-6 shadow-xl">
+          <div className="w-full max-w-md max-h-[92dvh] overflow-y-auto rounded-2xl border border-lab bg-lab-surface p-5 sm:p-6 shadow-xl">
             <div className="flex items-start justify-between gap-3">
               <div>
                 <h2 className="text-lg font-semibold text-lab">Connect {connecting.name}</h2>
@@ -483,7 +496,7 @@ export function PluginsWorkspace({
             if (e.target === e.currentTarget) setCustomOpen(false);
           }}
         >
-          <div className="w-full max-w-md rounded-2xl border border-lab bg-lab-surface p-6 shadow-xl">
+          <div className="w-full max-w-md max-h-[92dvh] overflow-y-auto rounded-2xl border border-lab bg-lab-surface p-5 sm:p-6 shadow-xl">
             <div className="flex items-start justify-between gap-3">
               <div>
                 <h2 className="text-lg font-semibold text-lab">Add custom plugin</h2>
@@ -522,7 +535,7 @@ export function PluginsWorkspace({
                 placeholder="Short description"
                 className="focus-accent h-10 w-full rounded-lg border border-lab-strong bg-lab-muted px-3 text-sm text-lab outline-none"
               />
-              <div className="grid grid-cols-2 gap-2">
+              <div className="grid grid-cols-1 gap-2 sm:grid-cols-2">
                 <input
                   type="text"
                   value={customHeader}
@@ -577,7 +590,7 @@ export function PluginsWorkspace({
             if (e.target === e.currentTarget) setRunnerPlugin(null);
           }}
         >
-          <div className="w-full max-w-xl max-h-[85vh] overflow-y-auto rounded-2xl border border-lab bg-lab-surface p-6 shadow-xl">
+          <div className="w-full max-w-xl max-h-[92dvh] overflow-y-auto rounded-2xl border border-lab bg-lab-surface p-5 sm:p-6 shadow-xl">
             <div className="flex items-start justify-between gap-3">
               <div>
                 <h2 className="text-lg font-semibold text-lab">{runnerPlugin.name} actions</h2>

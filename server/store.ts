@@ -2,16 +2,20 @@ import crypto from 'node:crypto';
 import fs from 'node:fs';
 import path from 'node:path';
 import type {
+  AgentDefinition,
   AuditEntry,
   ChatThread,
   DeviceSandboxState,
   DocumentItem,
   DurableTask,
   IntegrationEntry,
+  MemoryEntry,
+  MissionRun,
   ResearchReport,
   SelfBuildProposal,
   SoftwareProject,
   StudioArtifact,
+  TestSuiteRun,
   UserProfile,
   VoiceCloneProfile,
 } from '../src/types.ts';
@@ -37,6 +41,10 @@ export interface RareStoreData {
   usersByEmail: Record<string, string>;
   sessions: Record<string, SessionRecord>;
   tasks: Record<string, DurableTask>;
+  missions: Record<string, MissionRun>;
+  memories: Record<string, MemoryEntry>;
+  customAgents: Record<string, AgentDefinition[]>;
+  testSuiteRuns: Record<string, TestSuiteRun>;
   threads: Record<string, ChatThread>;
   documents: Record<string, DocumentItem>;
   researchReports: Record<string, ResearchReport>;
@@ -73,11 +81,15 @@ export const UPLOAD_DIR = path.resolve(DATA_DIR, 'uploads');
 
 function createDefaultData(): RareStoreData {
   return {
-    version: 2,
+    version: 3,
     users: {},
     usersByEmail: {},
     sessions: {},
     tasks: {},
+    missions: {},
+    memories: {},
+    customAgents: {},
+    testSuiteRuns: {},
     threads: {},
     documents: {},
     researchReports: {},

@@ -7,8 +7,11 @@ import {
   Check,
   Download,
   ExternalLink,
+  History,
   Mic,
+  Pause,
   Phone,
+  Play,
   Plus,
   ShieldAlert,
   Square,
@@ -22,6 +25,7 @@ import type {
   DurableTask,
   ExecutionMode,
   HomeContextResponse,
+  MissionRun,
   PermissionMode,
   SpeedMode,
   UserProfile,
@@ -35,7 +39,11 @@ interface ChatWorkspaceProps {
   onSelectThread: (id: string | null) => void;
   onThreadsChanged: (threads: ChatThread[]) => void;
   onTaskCreated: (task: DurableTask) => void;
+  missions: MissionRun[];
+  onMissionCreated: (mission: MissionRun) => void;
+  onMissionUpdated: (mission: MissionRun) => void;
   onOpenTask: (taskId: string) => void;
+  onOpenMission: (missionId: string) => void;
   onOpenWorkspace: (ws: WorkspaceId) => void;
   onRefreshData: () => void;
   selectedModelId: string;
@@ -61,7 +69,11 @@ export function ChatWorkspace({
   onSelectThread,
   onThreadsChanged,
   onTaskCreated,
+  missions,
+  onMissionCreated,
+  onMissionUpdated,
   onOpenTask,
+  onOpenMission,
   onOpenWorkspace,
   onRefreshData,
   selectedModelId,
@@ -89,14 +101,43 @@ export function ChatWorkspace({
   const [homeContext, setHomeContext] = useState<HomeContextResponse | null>(null);
   const [loadingHome, setLoadingHome] = useState(false);
   const [actionBusyId, setActionBusyId] = useState<string | null>(null);
+  const [threadsDrawerOpen, setThreadsDrawerOpen] = useState(false);
   const abortRef = useRef<AbortController | null>(null);
   const endRef = useRef<HTMLDivElement | null>(null);
+  const textareaRef = useRef<HTMLTextAreaElement | null>(null);
   const mediaRecRef = useRef<MediaRecorder | null>(null);
   const audioChunksRef = useRef<Blob[]>([]);
   const mediaStreamRef = useRef<MediaStream | null>(null);
 
   const activeThread = threads.find((t) => t.id === activeThreadId) || null;
   const isHomeEmpty = !activeThread || activeThread.messages.length === 0;
+
+  // Live poll running missions visible inside the active thread
+  useEffect(() => {
+    if (!activeThread) return;
+    const activeIds = activeThread.messages
+      .map((m) => m.linkedMissionId)
+      .filter((id): id is string => Boolean(id))
+      .filter((id) => {
+        const found = missions.find((ms) => ms.id === id);
+        return !found || ['queued', 'planning', 'running'].includes(found.status);
+      });
+    if (activeIds.length === 0) return;
+
+    const timer = window.setInterval(() => {
+      for (const id of activeIds) {
+        void apiFetch<{ mission: MissionRun }>(`/api/missions/${id}`)
+          .then((res) => {
+            onMissionUpdated(res.mission);
+            if (['succeeded', 'partially_completed', 'failed'].includes(res.mission.status)) {
+              onRefreshData();
+            }
+          })
+          .catch(() => {});
+      }
+    }, 1500);
+    return () => window.clearInterval(timer);
+  }, [activeThread, missions, onMissionUpdated, onRefreshData]);
 
   useEffect(() => {
     if (!isHomeEmpty) return;
@@ -181,6 +222,13 @@ export function ChatWorkspace({
   const speechSupported =
     typeof window !== 'undefined' &&
     ('SpeechRecognition' in window || 'webkitSpeechRecognition' in window);
+
+  useEffect(() => {
+    const el = textareaRef.current;
+    if (!el) return;
+    el.style.height = 'auto';
+    el.style.height = `${Math.min(el.scrollHeight, 160)}px`;
+  }, [input]);
 
   useEffect(() => {
     return () => {
@@ -403,6 +451,9 @@ export function ChatWorkspace({
           } else if (eventType === 'task_created') {
             const created = payload.task as DurableTask;
             onTaskCreated(created);
+          } else if (eventType === 'mission_created') {
+            const created = payload.mission as MissionRun;
+            onMissionCreated(created);
           } else if (eventType === 'artifacts') {
             onRefreshData();
           } else if (eventType === 'delta') {
@@ -473,9 +524,21 @@ export function ChatWorkspace({
     }
   }
 
+  async function handleMissionQuickControl(missionId: string, action: 'pause' | 'resume' | 'cancel') {
+    setActionBusyId(missionId);
+    try {
+      const res = await apiFetch<{ mission: MissionRun }>(`/api/missions/${missionId}/${action}`, { method: 'POST' });
+      onMissionUpdated(res.mission);
+    } catch (err) {
+      setError(err instanceof Error ? err.message : 'Could not update mission.');
+    } finally {
+      setActionBusyId(null);
+    }
+  }
+
   return (
     <div className="flex h-full min-h-0 flex-1 overflow-hidden">
-      {/* Secondary thread list (desktop) */}
+      {/* Secondary thread list (desktop >= xl) */}
       <div className="hidden w-60 shrink-0 flex-col border-r border-lab bg-lab-muted xl:flex">
         <div className="flex items-center justify-between px-4 py-3 border-b border-lab">
           <span className="text-xs font-semibold text-lab-muted">Conversations</span>
@@ -498,10 +561,10 @@ export function ChatWorkspace({
               <div
                 key={thread.id}
                 className={`group flex items-center justify-between rounded-lg px-2.5 py-2 text-sm transition-colors ${
- thread.id === activeThreadId
- ? 'bg-lab-surface text-lab border border-lab shadow-xs'
- : 'text-lab-muted hover-lab'
- }`}
+                  thread.id === activeThreadId
+                    ? 'bg-lab-surface text-lab border border-lab shadow-xs'
+                    : 'text-lab-muted hover-lab'
+                }`}
               >
                 <button
                   type="button"
@@ -509,14 +572,14 @@ export function ChatWorkspace({
                   className="min-w-0 flex-1 text-left"
                 >
                   <p className="truncate font-medium text-xs">{thread.title}</p>
-                  <p className="mt-0.5 text-[11px] text-neutral-400 tabular-nums">
+                  <p className="mt-0.5 text-[11px] text-lab-subtle tabular-nums">
                     {formatRelativeTime(thread.updatedAt)}
                   </p>
                 </button>
                 <button
                   type="button"
                   onClick={() => handleDeleteThread(thread.id)}
-                  className="ml-1 flex h-7 w-7 shrink-0 items-center justify-center rounded opacity-0 text-neutral-400 transition-opacity hover:text-red-600 group-hover:opacity-100 focus-visible:opacity-100"
+                  className="ml-1 flex h-7 w-7 shrink-0 items-center justify-center rounded opacity-70 xl:opacity-0 text-lab-subtle transition-opacity hover:text-red-600 xl:group-hover:opacity-100 focus-visible:opacity-100"
                   aria-label={`Delete ${thread.title}`}
                 >
                   <Trash2 className="h-3.5 w-3.5" />
@@ -527,15 +590,128 @@ export function ChatWorkspace({
         </div>
       </div>
 
+      {/* Responsive Conversations Drawer (mobile, tablet, laptops < xl) */}
+      {threadsDrawerOpen && (
+        <div
+          className="fixed inset-0 z-50 flex xl:hidden"
+          role="dialog"
+          aria-modal="true"
+          aria-label="Conversation history"
+        >
+          <button
+            type="button"
+            aria-label="Close conversation history"
+            onClick={() => setThreadsDrawerOpen(false)}
+            className="fixed inset-0 bg-black/45 backdrop-blur-xs"
+          />
+          <div className="relative z-10 flex h-full w-72 max-w-[85vw] flex-col border-r border-lab bg-lab-shell shadow-2xl">
+            <div className="flex h-14 shrink-0 items-center justify-between border-b border-lab px-4">
+              <span className="text-sm font-semibold text-lab">Conversations</span>
+              <div className="flex items-center gap-1">
+                <button
+                  type="button"
+                  onClick={() => {
+                    void handleNewThread();
+                    setThreadsDrawerOpen(false);
+                  }}
+                  aria-label="New conversation"
+                  className="flex h-9 w-9 items-center justify-center rounded-lg text-lab-muted hover-lab hover:text-lab"
+                >
+                  <Plus className="h-4 w-4" />
+                </button>
+                <button
+                  type="button"
+                  onClick={() => setThreadsDrawerOpen(false)}
+                  aria-label="Close conversations"
+                  className="flex h-9 w-9 items-center justify-center rounded-lg text-lab-subtle hover-lab hover:text-lab"
+                >
+                  <X className="h-4 w-4" />
+                </button>
+              </div>
+            </div>
+            <div className="flex-1 overflow-y-auto p-2.5 space-y-1">
+              {threads.length === 0 ? (
+                <p className="px-2 py-6 text-xs text-lab-subtle">
+                  No saved threads yet. Start a message to create one.
+                </p>
+              ) : (
+                threads.map((thread) => (
+                  <div
+                    key={thread.id}
+                    className={`flex items-center justify-between rounded-lg px-2.5 py-2 text-sm transition-colors ${
+                      thread.id === activeThreadId
+                        ? 'bg-lab-surface text-lab border border-lab shadow-xs'
+                        : 'text-lab-muted hover-lab'
+                    }`}
+                  >
+                    <button
+                      type="button"
+                      onClick={() => {
+                        onSelectThread(thread.id);
+                        setThreadsDrawerOpen(false);
+                      }}
+                      className="min-w-0 flex-1 text-left"
+                    >
+                      <p className="truncate font-medium text-xs">{thread.title}</p>
+                      <p className="mt-0.5 text-[11px] text-lab-subtle tabular-nums">
+                        {formatRelativeTime(thread.updatedAt)}
+                      </p>
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => handleDeleteThread(thread.id)}
+                      className="ml-1 flex h-8 w-8 shrink-0 items-center justify-center rounded text-lab-subtle hover:text-red-600"
+                      aria-label={`Delete ${thread.title}`}
+                    >
+                      <Trash2 className="h-3.5 w-3.5" />
+                    </button>
+                  </div>
+                ))
+              )}
+            </div>
+          </div>
+        </div>
+      )}
+
       {/* Main Chat Canvas */}
       <div className="flex min-w-0 flex-1 flex-col">
-        <div className="flex-1 overflow-y-auto px-4 py-6 sm:px-8">
-          <div className="mx-auto w-full max-w-3xl">
+        {/* Compact thread bar for phones, tablets, and laptops < xl */}
+        <div className="flex shrink-0 items-center justify-between gap-2 border-b border-lab bg-lab-shell/70 px-3 py-1.5 sm:px-6 xl:hidden">
+          <button
+            type="button"
+            onClick={() => setThreadsDrawerOpen(true)}
+            className="inline-flex h-8 items-center gap-1.5 rounded-lg border border-lab bg-lab-surface px-2.5 text-xs font-medium text-lab-muted hover-lab hover:text-lab"
+          >
+            <History className="h-3.5 w-3.5" />
+            <span>History</span>
+            {threads.length > 0 && (
+              <span className="font-mono text-[11px] text-lab-subtle tabular-nums">
+                ({threads.length})
+              </span>
+            )}
+          </button>
+          {activeThread && (
+            <p className="min-w-0 flex-1 truncate text-center text-xs font-medium text-lab-subtle">
+              {activeThread.title}
+            </p>
+          )}
+          <button
+            type="button"
+            onClick={() => void handleNewThread()}
+            className="inline-flex h-8 items-center gap-1 rounded-lg border border-lab bg-lab-surface px-2.5 text-xs font-medium text-lab-muted hover-lab hover:text-lab whitespace-nowrap"
+          >
+            <Plus className="h-3.5 w-3.5" />
+            <span>New</span>
+          </button>
+        </div>
+
+        <div className="flex flex-1 flex-col overflow-y-auto px-3 py-5 sm:px-8 sm:py-6">
+          <div className="mx-auto flex w-full max-w-3xl flex-1 flex-col">
             {isHomeEmpty ? (
-              <div className="flex min-h-[46vh] flex-col items-center justify-center px-4 text-center">
+              <div className="my-auto flex flex-col items-center justify-center px-3 py-6 text-center">
                 {homeContext ? (
                   <div className="max-w-xl space-y-2.5">
-                    <h1 className="font-display text-3xl font-bold tracking-tight text-lab sm:text-4xl">
+                    <h1 className="font-display text-2xl font-bold tracking-tight text-lab sm:text-4xl">
                       {homeContext.greeting}
                     </h1>
                     <p className="text-sm text-lab-muted sm:text-base">
@@ -548,7 +724,7 @@ export function ChatWorkspace({
                     <div className="mx-auto h-4 w-1/2 rounded bg-lab-muted" />
                   </div>
                 ) : (
-                  <h1 className="font-display text-3xl font-bold tracking-tight text-lab sm:text-4xl">
+                  <h1 className="font-display text-2xl font-bold tracking-tight text-lab sm:text-4xl">
                     {preferredUserName ? `Hello, ${preferredUserName}.` : assistantName}
                   </h1>
                 )}
@@ -758,6 +934,107 @@ export function ChatWorkspace({
                               </button>
                             </div>
                           )}
+                          {msg.linkedMissionId && (() => {
+                            const m = missions.find((ms) => ms.id === msg.linkedMissionId);
+                            if (!m) {
+                              return (
+                                <div className="mt-4 flex items-center justify-between gap-3 rounded-xl border border-lab bg-lab-muted px-4 py-3">
+                                  <span className="font-mono text-xs text-lab-muted">Mission {msg.linkedMissionId}</span>
+                                  <button
+                                    type="button"
+                                    onClick={() => onOpenMission(msg.linkedMissionId!)}
+                                    className="flex h-8 items-center gap-1.5 rounded-lg bg-accent px-3 text-xs font-semibold"
+                                  >
+                                    <span>Inspect DAG</span>
+                                    <ArrowRight className="h-3.5 w-3.5" />
+                                  </button>
+                                </div>
+                              );
+                            }
+                            const doneCount = m.nodes.filter((n) => n.status === 'succeeded').length;
+                            const isActive = ['queued', 'planning', 'running'].includes(m.status);
+                            return (
+                              <div className="mt-4 rounded-xl border border-accent/35 bg-lab-surface p-4 space-y-3">
+                                <div className="flex flex-wrap items-center justify-between gap-2">
+                                  <div className="min-w-0">
+                                    <p className="text-xs font-semibold text-lab">
+                                      Autonomous Mission · <span className="capitalize">{m.status.replace(/_/g, ' ')}</span>
+                                    </p>
+                                    <p className="mt-0.5 text-[11px] text-lab-subtle font-mono tabular-nums">
+                                      {doneCount}/{m.nodes.length} nodes · {m.teamStrategy.activeAgentIds.length} agents · {m.parallelBatches.filter((b) => b.length > 1).length} parallel batch(es)
+                                    </p>
+                                  </div>
+                                  <div className="flex flex-wrap items-center gap-1.5">
+                                    {isActive && (
+                                      <button
+                                        type="button"
+                                        disabled={actionBusyId === m.id}
+                                        onClick={() => void handleMissionQuickControl(m.id, 'pause')}
+                                        className="inline-flex h-8 items-center gap-1 rounded-lg border border-lab px-2.5 text-xs font-medium text-lab hover-lab"
+                                      >
+                                        <Pause className="h-3 w-3" />
+                                        <span>Pause</span>
+                                      </button>
+                                    )}
+                                    {m.status === 'paused' && (
+                                      <button
+                                        type="button"
+                                        disabled={actionBusyId === m.id}
+                                        onClick={() => void handleMissionQuickControl(m.id, 'resume')}
+                                        className="inline-flex h-8 items-center gap-1 rounded-lg border border-lab px-2.5 text-xs font-medium text-lab hover-lab"
+                                      >
+                                        <Play className="h-3 w-3" />
+                                        <span>Resume</span>
+                                      </button>
+                                    )}
+                                    {!['succeeded', 'cancelled', 'failed'].includes(m.status) && (
+                                      <button
+                                        type="button"
+                                        disabled={actionBusyId === m.id}
+                                        onClick={() => void handleMissionQuickControl(m.id, 'cancel')}
+                                        className="inline-flex h-8 items-center gap-1 rounded-lg border border-lab px-2.5 text-xs font-medium text-red-600 hover:bg-red-500/10"
+                                      >
+                                        <Square className="h-3 w-3" />
+                                        <span>Stop</span>
+                                      </button>
+                                    )}
+                                    <button
+                                      type="button"
+                                      onClick={() => onOpenMission(m.id)}
+                                      className="bg-accent inline-flex h-8 items-center gap-1.5 rounded-lg px-3 text-xs font-semibold"
+                                    >
+                                      <span>Inspect DAG</span>
+                                      <ArrowRight className="h-3.5 w-3.5" />
+                                    </button>
+                                  </div>
+                                </div>
+                                {m.qaReport && (
+                                  <p className="text-xs text-lab-muted">
+                                    QA: {m.qaReport.summary}
+                                  </p>
+                                )}
+                                {m.linkedArtifacts.length > 0 && (
+                                  <div className="flex flex-wrap gap-2 pt-1">
+                                    {m.linkedArtifacts.map((art) => (
+                                      <div key={`${art.workspace}-${art.id}`} className="flex items-center gap-1.5 rounded-lg border border-lab bg-lab-muted px-2.5 py-1.5 text-xs">
+                                        <span className="max-w-[160px] truncate font-medium text-lab">{art.title}</span>
+                                        {art.downloadUrl && (
+                                          <a href={art.downloadUrl} className="font-semibold text-accent hover:underline">
+                                            {art.downloadLabel || 'Download'}
+                                          </a>
+                                        )}
+                                        {art.secondaryDownloadUrl && (
+                                          <a href={art.secondaryDownloadUrl} className="font-semibold text-accent hover:underline">
+                                            {art.secondaryDownloadLabel}
+                                          </a>
+                                        )}
+                                      </div>
+                                    ))}
+                                  </div>
+                                )}
+                              </div>
+                            );
+                          })()}
                         </>
                       ) : (
                         <p className="whitespace-pre-wrap">{msg.text}</p>
@@ -780,8 +1057,8 @@ export function ChatWorkspace({
                       <div className="space-y-2 whitespace-pre-wrap">{streamingText}</div>
                     ) : (
                       <div className="space-y-2 py-1">
-                        <div className="h-3 w-3/5 rounded bg-neutral-200 dark:bg-neutral-800" />
-                        <div className="h-3 w-2/5 rounded bg-neutral-200 dark:bg-neutral-800" />
+                        <div className="h-3 w-3/5 rounded bg-lab-muted" />
+                        <div className="h-3 w-2/5 rounded bg-lab-muted" />
                       </div>
                     )}
                   </article>
@@ -795,15 +1072,15 @@ export function ChatWorkspace({
 
         {/* Bottom-left compact learned suggestions (home screen only) */}
         {isHomeEmpty && homeContext && homeContext.suggestions.length > 0 && (
-          <div className="px-4 pb-2 sm:px-8">
+          <div className="px-3 pb-2 sm:px-8">
             <div className="mx-auto flex w-full max-w-3xl justify-start">
-              <div className="flex max-w-md flex-col items-start gap-1">
+              <div className="flex w-full max-w-md flex-col items-start gap-1">
                 {homeContext.suggestions.slice(0, 4).map((prompt) => (
                   <button
                     key={prompt}
                     type="button"
                     onClick={() => void sendPrompt(prompt)}
-                    className="group flex items-center gap-2 rounded-lg border border-lab bg-lab-surface/80 px-2.5 py-1.5 text-left text-xs text-lab-muted transition-colors hover-lab hover:text-lab"
+                    className="group flex max-w-full items-center gap-2 rounded-lg border border-lab bg-lab-surface/85 px-2.5 py-1.5 text-left text-xs text-lab-muted transition-colors hover-lab hover:text-lab"
                   >
                     <span className="truncate">{prompt}</span>
                     <ArrowRight className="h-3 w-3 shrink-0 opacity-60 group-hover:opacity-100" />
@@ -815,7 +1092,7 @@ export function ChatWorkspace({
         )}
 
         {/* Composer */}
-        <div className="border-t border-lab bg-lab-shell px-4 py-3 pb-4 sm:px-8">
+        <div className="shrink-0 border-t border-lab bg-lab-shell px-3 py-3 pb-[max(0.875rem,env(safe-area-inset-bottom))] sm:px-8">
           <div className="mx-auto w-full max-w-3xl">
             {error && (
               <p className="mb-2 text-xs text-red-700 dark:text-red-400" role="alert">
@@ -832,6 +1109,7 @@ export function ChatWorkspace({
             <form onSubmit={handleSubmit} className="flex items-end gap-2">
               <div className="flex flex-1 items-end rounded-xl border border-lab-strong bg-lab-surface px-3 py-2 focus-within-accent">
                 <textarea
+                  ref={textareaRef}
                   rows={1}
                   value={input}
                   onChange={(e) => setInput(e.target.value)}
@@ -842,7 +1120,7 @@ export function ChatWorkspace({
                     }
                   }}
                   placeholder={`Message ${assistantName}...`}
-                  className="max-h-32 min-h-[28px] w-full resize-none bg-transparent text-sm text-lab placeholder:text-lab-subtle outline-none"
+                  className="max-h-40 min-h-[28px] w-full resize-none bg-transparent text-sm leading-relaxed text-lab placeholder:text-lab-subtle outline-none"
                 />
                 <button
                   type="button"
@@ -851,12 +1129,12 @@ export function ChatWorkspace({
                   aria-label={recordingNote ? 'Stop recording and transcribe' : 'Record voice message to transcribe'}
                   title={recordingNote ? 'Stop & transcribe' : 'Record & transcribe voice note'}
                   className={`ml-1.5 flex h-9 w-9 shrink-0 items-center justify-center rounded-lg transition-colors disabled:opacity-40 ${
- recordingNote
- ? 'bg-red-600 text-white'
- : listening
- ? 'bg-accent'
- : 'text-lab-subtle hover-lab hover:text-lab'
- }`}
+                    recordingNote
+                      ? 'bg-red-600 text-white'
+                      : listening
+                      ? 'bg-accent'
+                      : 'text-lab-subtle hover-lab hover:text-lab'
+                  }`}
                 >
                   {recordingNote ? <Square className="h-3.5 w-3.5" /> : <Mic className="h-4 w-4" />}
                 </button>
@@ -865,7 +1143,7 @@ export function ChatWorkspace({
                   onClick={onOpenVoiceCall}
                   aria-label={`Start live voice call with ${assistantName}`}
                   title={`Live Voice Call with ${assistantName}`}
-                  className="ml-1 flex h-9 w-9 shrink-0 items-center justify-center rounded-lg text-neutral-500 transition-colors hover:bg-neutral-100 hover:text-neutral-900 dark:text-neutral-400 dark:hover:bg-neutral-800 dark:hover:text-neutral-100"
+                  className="ml-1 flex h-9 w-9 shrink-0 items-center justify-center rounded-lg text-lab-subtle transition-colors hover-lab hover:text-lab"
                 >
                   <Phone className="h-4 w-4" />
                 </button>
@@ -876,7 +1154,7 @@ export function ChatWorkspace({
                   type="button"
                   onClick={handleStop}
                   aria-label="Stop generating"
-                  className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-neutral-900 text-white transition-colors hover:bg-neutral-800 dark:bg-neutral-100 dark:text-neutral-900"
+                  className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl border border-lab-strong bg-lab-surface text-lab transition-colors hover-lab"
                 >
                   <Square className="h-4 w-4" />
                 </button>
@@ -901,7 +1179,7 @@ export function ChatWorkspace({
                       type="button"
                       onClick={() => onChangeExecutionMode(m)}
                       title={m === 'plan' ? 'Show a plan before running actions' : 'Execute tasks directly'}
-                      className={`h-6 rounded-md px-2 text-[11px] font-medium capitalize transition-colors ${
+                      className={`h-7 sm:h-6 rounded-md px-2.5 sm:px-2 text-[11px] font-medium capitalize transition-colors ${
                         executionMode === m ? 'bg-accent' : 'text-lab-muted hover:text-lab'
                       }`}
                     >
@@ -922,7 +1200,7 @@ export function ChatWorkspace({
                           ? 'Ask permission before every action'
                           : 'Run routine tasks automatically; ask only for critical/sensitive actions'
                       }
-                      className={`h-6 rounded-md px-2 text-[11px] font-medium capitalize transition-colors ${
+                      className={`h-7 sm:h-6 rounded-md px-2.5 sm:px-2 text-[11px] font-medium capitalize transition-colors ${
                         permissionMode === m ? 'bg-accent' : 'text-lab-muted hover:text-lab'
                       }`}
                     >
@@ -945,7 +1223,7 @@ export function ChatWorkspace({
                           ? 'Balanced speed & reasoning'
                           : 'Deeper reasoning'
                       }
-                      className={`inline-flex h-6 items-center gap-0.5 rounded-md px-2 text-[11px] font-medium capitalize transition-colors ${
+                      className={`inline-flex h-7 sm:h-6 items-center gap-0.5 rounded-md px-2.5 sm:px-2 text-[11px] font-medium capitalize transition-colors ${
                         speedMode === m ? 'bg-accent' : 'text-lab-muted hover:text-lab'
                       }`}
                     >
