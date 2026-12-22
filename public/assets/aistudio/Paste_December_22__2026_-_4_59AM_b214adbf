@@ -1,0 +1,224 @@
+RARE
+MASTER BUILD PROMPT
+A personal AI assistant and computer that understands, plans, and executes
+Prepared for a single, comprehensive Teamily implementation handoff • 22 December 2026
+
+Purpose: Give the engineering team one consolidated specification for auditing the existing RARE product, closing verified gaps, and evolving it toward the complete product vision. This is not permission to claim features are complete without implementation and evidence.
+
+How to use this document
+The prompt deliberately tells the team to inspect the current repositories and product first: the recorded release and implementation notes are historical context, not proof of today's state.
+Do not send this as a series of isolated feature requests. Treat it as one product-level specification with phased delivery and traceable acceptance criteria.
+Preserve working features. Do not rewrite functioning systems merely for architectural preference.
+Where a requirement is blocked by Android, a provider, a missing owner credential, or a legal/security gate, implement everything safely possible and identify the exact remaining user action.
+The immediate focus is a reliable, responsive, task-executing core. Additional integrations can follow the core release sequence, but existing integration work must be audited and preserved.
+Part I — Consolidated product direction
+1. What RARE is
+RARE is intended to be the user's personal assistant/computer—not merely a chatbot, a collection of feature cards, or an app that only tells the user how to do things. The user should be able to speak or type a desired outcome, and RARE should select the right capability, plan the work, use the appropriate tools or applications, execute the task, verify the result, and explain any genuine blocker.
+The experience should feel like a capable phone assistant that can also do serious computer work: conversational when conversation is enough, action-oriented when action is requested, and persistent enough to complete multi-step tasks.
+2. Core user experience
+Voice and text are first-class inputs. Support natural-language requests, follow-up conversation, dictation, and visible text entry.
+Wake phrase: “Hey RARE”. Where supported, provide an always-available or background wake experience with explicit microphone/privacy controls and a clear fallback when Android restrictions prevent continuous listening.
+Provide a compact assistant overlay that can appear above other apps, initially similar to a lower-third Google Assistant-style surface. It should expand into a fuller workspace when needed and remain unobtrusive when idle.
+Allow the user to see what RARE is doing: current task, current step, app/screen being operated, progress, waiting state, errors, and completion evidence.
+Show visible tap/action feedback, such as a coordinate marker or touch ripple, so the user can tell where RARE is interacting. Make this configurable and accessible.
+Support interruption, pause, resume, cancel, and safe recovery. Preserve the task objective and completed steps when the app or screen changes.
+Android Back should navigate appropriately within RARE or return from a task/overlay; it must not unexpectedly close the app.
+After sign-in, hide redundant Sign In/Sign Up screens. Display the real user's identity/avatar/initials, not hard-coded placeholder initials. Guest mode must have an honest, consistent state.
+3. The main capability areas
+Chat and reasoning — Understand intent, ask only necessary clarifying questions, maintain task context, reason across multi-step work, and distinguish a request for information from a request to take action.
+Documents — Accept common uploaded document and media formats; read, search, summarize, extract, convert, organize, and create documents. Work with user-provided links and supported online documents, not only local uploads. Preserve formatting where possible. Retrieve a document, convert it to PDF, and provide the resulting file. Open and follow document links when asked, subject to permissions and safety.
+Research — Search the web and other authorised sources, compare evidence, cite sources, distinguish facts from assumptions, and produce useful reports. Support research workflows rather than returning a list of links only.
+Project Build — Build real applications and software projects across suitable languages and frameworks. Inspect requirements, create or use repositories, write code, install dependencies, run tests, debug, build artifacts, and deploy when authorised and technically supported. Do not advertise a toolchain as supported unless it is actually available and tested.
+Self-Build / Self-Update — Allow RARE to extend or update its own capabilities through controlled, auditable changes: discover capability gaps, propose a design, implement in a safe branch, test, review, and deploy with rollback. Never silently modify production, bypass approval, or overwrite user work.
+Device Tools — Operate the user's Android device and supported apps through the most reliable permitted method: official APIs, intents/deep links, accessibility/UI automation, browser automation, and screen understanding. Use screen interaction when a direct API is unavailable.
+Assistant Overlay — Provide a persistent, compact, voice-and-text assistant surface that can be invoked from the device and can display task progress without taking over the whole screen.
+4. Real device operation and autonomy
+Device control is a central differentiator. RARE should not stop after giving instructions or opening an app. When asked to do something—such as set an alarm, change a permitted setting, navigate a form, or complete a supported workflow—it should operate the interface and reach the requested end state.
+Prefer the most reliable route for each task: official API or Android intent first where suitable; UI/accessibility automation when the user interface must be operated; visual screen understanding when needed.
+Use a closed-loop control cycle: observe screen/state → interpret → plan next action → act → observe again → verify. Never assume a tap succeeded just because it was issued.
+Handle changing layouts, loading states, permission dialogs, keyboard visibility, app switching, unexpected screens, and network delays. Retry only when safe and avoid duplicate or destructive actions.
+Maintain durable task state across app restarts, process death, temporary disconnection, and screen changes. Store the objective, plan, completed steps, current step, observations needed for recovery, and verification status.
+Show a visible tap marker/feedback and concise action log. Provide user controls to pause, cancel, and inspect what RARE is doing.
+Request Android permissions through a clear onboarding flow. Explain why each permission is needed, request only the minimum, and support revocation. Do not bypass protected system surfaces, authentication, CAPTCHA, 2FA, or other security gates.
+Use direct deep links to the exact settings or provider page when user action is genuinely required. Do not make the user hunt through menus if RARE can open the relevant destination.
+Verify the final state independently where possible—for example, re-read the alarm list or inspect the resulting setting. Report partial completion honestly.
+5. AI model and provider architecture
+RARE must not be tied to one model, one vendor, or one API. The architecture should support multiple selectable and routable models/providers, including local and external options. Samosa AI is one possible provider, not the exclusive or preferred reasoning engine. Gemini and other providers may be used where appropriate, but no provider should be silently treated as mandatory.
+Create a provider/model registry with capability metadata: text, vision, audio, tool/function calling, context window, streaming, latency, availability, quota, and cost/payment requirements.
+Support user-selected default models and task-based routing. The router may choose or switch models based on task capability, availability, latency, quota, and the user's cost rules. Explain material switches where useful.
+Never silently fall back to a paid or chargeable provider. If a fallback could incur cost, stop and ask for explicit approval; the standing requirement is to avoid paid services.
+Prefer free, open-source, local-first, and self-hostable options where practical. Local models must be optional and must not require the user's laptop to remain powered on or a dedicated GPU.
+Do not claim a model supports screen/vision, function calling, audio, or agentic tasks unless the capability is verified. If an endpoint is not official or supported, do not invent one.
+Keep model infrastructure separate from the main app repository. The app should communicate with a stable, documented model gateway/API rather than tightly coupling product code to one provider.
+Implement timeouts, cancellation, retries with limits, quota awareness, health checks, provider circuit breakers, streaming responses, and clear error states.
+Keep credentials server-side or in a secure credential store. Never expose keys in browser bundles, logs, prompts, reports, screenshots, or source control.
+6. Integrations and plugins
+Audit the existing plugin/connector system before creating new accounts, tokens, registrations, or duplicate adapters. Preserve existing work and identify what is actually implemented versus merely listed.
+Provide a shared catalogue of integrations supported by the RARE platform. Every user can see the available catalogue and independently connect only the accounts they choose.
+Enforce strict per-user isolation of credentials, permissions, data, files, messages, and actions. One user's connection must never grant another user access.
+Distinguish clearly between catalogue entry, code adapter, provider registration, credential captured, authentication successful, and end-to-end functionality verified.
+Use official OAuth/API flows and least-privilege scopes. Support connect, reconnect, disconnect, revocation, token rotation, permission visibility, and audit history.
+Where a provider supports official developer APIs, automate setup only with the required owner authorisation. Otherwise prepare the exact settings and guide the owner through the shortest required step. Never invent credentials or bypass provider controls.
+Do not enable billing, add payment methods, purchase credits, or create subscriptions. Stop before any paid step unless the user separately and explicitly changes this rule.
+Preserve integration work that is deferred from the core release. Do not show fake connected states or misleading integration cards.
+Previously discussed integration candidates include Google services, TickTick, Slack, Notion, Todoist, Telegram, and Discord. Treat this as a candidate list to audit—not a statement that each is currently implemented or approved for immediate rollout. Reuse existing registrations and avoid duplicate task-manager integrations.
+7. Architecture, infrastructure, and constraints
+Keep the RARE app and RARE intelligence/model repositories separate. Historical repositories: Rare-Erudite/COMPLETED (app) and Rare-Erudite/RARE-INTELLIGENCE-MODEL (model). Verify current repository names, branches, permissions, and HEAD commits before changing anything.
+Historical production stack: Vercel plus Supabase/PostgreSQL (not Firebase), with production URL https://rareproject.vercel.app. Verify current deployments, environment variables, database migrations, and service health before relying on this state.
+Design for an initial scale of approximately 10–15 accounts while keeping a sensible path to growth. Enforce authentication, tenant isolation, rate limits, backups, observability, and secure secret management.
+Prefer free/open-source infrastructure and avoid paid services. Treat free-tier limits, billing requirements, and provider quotas as real constraints; never trigger charges.
+Android compatibility should cover a broad device range, including modest Android phones. Historical target: keep the APK below 300 MB where practical. Do not sacrifice required functionality merely to meet an arbitrary size target.
+The user's historical development laptop is a 16 GB Core i5-1035G1. RARE must not depend on that laptop being always on, hosting a GPU, or running the production backend.
+Keep Android battery, memory, storage, background-execution and accessibility limitations in mind. Build graceful degradation and clear permission guidance.
+8. Security, privacy, and user control
+Use secure authentication, server-side authorisation, tenant isolation, encrypted transport, protected credential storage, and redacted logs.
+Never put secrets in source code, Git history, client-side bundles, ordinary chat, Notion documentation, test fixtures, screenshots, or build artifacts.
+Ask for confirmation before irreversible/destructive actions, external sharing, purchases, billing, legal acceptance, sensitive permission grants, or consequential account changes.
+Do not ask for confirmation for every harmless routine action. Use sensible autonomy within the user's request and permissions.
+Maintain an auditable action history with timestamps, tool/provider used, outcome, evidence, and user intervention; redact sensitive content.
+Support cancellation, rollback/undo where technically possible, and safe handling of partial failures.
+9. Quality and release standard
+No placeholder screens, mock integrations presented as real, dead buttons, decorative modes, hard-coded identity states, fake progress, or success messages unsupported by evidence.
+Every visible control must work. Every mode must route to a real capability. Every integration status must reflect a real authentication/functional test.
+Use automated unit, integration, API, UI, and end-to-end tests. Test failure paths, permission denial, provider outage, quota exhaustion, app restart, process death, and interrupted device tasks.
+Test Android navigation, overlay lifecycle, accessibility/device automation, wake-word behaviour where supported, battery/background behaviour, and a representative range of Android API levels.
+Run CI, type checks, lint, security checks, database migration checks, production smoke tests, and signed artifact verification.
+Do not repeatedly produce APKs for every incomplete change. Build the release APK/AAB at the appropriate release gate, then install and validate it on emulator and physical devices.
+Report evidence: commit SHA, PR, CI run, test command and result, deployment URL/status, artifact checksum, and device/API coverage. Label anything not tested as unverified.
+10. Known historical baseline and cautions
+A RARE 1.5.1 release was recorded on 6 December 2026 in Rare-Erudite/COMPLETED, tag rare-final-v1.5.1, source commit 7095afd643ebf401ae22fb61eb2ff503d4c626dc. A signed direct-install APK and Google Play AAB were reported in the release. The user accepted direct APK distribution/testing; this does not mean Google Play publication was completed.
+The release record reported CI/signing and emulator checks, but physical-device testing and 16 KB runtime testing were still outstanding at that time. Plugins/integrations and separate model-repository work were deferred. These are historical notes and must be rechecked.
+The user has also reported recent use of a third-party Android automation app called Gotcha and liked the concept, but observed slow execution. The design lesson is to prioritise fast, reliable screen observation and action loops, durable task execution, and visible feedback. Do not copy a dependency on any one third-party app or provider.
+A recent handoff discussion highlighted visible tap feedback and durable task persistence as immediate high-value gaps. Confirm the current implementation before treating either as still missing.
+Part II — Copy-and-send master prompt
+Copy everything in the block below and send it to Teamily as one instruction.
+You are the engineering team responsible for completing and evolving RARE. Treat this document as the consolidated product specification and implementation handoff. The product direction is approved; your job is to inspect the current implementation, preserve what works, close real gaps, and deliver working software with evidence.
+
+PRODUCT MISSION
+Build RARE as a phone-first personal AI assistant and computer—not merely a chatbot. The user should be able to speak or type a desired outcome and have RARE understand it, plan it, select the right capability/model/tool, execute the work across apps and services, verify the result, and report honestly. RARE should be conversational when appropriate and action-taking when the user asks for action.
+
+NON-NEGOTIABLE OPERATING PRINCIPLES
+1. Do not send piecemeal feature work or stop at a superficial audit. Produce one coherent implementation plan from this specification and execute it in sensible, testable stages.
+2. Inspect the actual current repositories, branches, commits, open PRs, CI, deployment, database, Android app, model gateway, and existing integrations before deciding what to change. Do not assume historical notes are current.
+3. Preserve functioning work. Do not rewrite or remove existing features without a demonstrated reason. Keep the app repository and model repository separate.
+4. Do not use placeholders, mock connectors, fake connected states, dead controls, simulated task completion, or unsupported claims. If something is not implemented, say so and implement it where in scope.
+5. The user's standing constraint is to avoid paid services. Prefer free/open-source/local-first options. Do not add a payment method, enable billing, buy credits, subscribe, or silently route requests to a chargeable provider. If a necessary option is paid, stop and request a separate decision.
+6. Do not require the user's laptop to stay on, host a GPU, or run the production system. Design for modest Android devices and a small initial deployment of roughly 10–15 accounts.
+7. Never expose credentials. Use secure server-side storage, least privilege, tenant isolation, redaction, and auditable operations.
+8. Do not claim a feature is complete until its acceptance tests pass and evidence is available.
+
+PHASE 0 — REPOSITORY AND PRODUCT BASELINE AUDIT
+- Confirm access to the app repository and the separate model repository. Historically these were Rare-Erudite/COMPLETED and Rare-Erudite/RARE-INTELLIGENCE-MODEL; verify exact current repositories and default/production branches.
+- Record current HEAD SHAs, working tree state, branches, tags, open PRs, release artifacts, CI status, deployment targets, and current production health.
+- Inspect the running product and codebase: onboarding/authentication, chat, documents, research, project build, self-build, device tools, overlay, wake phrase, orchestration, agent/task persistence, model routing, plugin registry, integrations, database, and settings.
+- Audit every visible screen, control, mode, connector, and tool. Mark each as working, partially working, broken, unimplemented, or unverified. Do not infer functionality from a UI card or code stub.
+- Inspect security, permission handling, data isolation, secret storage, rate limits, observability, backups, and cost exposure.
+- Produce a gap matrix mapping each requirement in this prompt to current evidence, gap, owner/component, dependencies, implementation, and acceptance test. Do not stop after writing the matrix: proceed with implementation.
+
+PHASE 1 — STABILISE THE CORE TASK-EXECUTION ENGINE
+- Build or complete a durable task orchestrator. A task must persist its objective, user context needed for the task, plan, current step, completed steps, tool calls, observations, status, errors, retries, and verification result.
+- Resume safely after app restart, process death, temporary network loss, or screen changes. Never repeat a non-idempotent action blindly. Provide pause, resume, cancel, and recovery.
+- Use a closed-loop observe → understand → plan → act → observe → verify cycle for device and browser tasks.
+- Add clear task lifecycle states: queued, planning, running, waiting for user, paused, recovering, succeeded, partially completed, failed, and cancelled.
+- Show the user concise progress, current step, and meaningful errors. Do not expose secrets or excessive technical noise.
+- Implement visible tap/action feedback, such as a coordinate marker or touch ripple, and a useful action log. The user must be able to see that the device-control layer is acting.
+- Make orchestration timeouts, retry policy, cancellation, idempotency, and recovery explicit and tested.
+
+PHASE 2 — PHONE-FIRST ASSISTANT EXPERIENCE
+- Implement voice and text input, natural conversation, streaming where supported, and reliable interruption/cancellation.
+- Support the “Hey RARE” wake phrase where Android and device permissions permit. Explain microphone/background requirements and provide an explicit fallback. Do not promise always-on listening on devices/OS versions that prohibit it.
+- Build a compact overlay similar to a lower-third assistant surface. It should expand to a full workspace, show task progress, and remain unobtrusive when idle.
+- Provide screen observation and permitted device control through Android accessibility/UI automation, intents/deep links, official APIs, and browser automation. Prefer direct APIs where reliable; use UI interaction where needed.
+- Handle screen transitions, loading, keyboard, dialogs, app switching, permission requests, and unexpected states. Re-observe after each meaningful action.
+- Fix Android Back behaviour so it navigates correctly and does not unexpectedly close RARE.
+- Ensure account state is correct: hide sign-in/sign-up after login; show the actual user's identity/avatar/initials; make guest state truthful; remove hard-coded placeholder identity.
+- Test on representative Android API levels and real devices, including lower-resource phones. Record what is unsupported and why.
+
+PHASE 3 — COMPLETE THE MAIN RARE WORKSPACES
+A. Chat: robust intent understanding, context continuity, tool selection, streaming, cancellation, and transparent task status.
+B. Documents: upload and process common file types; read/search/summarise/extract/create/convert; work with supported links and cloud documents; preserve formatting where practical; provide created files and verify conversions.
+C. Research: perform source-backed web and authorised workspace research, compare sources, cite claims, distinguish uncertainty, and create reports.
+D. Project Build: build real software across supported ecosystems; inspect/create repositories, write code, install dependencies, test, debug, build and deploy where authorised. Do not claim universal language/toolchain support without actual environments and tests.
+E. Self-Build: safely extend RARE through versioned changes, isolated branches, tests, review, deployment gates, audit logs, and rollback. Never silently mutate production.
+F. Device Tools: execute supported phone tasks, observe results, recover from errors, and verify the end state.
+G. Overlay: expose the assistant from across the phone with voice/text interaction and clear progress.
+
+PHASE 4 — MULTI-MODEL INTELLIGENCE
+- Implement a provider-agnostic model gateway and registry. Support multiple providers/models, not one hard-coded engine.
+- Samosa AI is only one possible provider. Do not make it exclusive or treat the absence of an official Samosa endpoint as a blocker to the overall architecture. Support Gemini and other suitable providers through verified, documented interfaces.
+- Store capability metadata for text, vision, audio, tool/function calling, streaming, context, latency, quota, health, and cost.
+- Allow user-selected defaults and intelligent task-based routing. Select or switch based on capability, availability, latency, quota, and cost constraints.
+- Never silently use a paid provider. Make free/paid status and any possible charge explicit. Under the current rule, paid/chargeable routes are disabled unless separately authorised.
+- Add provider health checks, bounded retries, timeouts, streaming, cancellation, circuit breakers, quota handling, and clear fallbacks.
+- Keep the model project separate from the app. Use a stable documented gateway contract and integration tests.
+
+PHASE 5 — PLUGINS AND CONNECTOR PLATFORM
+- Audit the existing plugin registry and adapters before creating anything new. Preserve current work and report exact status.
+- Provide a platform-wide catalogue visible to all RARE users. Each user independently chooses which personal accounts to connect.
+- Implement secure per-user OAuth/API credential isolation and least-privilege scopes. Support connect/reconnect/disconnect, revocation, token rotation, and audit history.
+- Clearly distinguish listed, implemented, registered, credentialed, authenticated, and end-to-end verified.
+- Use official provider flows. Where automation is supported, use it only with required owner authorisation; otherwise prepare exact settings and guide the owner through the shortest necessary manual action.
+- Audit candidates such as Google, TickTick, Slack, Notion, Todoist, Telegram, and Discord. Do not assume any are functional. Avoid duplicate task-manager integrations and reuse existing platform registrations.
+- Do not put secrets in source code, prompts, logs, browser output, screenshots, or documentation.
+
+PHASE 6 — BACKEND, DATA, RELIABILITY AND SECURITY
+- Verify the current production architecture. Historical notes report Vercel plus Supabase/PostgreSQL, not Firebase; do not migrate or replace it without a concrete reason.
+- Enforce secure authentication, per-user data isolation, protected sessions, access control, rate limiting, safe file handling, input validation, and audit logging.
+- Add database migrations with rollback strategy, backups/restore checks, health monitoring, error reporting, and operational dashboards appropriate to the project's scale.
+- Verify environment variables and deployment secrets. Do not print their values.
+- Design for roughly 10–15 initial accounts while avoiding unnecessary paid infrastructure.
+- Ensure background tasks and device automation handle connectivity loss, app lifecycle, and resource constraints.
+
+PHASE 7 — TESTING AND ACCEPTANCE
+Create a requirement-to-test traceability matrix. At minimum:
+- Unit tests for orchestration, routing, task state, persistence, retries, permissions, and data isolation.
+- Integration tests for model gateway, database, storage, connectors, and authentication.
+- End-to-end tests for chat, document upload/conversion, research, project build, device-control flows, overlay, and task recovery.
+- Android tests for Back navigation, overlay lifecycle, accessibility permissions, screen changes, wake phrase where supported, interruption, restart, and low-resource behaviour.
+- Failure tests for offline/network loss, provider timeout, quota exhaustion, denied permissions, expired credentials, unexpected UI, process death, duplicate action prevention, and partial completion.
+- Security checks for secret leakage, tenant isolation, privilege escalation, unsafe file handling, and unauthorised actions.
+- Production smoke tests after deployment. Validate signed release artifacts and checksums.
+- Physical-device testing and 16 KB page-size runtime testing must be explicitly recorded if applicable; historical notes identified these as outstanding after the 1.5.1 release.
+A test that was not run must be labelled NOT RUN. A failed test must not be reported as passed.
+
+PHASE 8 — RELEASE, DEPLOYMENT AND HANDOVER
+- Complete the agreed core product scope before producing the final release artifacts. Avoid repeated APK builds for incomplete intermediate work.
+- Merge to the correct production branch only after review and required checks. Do not overwrite unrelated user work or force-push.
+- Deploy to the verified production environment, run smoke tests, and report the actual URL and deployment identifier.
+- Build the signed Android APK and AAB at the release gate. Verify package identity, signing certificate, version, checksums, install/upgrade behaviour, and compatibility.
+- Google Play submission is a separate owner-controlled step. Do not claim Play publication unless it has actually been submitted and accepted/published.
+- Deliver a concise release report with commit SHAs, PRs, CI evidence, test results, deployment status, APK/AAB links, checksums, known limitations, and owner actions.
+
+PRIORITY AND DELIVERY ORDER
+1. First, establish the truthful baseline and close critical reliability/security blockers.
+2. Stabilise durable task execution, recovery, visible action feedback, and orchestration.
+3. Complete the phone-first UX, overlay, navigation, and core device-control loop.
+4. Complete the model gateway and the main Chat/Documents/Research/Project Build workspaces.
+5. Complete self-build safeguards and audit the integration platform; roll out integrations in the agreed later phase without losing existing work.
+6. Complete comprehensive testing, deployment, and release evidence.
+
+The above order is a delivery sequence, not permission to ignore dependencies. If a blocker prevents one item, proceed with independent work and document the exact blocker.
+
+DEFINITION OF DONE
+RARE is not done because a screen exists, a button responds, a model returns text, a connector is listed, or a click was attempted. A capability is done only when the complete user workflow reaches the requested end state, survives relevant failure/recovery cases, has appropriate security and permissions, and passes its acceptance tests with evidence.
+
+COMMUNICATION AND EXECUTION
+- Work directly in the authorised repositories and connected environments. Do not return only a patch file if repository write access is available.
+- If write access is missing, identify the exact permission/repository blocker and request the minimum required access; continue any independent work possible.
+- Do not repeatedly ask the user to restate requirements already present here. Ask only for a genuinely missing decision, owner-only credential/consent, or a consequential approval.
+- Do not make up missing information. Label assumptions and verify them.
+- Keep the user informed with meaningful milestones, not constant low-value updates.
+- Before declaring completion, provide the evidence-backed gap matrix and release report. Clearly separate implemented, tested, deployed, unverified, blocked, and deferred.
+- Do not claim full completion if any required capability remains a placeholder or unverified. If the full vision cannot be completed in one delivery, finish the highest-priority coherent release and provide a precise remaining-work register rather than presenting a partial build as the finished RARE.
+
+Start by auditing the current state, then execute this specification. Do not stop after giving advice or a plan.
+
+Part III — Important interpretation notes
+The specification is intentionally ambitious. It does not claim every feature can be delivered in one sprint or that every third-party service permits full automation.
+The build team should deliver a coherent, fully tested core before expanding the integration catalogue. Deferred integrations remain part of the longer-term direction.
+The user values actual execution and evidence over a polished but incomplete interface. A smaller verified capability is better than a broad set of nonfunctional promises.
+Model choice must remain flexible. Samosa AI, Gemini, or any other provider must not become a single point of failure or a silent paid fallback.
+Historical repository, release, and test details are included to orient the team only. The live repositories and environments are the source of truth.
+Source context
+This document consolidates the user's RARE vision and constraints, prior product decisions on device operation and integration management, repository/release context, and recent phone-automation discussions available as of 22 December 2026. Historical implementation claims are explicitly marked for re-verification.
+Prepared as a single engineering handoff. No Notion workspace or repository content was modified in preparing this document.

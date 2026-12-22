@@ -1,0 +1,10 @@
+{
+  "name": "Rare",
+  "short_name": "Rare",
+  "description": "Personal AI assistant, task orchestrator, studio, and offline-capable computer workspace.",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#EEF4FF",
+  "theme_color": "#1D4ED8",
+  "icons": []
+}

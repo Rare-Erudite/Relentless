@@ -1,0 +1,707 @@
+{
+  "version": 1,
+  "users": {
+    "guest-db9f2317eeab0b8fff6a7d20": {
+      "profile": {
+        "id": "guest-db9f2317eeab0b8fff6a7d20",
+        "email": null,
+        "displayName": "Guest session",
+        "initials": "GS",
+        "isGuest": true,
+        "createdAt": "2026-12-22T04:05:30.236Z",
+        "preferences": {
+          "defaultModelId": "gemini-helium",
+          "tapFeedbackEnabled": true,
+          "tapMarkerColor": "#1D4ED8",
+          "tapMarkerSize": "md",
+          "wakePhraseEnabled": false,
+          "theme": "light",
+          "allowPaidFallback": false
+        }
+      },
+      "passwordHash": "",
+      "passwordSalt": ""
+    },
+    "guest-4e30518b980b89e0626dcce5": {
+      "profile": {
+        "id": "guest-4e30518b980b89e0626dcce5",
+        "email": null,
+        "displayName": "Guest session",
+        "initials": "GS",
+        "isGuest": true,
+        "createdAt": "2026-12-22T04:18:56.897Z",
+        "preferences": {
+          "defaultModelId": "gemini-helium",
+          "tapFeedbackEnabled": true,
+          "tapMarkerColor": "#1D4ED8",
+          "tapMarkerSize": "md",
+          "wakePhraseEnabled": false,
+          "theme": "light",
+          "accentColor": "blue",
+          "allowPaidFallback": false
+        }
+      },
+      "passwordHash": "",
+      "passwordSalt": ""
+    },
+    "guest-7e5ef1cfccf4588a118a41c0": {
+      "profile": {
+        "id": "guest-7e5ef1cfccf4588a118a41c0",
+        "email": null,
+        "displayName": "Guest session",
+        "initials": "GS",
+        "isGuest": true,
+        "createdAt": "2026-12-22T04:21:20.019Z",
+        "preferences": {
+          "assistantName": "Rare",
+          "preferredUserName": "",
+          "defaultModelId": "gemini-3.5-flash-lite",
+          "tapFeedbackEnabled": true,
+          "tapMarkerColor": "#B45309",
+          "tapMarkerSize": "lg",
+          "wakePhraseEnabled": false,
+          "theme": "dark",
+          "accentColor": "blue",
+          "updateChannel": "web-stable",
+          "allowPaidFallback": false
+        }
+      },
+      "passwordHash": "",
+      "passwordSalt": ""
+    },
+    "guest-7e2f3c8c5aa85af1b9be9b91": {
+      "profile": {
+        "id": "guest-7e2f3c8c5aa85af1b9be9b91",
+        "email": null,
+        "displayName": "Guest session",
+        "initials": "GS",
+        "isGuest": true,
+        "createdAt": "2026-12-22T04:25:44.983Z",
+        "preferences": {
+          "assistantName": "Rare",
+          "preferredUserName": "",
+          "defaultModelId": "gemini-helium",
+          "tapFeedbackEnabled": true,
+          "tapMarkerColor": "#1D4ED8",
+          "tapMarkerSize": "md",
+          "wakePhraseEnabled": false,
+          "theme": "light",
+          "accentColor": "blue",
+          "updateChannel": "web-stable",
+          "allowPaidFallback": false
+        }
+      },
+      "passwordHash": "",
+      "passwordSalt": ""
+    },
+    "guest-1f9c0fbba550da180b9f0872": {
+      "profile": {
+        "id": "guest-1f9c0fbba550da180b9f0872",
+        "email": null,
+        "displayName": "Guest session",
+        "initials": "GS",
+        "isGuest": true,
+        "createdAt": "2026-12-22T04:34:59.996Z",
+        "preferences": {
+          "assistantName": "Rare",
+          "preferredUserName": "",
+          "defaultModelId": "gemini-helium",
+          "tapFeedbackEnabled": true,
+          "tapMarkerColor": "#1D4ED8",
+          "tapMarkerSize": "md",
+          "wakePhraseEnabled": false,
+          "theme": "light",
+          "accentColor": "blue",
+          "updateChannel": "web-stable",
+          "allowPaidFallback": false
+        }
+      },
+      "passwordHash": "",
+      "passwordSalt": ""
+    },
+    "guest-b0531ce37089cd017cf1fc8d": {
+      "profile": {
+        "id": "guest-b0531ce37089cd017cf1fc8d",
+        "email": null,
+        "displayName": "Guest session",
+        "initials": "GS",
+        "isGuest": true,
+        "createdAt": "2026-12-22T04:54:48.354Z",
+        "preferences": {
+          "assistantName": "Rare",
+          "preferredUserName": "",
+          "defaultModelId": "gemini-helium",
+          "tapFeedbackEnabled": true,
+          "tapMarkerColor": "#1D4ED8",
+          "tapMarkerSize": "md",
+          "wakePhraseEnabled": false,
+          "theme": "light",
+          "accentColor": "blue",
+          "updateChannel": "web-stable",
+          "allowPaidFallback": false
+        }
+      },
+      "passwordHash": "",
+      "passwordSalt": ""
+    },
+    "guest-15b729e467793da5cf288f3b": {
+      "profile": {
+        "id": "guest-15b729e467793da5cf288f3b",
+        "email": null,
+        "displayName": "Guest session",
+        "initials": "GS",
+        "isGuest": true,
+        "createdAt": "2026-12-22T05:07:56.711Z",
+        "preferences": {
+          "assistantName": "Rare",
+          "preferredUserName": "",
+          "defaultModelId": "gemini-helium",
+          "tapFeedbackEnabled": true,
+          "tapMarkerColor": "#1D4ED8",
+          "tapMarkerSize": "md",
+          "wakePhraseEnabled": false,
+          "theme": "light",
+          "accentColor": "blue",
+          "updateChannel": "web-stable",
+          "allowPaidFallback": false
+        }
+      },
+      "passwordHash": "",
+      "passwordSalt": ""
+    },
+    "guest-2e7f6ae92f90e4b1af13ac6f": {
+      "profile": {
+        "id": "guest-2e7f6ae92f90e4b1af13ac6f",
+        "email": null,
+        "displayName": "Guest session",
+        "initials": "GS",
+        "isGuest": true,
+        "createdAt": "2026-12-22T05:08:06.019Z",
+        "preferences": {
+          "assistantName": "Rare",
+          "preferredUserName": "",
+          "defaultModelId": "gemini-helium",
+          "tapFeedbackEnabled": true,
+          "tapMarkerColor": "#1D4ED8",
+          "tapMarkerSize": "md",
+          "wakePhraseEnabled": false,
+          "theme": "light",
+          "accentColor": "blue",
+          "updateChannel": "web-stable",
+          "allowPaidFallback": false,
+          "voiceName": "Aoede"
+        }
+      },
+      "passwordHash": "",
+      "passwordSalt": ""
+    },
+    "guest-089e09581d55b37da48c4289": {
+      "profile": {
+        "id": "guest-089e09581d55b37da48c4289",
+        "email": null,
+        "displayName": "Guest session",
+        "initials": "GS",
+        "isGuest": true,
+        "createdAt": "2026-12-22T05:18:55.941Z",
+        "preferences": {
+          "assistantName": "Rare",
+          "preferredUserName": "",
+          "defaultModelId": "gemini-helium",
+          "tapFeedbackEnabled": true,
+          "tapMarkerColor": "#1D4ED8",
+          "tapMarkerSize": "md",
+          "wakePhraseEnabled": false,
+          "theme": "light",
+          "accentColor": "blue",
+          "updateChannel": "web-stable",
+          "executionMode": "plan",
+          "permissionMode": "ask",
+          "speedMode": "fast",
+          "allowPaidFallback": false
+        }
+      },
+      "passwordHash": "",
+      "passwordSalt": ""
+    },
+    "usr-9485c715-f187-403d-8fac-cc443a6da387": {
+      "profile": {
+        "id": "usr-9485c715-f187-403d-8fac-cc443a6da387",
+        "email": "smoke-1797916735@example.com",
+        "displayName": "Smoke Tester",
+        "initials": "ST",
+        "isGuest": false,
+        "createdAt": "2026-12-22T05:18:56.035Z",
+        "preferences": {
+          "assistantName": "Rare",
+          "preferredUserName": "",
+          "defaultModelId": "gemini-helium",
+          "tapFeedbackEnabled": true,
+          "tapMarkerColor": "#1D4ED8",
+          "tapMarkerSize": "md",
+          "wakePhraseEnabled": false,
+          "theme": "light",
+          "accentColor": "blue",
+          "updateChannel": "web-stable",
+          "executionMode": "work",
+          "permissionMode": "auto",
+          "speedMode": "fast",
+          "allowPaidFallback": false
+        }
+      },
+      "passwordHash": "6850cdc33f9b4285b2394b80a6ccf9bab99e60a2b9f005e0c200408ae50aac65865030d2c190a4f2031e0e32db29abb383a5251e9637456282e917e2aa669342",
+      "passwordSalt": "f8c6d52d098dcb40da6905af4f5a096b"
+    }
+  },
+  "usersByEmail": {
+    "smoke-1797916735@example.com": "usr-9485c715-f187-403d-8fac-cc443a6da387"
+  },
+  "sessions": {},
+  "tasks": {},
+  "threads": {
+    "thr-0b5e9263": {
+      "id": "thr-0b5e9263",
+      "ownerId": "guest-089e09581d55b37da48c4289",
+      "title": "list my GitHub repositories",
+      "messages": [
+        {
+          "id": "2f4ff0d9-9b6f-40ec-a3bc-13d9f339bf9c",
+          "role": "user",
+          "text": "list my GitHub repositories",
+          "createdAt": "2026-12-22T05:18:57.659Z"
+        },
+        {
+          "id": "bf085758-6760-409e-b290-4557eee8d0b8",
+          "role": "assistant",
+          "text": "Here is my plan before taking action:\n\n1. Verify your github plugin connection and permissions.\n2. Execute action: List your connected GitHub repositories.\n3. Return the structured result directly inside this conversation.",
+          "modelUsed": "rare-planner",
+          "executionPlan": {
+            "id": "plan-93c2a3a9",
+            "title": "Plan: github action",
+            "summary": "List your connected GitHub repositories",
+            "steps": [
+              "Verify your github plugin connection and permissions.",
+              "Execute action: List your connected GitHub repositories.",
+              "Return the structured result directly inside this conversation."
+            ],
+            "riskLevel": "medium",
+            "requiresApproval": true,
+            "status": "pending",
+            "action": {
+              "kind": "plugin_action",
+              "pluginId": "github",
+              "action": "list_repos",
+              "params": {},
+              "sensitive": false,
+              "summary": "List your connected GitHub repositories"
+            }
+          },
+          "createdAt": "2026-12-22T05:18:57.662Z"
+        }
+      ],
+      "createdAt": "2026-12-22T05:18:57.659Z",
+      "updatedAt": "2026-12-22T05:18:57.662Z"
+    },
+    "thr-c07b20f3": {
+      "id": "thr-c07b20f3",
+      "ownerId": "guest-089e09581d55b37da48c4289",
+      "title": "list my GitHub repositories",
+      "messages": [
+        {
+          "id": "43641324-0ede-44fe-951b-88d5cc4257fb",
+          "role": "user",
+          "text": "list my GitHub repositories",
+          "createdAt": "2026-12-22T05:18:57.690Z"
+        },
+        {
+          "id": "78c7a864-c6a9-40e9-995c-ae43c1f51a7c",
+          "role": "assistant",
+          "text": "Permission needed to run: **List your connected GitHub repositories**.",
+          "modelUsed": "rare-guard",
+          "permissionRequest": {
+            "id": "perm-d343c491",
+            "title": "Permission required",
+            "detail": "Rare wants to run: List your connected GitHub repositories.",
+            "riskLevel": "low",
+            "sensitive": false,
+            "status": "pending",
+            "action": {
+              "kind": "plugin_action",
+              "pluginId": "github",
+              "action": "list_repos",
+              "params": {},
+              "sensitive": false,
+              "summary": "List your connected GitHub repositories"
+            }
+          },
+          "createdAt": "2026-12-22T05:18:57.692Z"
+        }
+      ],
+      "createdAt": "2026-12-22T05:18:57.690Z",
+      "updatedAt": "2026-12-22T05:18:57.692Z"
+    },
+    "thr-314836fd": {
+      "id": "thr-314836fd",
+      "ownerId": "guest-089e09581d55b37da48c4289",
+      "title": "delete the database table users on supabase",
+      "messages": [
+        {
+          "id": "1f819fe5-878b-4848-8365-0dcff74f1aae",
+          "role": "user",
+          "text": "delete the database table users on supabase",
+          "createdAt": "2026-12-22T05:18:57.716Z"
+        },
+        {
+          "id": "89a9abd0-65e8-4095-b51f-e960c02a5894",
+          "role": "assistant",
+          "text": "Before I proceed, please confirm this sensitive action: **Destructive/sensitive request involving external repositories, projects, or data.**.",
+          "modelUsed": "rare-guard",
+          "permissionRequest": {
+            "id": "perm-a9e6003c",
+            "title": "Sensitive action approval needed",
+            "detail": "This request looks sensitive or destructive (\"Destructive/sensitive request involving external repositories, projects, or data.\"). Confirm before Rare proceeds.",
+            "riskLevel": "high",
+            "sensitive": true,
+            "status": "pending",
+            "action": {
+              "kind": "chat_execute",
+              "originalMessage": "delete the database table users on supabase",
+              "sensitive": true,
+              "summary": "Destructive/sensitive request involving external repositories, projects, or data."
+            }
+          },
+          "createdAt": "2026-12-22T05:18:57.717Z"
+        }
+      ],
+      "createdAt": "2026-12-22T05:18:57.716Z",
+      "updatedAt": "2026-12-22T05:18:57.717Z"
+    }
+  },
+  "documents": {
+    "doc-89742551": {
+      "id": "doc-89742551",
+      "ownerId": "guest-15b729e467793da5cf288f3b",
+      "title": "sample",
+      "sourceType": "upload",
+      "originalFilename": "sample.docx",
+      "mimeType": "application/vnd.openxmlformats-officedocument.wordprocessingml.document",
+      "sizeBytes": 652,
+      "contentText": "Rare Turn 6 Office extraction smoke test passed.",
+      "sha256": "d06a0659875e8c86447f9cf18174d600289c799f024b5d5e22ed61489fa018f1",
+      "hasBinary": true,
+      "pdfExportReady": true,
+      "createdAt": "2026-12-22T05:08:00.860Z",
+      "updatedAt": "2026-12-22T05:08:00.860Z"
+    }
+  },
+  "researchReports": {},
+  "projects": {},
+  "proposals": {},
+  "studioArtifacts": {
+    "a1cec964-0a59-43e9-b8d9-7c9623654b42": {
+      "id": "a1cec964-0a59-43e9-b8d9-7c9623654b42",
+      "ownerId": "guest-2e7f6ae92f90e4b1af13ac6f",
+      "type": "graphic_canvas",
+      "title": "Smoke Test Prism",
+      "sourceDocumentIds": [],
+      "prompt": "Minimalist glass laboratory prism glowing blue on dark background",
+      "contentMarkdown": "Minimalist glass laboratory prism glowing blue on dark background",
+      "imageUrl": "/api/studio/a1cec964-0a59-43e9-b8d9-7c9623654b42/image",
+      "modelUsed": "pollinations-free",
+      "createdAt": "2026-12-22T05:08:09.345Z",
+      "updatedAt": "2026-12-22T05:08:09.345Z"
+    }
+  },
+  "voiceProfiles": {},
+  "deviceStates": {
+    "guest-db9f2317eeab0b8fff6a7d20": {
+      "activeScreen": "clock",
+      "wifiEnabled": true,
+      "doNotDisturb": false,
+      "brightness": 72,
+      "alarms": [
+        {
+          "id": "alarm-default-1",
+          "time": "07:00",
+          "label": "Weekday morning",
+          "enabled": true
+        },
+        {
+          "id": "alarm-edd0e3",
+          "time": "06:30",
+          "label": "Set an alarm for 06:30",
+          "enabled": true
+        }
+      ],
+      "notes": [
+        {
+          "id": "note-default-1",
+          "title": "RARE Sandbox Checklist",
+          "body": "Verify closed-loop observe -> act -> verify before reporting task success.",
+          "updatedAt": "2026-12-22T04:05:30.289Z"
+        }
+      ],
+      "lastUpdated": "2026-12-22T04:05:30.299Z",
+      "lastIntentUrl": "intent:#Intent;action=android.intent.action.SET_ALARM;i.android.intent.extra.alarm.HOUR=6;i.android.intent.extra.alarm.MINUTES=30;S.android.intent.extra.alarm.MESSAGE=Set%20an%20alarm%20for%2006%3A30;end"
+    },
+    "guest-b0531ce37089cd017cf1fc8d": {
+      "activeScreen": "home",
+      "wifiEnabled": true,
+      "bluetoothEnabled": true,
+      "mobileDataEnabled": false,
+      "doNotDisturb": false,
+      "brightness": 72,
+      "alarms": [
+        {
+          "id": "alarm-default-1",
+          "time": "07:00",
+          "label": "Weekday morning",
+          "enabled": true
+        }
+      ],
+      "notes": [
+        {
+          "id": "note-default-1",
+          "title": "Rare Sandbox Checklist",
+          "body": "Verify closed-loop observe -> act -> verify before reporting task success.",
+          "updatedAt": "2026-12-22T04:54:48.490Z"
+        }
+      ],
+      "lastUpdated": "2026-12-22T04:54:48.491Z"
+    },
+    "guest-15b729e467793da5cf288f3b": {
+      "activeScreen": "home",
+      "wifiEnabled": true,
+      "bluetoothEnabled": false,
+      "mobileDataEnabled": true,
+      "airplaneMode": false,
+      "locationEnabled": true,
+      "hotspotEnabled": true,
+      "flashlightEnabled": true,
+      "batterySaver": true,
+      "autoRotate": false,
+      "nfcEnabled": true,
+      "ringerMode": "vibrate",
+      "volume": 55,
+      "doNotDisturb": false,
+      "brightness": 72,
+      "alarms": [
+        {
+          "id": "alarm-default-1",
+          "time": "07:00",
+          "label": "Weekday morning",
+          "enabled": true
+        }
+      ],
+      "notes": [
+        {
+          "id": "note-default-1",
+          "title": "Rare Sandbox Checklist",
+          "body": "Verify closed-loop observe -> act -> verify before reporting task success.",
+          "updatedAt": "2026-12-22T05:08:01.063Z"
+        }
+      ],
+      "lastUpdated": "2026-12-22T05:08:01.063Z"
+    },
+    "guest-2e7f6ae92f90e4b1af13ac6f": {
+      "activeScreen": "home",
+      "wifiEnabled": true,
+      "bluetoothEnabled": false,
+      "mobileDataEnabled": true,
+      "airplaneMode": false,
+      "locationEnabled": true,
+      "hotspotEnabled": true,
+      "flashlightEnabled": true,
+      "batterySaver": true,
+      "autoRotate": false,
+      "nfcEnabled": true,
+      "ringerMode": "vibrate",
+      "volume": 55,
+      "doNotDisturb": false,
+      "brightness": 72,
+      "alarms": [
+        {
+          "id": "alarm-default-1",
+          "time": "07:00",
+          "label": "Weekday morning",
+          "enabled": true
+        }
+      ],
+      "notes": [
+        {
+          "id": "note-default-1",
+          "title": "Rare Sandbox Checklist",
+          "body": "Verify closed-loop observe -> act -> verify before reporting task success.",
+          "updatedAt": "2026-12-22T05:08:06.049Z"
+        }
+      ],
+      "lastUpdated": "2026-12-22T05:08:06.050Z"
+    }
+  },
+  "userIntegrations": {},
+  "customPlugins": {
+    "guest-089e09581d55b37da48c4289": []
+  },
+  "pluginMetadata": {},
+  "auditLog": [
+    {
+      "id": "118f3a38-9743-414d-a3fc-0b1c23602480",
+      "ownerId": "usr-9485c715-f187-403d-8fac-cc443a6da387",
+      "action": "account.logout",
+      "actor": "usr-9485c715-f187-403d-8fac-cc443a6da387",
+      "outcome": "succeeded",
+      "detail": "Ended session and reverted to guest state.",
+      "timestamp": "2026-12-22T05:18:56.675Z"
+    },
+    {
+      "id": "342c25f4-d8d8-4a67-a5cf-1b24f70509f5",
+      "ownerId": "usr-9485c715-f187-403d-8fac-cc443a6da387",
+      "action": "account.register",
+      "actor": "smoke-1797916735@example.com",
+      "outcome": "succeeded",
+      "detail": "Created local account with scrypt password hashing and isolated tenant space.",
+      "timestamp": "2026-12-22T05:18:56.038Z"
+    },
+    {
+      "id": "1c7d5cae-42c4-4f4d-952e-40d4a3928f90",
+      "ownerId": "guest-15b729e467793da5cf288f3b",
+      "action": "document.upload",
+      "actor": "guest-15b729e467793da5cf288f3b",
+      "outcome": "succeeded",
+      "detail": "Uploaded sample.docx (652 bytes).",
+      "evidence": "sha256:d06a0659875e",
+      "timestamp": "2026-12-22T05:08:00.866Z"
+    },
+    {
+      "id": "0ed51bec-ebdc-418f-9a35-6ccc9313057b",
+      "ownerId": "guest-b0531ce37089cd017cf1fc8d",
+      "action": "model.reset_cooldown",
+      "actor": "guest-b0531ce37089cd017cf1fc8d",
+      "provider": "gemini-helium",
+      "outcome": "succeeded",
+      "detail": "Manually reset cooldown / circuit breaker for Gemini Helium.",
+      "timestamp": "2026-12-22T04:56:21.277Z"
+    },
+    {
+      "id": "7265682a-2e2c-48c7-9f8e-7d338fa853eb",
+      "ownerId": "guest-b0531ce37089cd017cf1fc8d",
+      "action": "studio.graphic_canvas",
+      "actor": "guest-b0531ce37089cd017cf1fc8d",
+      "provider": "gemini-3.5-flash-lite",
+      "outcome": "succeeded",
+      "detail": "Created Studio artifact \"Rare Lab Test\".",
+      "evidence": "8a39a062-139b-4407-8402-bf56d3313478",
+      "timestamp": "2026-12-22T04:56:21.269Z"
+    },
+    {
+      "id": "43d5c9cb-3c40-4add-adf4-d2710894a596",
+      "ownerId": "guest-7e5ef1cfccf4588a118a41c0",
+      "action": "audio.transcribe",
+      "actor": "guest-7e5ef1cfccf4588a118a41c0",
+      "provider": "gemini-3.5-transcribe",
+      "outcome": "succeeded",
+      "detail": "Transcribed 85360 bytes (audio/webm) via gemini-3.5-transcribe.",
+      "timestamp": "2026-12-22T04:34:39.414Z"
+    },
+    {
+      "id": "de7907d8-158f-46c9-a1fa-c7129fda98e0",
+      "ownerId": "guest-7e5ef1cfccf4588a118a41c0",
+      "action": "audio.transcribe",
+      "actor": "guest-7e5ef1cfccf4588a118a41c0",
+      "provider": "gemini-3.5-transcribe",
+      "outcome": "succeeded",
+      "detail": "Transcribed 93856 bytes (audio/webm) via gemini-3.5-transcribe.",
+      "timestamp": "2026-12-22T04:34:06.862Z"
+    },
+    {
+      "id": "8952da14-d8fb-4e50-81a0-dba2cf232a38",
+      "ownerId": "guest-7e2f3c8c5aa85af1b9be9b91",
+      "action": "update.channel_change",
+      "actor": "guest-7e2f3c8c5aa85af1b9be9b91",
+      "outcome": "succeeded",
+      "detail": "Switched release channel to web-stable.",
+      "timestamp": "2026-12-22T04:25:52.660Z"
+    },
+    {
+      "id": "510e10b5-613d-4ec8-b8f1-c572165db6f9",
+      "ownerId": "guest-7e2f3c8c5aa85af1b9be9b91",
+      "action": "update.channel_change",
+      "actor": "guest-7e2f3c8c5aa85af1b9be9b91",
+      "outcome": "succeeded",
+      "detail": "Switched release channel to web-beta.",
+      "timestamp": "2026-12-22T04:25:52.654Z"
+    },
+    {
+      "id": "0cfa8aef-f816-4614-a47a-53f9032bce7b",
+      "ownerId": "guest-7e2f3c8c5aa85af1b9be9b91",
+      "action": "update.check",
+      "actor": "guest-7e2f3c8c5aa85af1b9be9b91",
+      "outcome": "succeeded",
+      "detail": "Checked web-stable channel: Running Rare 1.2.0 (latest Web Stable build).",
+      "timestamp": "2026-12-22T04:25:52.643Z"
+    },
+    {
+      "id": "deccc894-7fff-46c8-9c9e-ee4a50a9120b",
+      "ownerId": "guest-7e2f3c8c5aa85af1b9be9b91",
+      "action": "model.failover_test",
+      "actor": "guest-7e2f3c8c5aa85af1b9be9b91",
+      "provider": "gemini-3.5-flash-lite",
+      "outcome": "succeeded",
+      "detail": "Simulated limit on gemini-helium; switched to gemini-3.5-flash-lite.",
+      "timestamp": "2026-12-22T04:25:52.631Z"
+    },
+    {
+      "id": "079f46dd-2951-4471-9fbb-cce9990d0ce7",
+      "ownerId": "guest-db9f2317eeab0b8fff6a7d20",
+      "action": "document.export_pdf",
+      "actor": "guest-db9f2317eeab0b8fff6a7d20",
+      "outcome": "succeeded",
+      "detail": "Converted \"Smoke Check\" to downloadable PDF (1252 bytes).",
+      "evidence": "sha256:8fc42aeab7bc",
+      "timestamp": "2026-12-22T04:05:30.386Z"
+    },
+    {
+      "id": "ca204e9d-e263-47f7-9ad7-014bb0eaebe1",
+      "ownerId": "guest-db9f2317eeab0b8fff6a7d20",
+      "action": "task.step.succeeded",
+      "actor": "guest-db9f2317eeab0b8fff6a7d20",
+      "provider": "rule-planner",
+      "outcome": "succeeded",
+      "detail": "Task tsk-f1927e18 step 3: Verify 06:30 appears in enabled alarms",
+      "evidence": "Independently re-read persisted sandbox state.",
+      "timestamp": "2026-12-22T04:05:30.299Z"
+    },
+    {
+      "id": "44c5f38a-eb21-44ae-997e-f6607849a63e",
+      "ownerId": "guest-db9f2317eeab0b8fff6a7d20",
+      "action": "task.step.succeeded",
+      "actor": "guest-db9f2317eeab0b8fff6a7d20",
+      "provider": "rule-planner",
+      "outcome": "succeeded",
+      "detail": "Task tsk-f1927e18 step 2: Add alarm for 06:30",
+      "evidence": "Sandbox alarm list now contains 2 alarm(s).",
+      "timestamp": "2026-12-22T04:05:30.299Z"
+    },
+    {
+      "id": "60fe21a9-c2b6-4744-b4d1-96032f7171b2",
+      "ownerId": "guest-db9f2317eeab0b8fff6a7d20",
+      "action": "task.step.succeeded",
+      "actor": "guest-db9f2317eeab0b8fff6a7d20",
+      "provider": "rule-planner",
+      "outcome": "succeeded",
+      "detail": "Task tsk-f1927e18 step 1: Observe current Clock state",
+      "evidence": "Active screen confirmed as clock.",
+      "timestamp": "2026-12-22T04:05:30.298Z"
+    },
+    {
+      "id": "c9375875-d750-4d8c-b910-c026e849fd6d",
+      "ownerId": "guest-db9f2317eeab0b8fff6a7d20",
+      "action": "task.create",
+      "actor": "guest-db9f2317eeab0b8fff6a7d20",
+      "provider": "rule-planner",
+      "outcome": "succeeded",
+      "detail": "Queued durable task \"Set an alarm for 06:30\" with 3 steps.",
+      "evidence": "tsk-f1927e18",
+      "timestamp": "2026-12-22T04:05:30.290Z"
+    }
+  ]
+}

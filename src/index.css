@@ -1,0 +1,508 @@
+@import "tailwindcss";
+@custom-variant dark (&:where(.dark, .dark *));
+
+@layer base {
+  :root {
+    --font-display: 'Plus Jakarta Sans', system-ui, -apple-system, sans-serif;
+    --font-body: 'DM Sans', system-ui, -apple-system, sans-serif;
+    --font-mono: 'JetBrains Mono', ui-monospace, SFMono-Regular, monospace;
+
+    /* =====================================================================
+       BLUE (Default) — AI Laboratory: Crisp High-Contrast Sapphire + Violet
+       ===================================================================== */
+    --rare-canvas: #EEF4FF;
+    --rare-shell: rgba(242, 247, 255, 0.96);
+    --rare-surface: #FFFFFF;
+    --rare-surface-muted: #E3ECFF;
+    --rare-surface-hover: #D6E4FF;
+    --rare-border: #B3C9F7;
+    --rare-border-strong: #6B94EA;
+    --rare-text: #061028;
+    --rare-text-muted: #182C56;
+    --rare-text-subtle: #314E87;
+    --rare-ambient:
+      radial-gradient(920px circle at 12% 4%, rgba(37, 99, 235, 0.14), transparent 56%),
+      radial-gradient(760px circle at 88% 14%, rgba(124, 58, 237, 0.12), transparent 52%),
+      radial-gradient(700px circle at 50% 100%, rgba(14, 165, 233, 0.10), transparent 55%);
+    --rare-grid-line: rgba(37, 99, 235, 0.045);
+
+    --rare-accent: #1D4ED8;
+    --rare-accent-bg: linear-gradient(135deg, #1D4ED8 0%, #4F46E5 100%);
+    --rare-accent-hover: #1E40AF;
+    --rare-accent-fg: #FFFFFF;
+    --rare-accent-soft: rgba(29, 78, 216, 0.13);
+    --rare-accent-text: #1E40AF;
+    --rare-accent-ring: rgba(59, 130, 246, 0.34);
+    --rare-brand-grad: linear-gradient(110deg, #1E3A8A 0%, #4338CA 55%, #6D28D9 100%);
+    --rare-user-bubble: linear-gradient(135deg, #1D4ED8 0%, #4338CA 100%);
+    --rare-orb-bg: conic-gradient(from 0deg, #2563EB, #7C3AED, #06B6D4, #EC4899, #2563EB);
+  }
+
+  .dark {
+    --rare-canvas: #050B1D;
+    --rare-shell: rgba(8, 16, 40, 0.96);
+    --rare-surface: #0C1736;
+    --rare-surface-muted: #09132E;
+    --rare-surface-hover: #15295C;
+    --rare-border: #254285;
+    --rare-border-strong: #4B79DB;
+    --rare-text: #FFFFFF;
+    --rare-text-muted: #DCE8FF;
+    --rare-text-subtle: #B3C9F7;
+    --rare-ambient:
+      radial-gradient(960px circle at 10% 0%, rgba(56, 189, 248, 0.16), transparent 50%),
+      radial-gradient(840px circle at 88% 8%, rgba(124, 58, 237, 0.18), transparent 52%),
+      radial-gradient(720px circle at 48% 100%, rgba(37, 99, 235, 0.14), transparent 56%);
+    --rare-grid-line: rgba(96, 165, 250, 0.05);
+
+    --rare-accent: #3B82F6;
+    --rare-accent-bg: linear-gradient(135deg, #2563EB 0%, #6366F1 100%);
+    --rare-accent-hover: #2563EB;
+    --rare-accent-fg: #FFFFFF;
+    --rare-accent-soft: rgba(59, 130, 246, 0.24);
+    --rare-accent-text: #93C5FD;
+    --rare-accent-ring: rgba(96, 165, 250, 0.44);
+    --rare-brand-grad: linear-gradient(110deg, #93C5FD 0%, #C4B5FD 55%, #F0ABFC 100%);
+    --rare-user-bubble: linear-gradient(135deg, #1D4ED8 0%, #4F46E5 100%);
+    --rare-orb-bg: conic-gradient(from 0deg, #38BDF8, #818CF8, #C084FC, #FB7185, #38BDF8);
+  }
+
+  /* =====================================================================
+     PURPLE (Aurora) — Gemini-inspired Spectrum: Blue · Violet · Rose · Gold
+     ===================================================================== */
+  :root[data-accent="purple"] {
+    --rare-canvas: #F4EFFF;
+    --rare-shell: rgba(242, 236, 255, 0.96);
+    --rare-surface: #FFFFFF;
+    --rare-surface-muted: #EAE0FF;
+    --rare-surface-hover: #DDD0FF;
+    --rare-border: #C4A9FA;
+    --rare-border-strong: #8B5CF6;
+    --rare-text: #160934;
+    --rare-text-muted: #2E1863;
+    --rare-text-subtle: #4B308C;
+    --rare-ambient:
+      radial-gradient(880px circle at 10% 4%, rgba(59, 130, 246, 0.14), transparent 52%),
+      radial-gradient(760px circle at 50% 0%, rgba(147, 51, 234, 0.14), transparent 50%),
+      radial-gradient(780px circle at 90% 18%, rgba(239, 68, 68, 0.12), transparent 52%),
+      radial-gradient(640px circle at 76% 96%, rgba(234, 179, 8, 0.10), transparent 55%);
+    --rare-grid-line: rgba(124, 58, 237, 0.042);
+
+    --rare-accent: #6D28D9;
+    --rare-accent-bg: linear-gradient(135deg, #2563EB 0%, #7C3AED 55%, #DB2777 100%);
+    --rare-accent-hover: #5B21B6;
+    --rare-accent-fg: #FFFFFF;
+    --rare-accent-soft: rgba(124, 58, 237, 0.15);
+    --rare-accent-text: #5B21B6;
+    --rare-accent-ring: rgba(147, 51, 234, 0.34);
+    --rare-brand-grad: linear-gradient(110deg, #1E3A8A 0%, #6D28D9 48%, #BE123C 85%, #B45309 100%);
+    --rare-user-bubble: linear-gradient(135deg, #4338CA 0%, #7C3AED 60%, #BE185D 100%);
+  }
+  :root.dark[data-accent="purple"] {
+    --rare-canvas: #0D071E;
+    --rare-shell: rgba(18, 9, 40, 0.96);
+    --rare-surface: #1A0E38;
+    --rare-surface-muted: #140B2D;
+    --rare-surface-hover: #2A1759;
+    --rare-border: #4A2C8F;
+    --rare-border-strong: #8B5CF6;
+    --rare-text: #FFFFFF;
+    --rare-text-muted: #EAE1FF;
+    --rare-text-subtle: #CCB8FA;
+    --rare-ambient:
+      radial-gradient(880px circle at 10% 0%, rgba(59, 130, 246, 0.18), transparent 50%),
+      radial-gradient(820px circle at 52% 4%, rgba(168, 85, 247, 0.22), transparent 50%),
+      radial-gradient(760px circle at 92% 18%, rgba(244, 63, 94, 0.14), transparent 52%),
+      radial-gradient(640px circle at 78% 100%, rgba(250, 204, 21, 0.08), transparent 55%);
+    --rare-grid-line: rgba(167, 139, 250, 0.05);
+
+    --rare-accent: #9333EA;
+    --rare-accent-bg: linear-gradient(135deg, #3B82F6 0%, #9333EA 54%, #EC4899 100%);
+    --rare-accent-hover: #7E22CE;
+    --rare-accent-fg: #FFFFFF;
+    --rare-accent-soft: rgba(168, 85, 247, 0.24);
+    --rare-accent-text: #DDD6FE;
+    --rare-accent-ring: rgba(168, 85, 247, 0.44);
+    --rare-brand-grad: linear-gradient(110deg, #93C5FD 0%, #DDD6FE 46%, #FDA4AF 82%, #FDE047 100%);
+    --rare-user-bubble: linear-gradient(135deg, #4338CA 0%, #7E22CE 60%, #BE185D 100%);
+  }
+
+  /* =====================================================================
+     RED — Full Crimson / Ruby Studio Workspace
+     ===================================================================== */
+  :root[data-accent="red"] {
+    --rare-canvas: #FDEEEF;
+    --rare-shell: rgba(252, 234, 236, 0.96);
+    --rare-surface: #FFFFFF;
+    --rare-surface-muted: #F9DFE1;
+    --rare-surface-hover: #F4C8CD;
+    --rare-border: #E5A9AF;
+    --rare-border-strong: #DC2626;
+    --rare-text: #22060A;
+    --rare-text-muted: #4A1219;
+    --rare-text-subtle: #73232D;
+    --rare-ambient:
+      radial-gradient(920px circle at 10% 0%, rgba(220, 38, 38, 0.14), transparent 55%),
+      radial-gradient(760px circle at 88% 12%, rgba(225, 29, 72, 0.11), transparent 52%),
+      radial-gradient(640px circle at 50% 100%, rgba(185, 28, 28, 0.08), transparent 56%);
+    --rare-grid-line: rgba(220, 38, 38, 0.038);
+
+    --rare-accent: #C81E2B;
+    --rare-accent-bg: linear-gradient(135deg, #DC2626 0%, #BE123C 100%);
+    --rare-accent-hover: #A61522;
+    --rare-accent-fg: #FFFFFF;
+    --rare-accent-soft: rgba(220, 38, 38, 0.14);
+    --rare-accent-text: #991B1B;
+    --rare-accent-ring: rgba(220, 38, 38, 0.32);
+    --rare-brand-grad: linear-gradient(110deg, #991B1B 0%, #BE123C 65%, #C2410C 100%);
+    --rare-user-bubble: linear-gradient(135deg, #DC2626 0%, #9F1239 100%);
+    --rare-orb-bg: conic-gradient(from 0deg, #EF4444, #E11D48, #F97316, #A855F7, #EF4444);
+  }
+  :root.dark[data-accent="red"] {
+    --rare-canvas: #160508;
+    --rare-shell: rgba(31, 8, 12, 0.96);
+    --rare-surface: #2B0C12;
+    --rare-surface-muted: #22080D;
+    --rare-surface-hover: #42141D;
+    --rare-border: #6E2330;
+    --rare-border-strong: #E11D48;
+    --rare-text: #FFFFFF;
+    --rare-text-muted: #FFE0E3;
+    --rare-text-subtle: #F7B7BF;
+    --rare-ambient:
+      radial-gradient(960px circle at 12% 0%, rgba(220, 38, 38, 0.22), transparent 52%),
+      radial-gradient(780px circle at 88% 12%, rgba(225, 29, 72, 0.18), transparent 52%),
+      radial-gradient(700px circle at 48% 100%, rgba(153, 27, 27, 0.20), transparent 55%);
+    --rare-grid-line: rgba(248, 113, 113, 0.045);
+
+    --rare-accent: #DC2626;
+    --rare-accent-bg: linear-gradient(135deg, #DC2626 0%, #E11D48 100%);
+    --rare-accent-hover: #B91C1C;
+    --rare-accent-fg: #FFFFFF;
+    --rare-accent-soft: rgba(239, 68, 68, 0.24);
+    --rare-accent-text: #FECACA;
+    --rare-accent-ring: rgba(248, 113, 113, 0.42);
+    --rare-brand-grad: linear-gradient(110deg, #FECACA 0%, #FDA4AF 55%, #FED7AA 100%);
+    --rare-user-bubble: linear-gradient(135deg, #B91C1C 0%, #9F1239 100%);
+    --rare-orb-bg: conic-gradient(from 0deg, #F87171, #FB7185, #FDBA74, #C084FC, #F87171);
+  }
+
+  /* =====================================================================
+     YELLOW — Warm Solar Amber Lab
+     ===================================================================== */
+  :root[data-accent="yellow"] {
+    --rare-canvas: #FDF8E7;
+    --rare-shell: rgba(251, 242, 214, 0.96);
+    --rare-surface: #FFFFFF;
+    --rare-surface-muted: #F7ECC7;
+    --rare-surface-hover: #EFDCA0;
+    --rare-border: #D9BA63;
+    --rare-border-strong: #B4830D;
+    --rare-text: #1F1502;
+    --rare-text-muted: #3F2C06;
+    --rare-text-subtle: #66490C;
+    --rare-ambient:
+      radial-gradient(920px circle at 10% 2%, rgba(234, 179, 8, 0.17), transparent 54%),
+      radial-gradient(760px circle at 90% 14%, rgba(245, 158, 11, 0.14), transparent 52%),
+      radial-gradient(640px circle at 50% 100%, rgba(217, 119, 6, 0.09), transparent 56%);
+    --rare-grid-line: rgba(180, 122, 8, 0.042);
+
+    --rare-accent: #EAB308;
+    --rare-accent-bg: linear-gradient(135deg, #FACC15 0%, #F59E0B 100%);
+    --rare-accent-hover: #CA8A04;
+    --rare-accent-fg: #181102;
+    --rare-accent-soft: rgba(234, 179, 8, 0.22);
+    --rare-accent-text: #7C4F00;
+    --rare-accent-ring: rgba(234, 179, 8, 0.42);
+    --rare-brand-grad: linear-gradient(110deg, #78350F 0%, #92400E 60%, #B45309 100%);
+    --rare-user-bubble: linear-gradient(135deg, #FACC15 0%, #F59E0B 100%);
+    --rare-orb-bg: conic-gradient(from 0deg, #FACC15, #F59E0B, #FB7185, #38BDF8, #FACC15);
+  }
+  :root.dark[data-accent="yellow"] {
+    --rare-canvas: #140F03;
+    --rare-shell: rgba(28, 21, 5, 0.96);
+    --rare-surface: #271D07;
+    --rare-surface-muted: #1F1705;
+    --rare-surface-hover: #3B2D0C;
+    --rare-border: #694D15;
+    --rare-border-strong: #EAB308;
+    --rare-text: #FFFFFF;
+    --rare-text-muted: #FEF0C7;
+    --rare-text-subtle: #F3D98B;
+    --rare-ambient:
+      radial-gradient(960px circle at 10% 0%, rgba(234, 179, 8, 0.18), transparent 52%),
+      radial-gradient(760px circle at 90% 10%, rgba(245, 158, 11, 0.14), transparent 52%),
+      radial-gradient(660px circle at 50% 100%, rgba(161, 98, 7, 0.16), transparent 56%);
+    --rare-grid-line: rgba(250, 204, 21, 0.045);
+
+    --rare-accent: #EAB308;
+    --rare-accent-bg: linear-gradient(135deg, #FACC15 0%, #F59E0B 100%);
+    --rare-accent-hover: #CA8A04;
+    --rare-accent-fg: #181102;
+    --rare-accent-soft: rgba(250, 204, 21, 0.22);
+    --rare-accent-text: #FEF08A;
+    --rare-accent-ring: rgba(250, 204, 21, 0.42);
+    --rare-brand-grad: linear-gradient(110deg, #FEF9C3 0%, #FDE047 55%, #FDBA74 100%);
+    --rare-user-bubble: linear-gradient(135deg, #FACC15 0%, #F59E0B 100%);
+    --rare-orb-bg: conic-gradient(from 0deg, #FEF08A, #FACC15, #FB923C, #38BDF8, #FEF08A);
+  }
+
+  /* =====================================================================
+     GREEN — Bio-Tech Emerald Laboratory
+     ===================================================================== */
+  :root[data-accent="green"] {
+    --rare-canvas: #EAF8F1;
+    --rare-shell: rgba(227, 246, 236, 0.96);
+    --rare-surface: #FFFFFF;
+    --rare-surface-muted: #DAF3E5;
+    --rare-surface-hover: #C6EAD6;
+    --rare-border: #8CD3AD;
+    --rare-border-strong: #15803D;
+    --rare-text: #041D12;
+    --rare-text-muted: #0D3E28;
+    --rare-text-subtle: #1A6242;
+    --rare-ambient:
+      radial-gradient(920px circle at 10% 0%, rgba(16, 185, 129, 0.14), transparent 54%),
+      radial-gradient(760px circle at 88% 12%, rgba(20, 184, 166, 0.12), transparent 52%),
+      radial-gradient(640px circle at 50% 100%, rgba(22, 163, 74, 0.09), transparent 56%);
+    --rare-grid-line: rgba(16, 185, 129, 0.044);
+
+    --rare-accent: #15803D;
+    --rare-accent-bg: linear-gradient(135deg, #15803D 0%, #0F766E 100%);
+    --rare-accent-hover: #166534;
+    --rare-accent-fg: #FFFFFF;
+    --rare-accent-soft: rgba(21, 128, 61, 0.14);
+    --rare-accent-text: #14532D;
+    --rare-accent-ring: rgba(16, 185, 129, 0.34);
+    --rare-brand-grad: linear-gradient(110deg, #064E3B 0%, #0F766E 60%, #0369A1 100%);
+    --rare-user-bubble: linear-gradient(135deg, #15803D 0%, #0F766E 100%);
+    --rare-orb-bg: conic-gradient(from 0deg, #10B981, #0D9488, #06B6D4, #4ADE80, #10B981);
+  }
+  :root.dark[data-accent="green"] {
+    --rare-canvas: #04130D;
+    --rare-shell: rgba(7, 26, 18, 0.96);
+    --rare-surface: #0B251A;
+    --rare-surface-muted: #071D14;
+    --rare-surface-hover: #13402D;
+    --rare-border: #206648;
+    --rare-border-strong: #34D399;
+    --rare-text: #FFFFFF;
+    --rare-text-muted: #D7FBE9;
+    --rare-text-subtle: #A1ECC8;
+    --rare-ambient:
+      radial-gradient(960px circle at 12% 0%, rgba(16, 185, 129, 0.20), transparent 52%),
+      radial-gradient(760px circle at 90% 10%, rgba(20, 184, 166, 0.16), transparent 52%),
+      radial-gradient(700px circle at 50% 100%, rgba(22, 163, 74, 0.14), transparent 56%);
+    --rare-grid-line: rgba(52, 211, 153, 0.048);
+
+    --rare-accent: #16A34A;
+    --rare-accent-bg: linear-gradient(135deg, #16A34A 0%, #0D9488 100%);
+    --rare-accent-hover: #15803D;
+    --rare-accent-fg: #FFFFFF;
+    --rare-accent-soft: rgba(52, 211, 153, 0.22);
+    --rare-accent-text: #A7F3D0;
+    --rare-accent-ring: rgba(52, 211, 153, 0.42);
+    --rare-brand-grad: linear-gradient(110deg, #A7F3D0 0%, #5EEAD4 58%, #7DD3FC 100%);
+    --rare-user-bubble: linear-gradient(135deg, #15803D 0%, #0F766E 100%);
+    --rare-orb-bg: conic-gradient(from 0deg, #34D399, #2DD4BF, #38BDF8, #86EFAC, #34D399);
+  }
+
+  body {
+    font-family: var(--font-body);
+    background-color: var(--rare-canvas);
+    color: var(--rare-text);
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+  }
+
+  h1, h2, h3, h4, .font-display {
+    font-family: var(--font-display);
+    text-wrap: balance;
+  }
+
+  code, pre, .font-mono {
+    font-family: var(--font-mono);
+    font-variant-numeric: tabular-nums;
+  }
+
+  .tabular-nums {
+    font-variant-numeric: tabular-nums;
+  }
+}
+
+/* =====================================================================
+   Full-Surface Semantic Laboratory Classes
+   ===================================================================== */
+.bg-lab-canvas {
+  background-color: var(--rare-canvas);
+  background-image:
+    var(--rare-ambient),
+    linear-gradient(to right, var(--rare-grid-line) 1px, transparent 1px),
+    linear-gradient(to bottom, var(--rare-grid-line) 1px, transparent 1px);
+  background-size: 100% 100%, 44px 44px, 44px 44px;
+  color: var(--rare-text);
+}
+
+.bg-lab-shell {
+  background-color: var(--rare-shell);
+  backdrop-filter: blur(14px);
+  -webkit-backdrop-filter: blur(14px);
+}
+
+.bg-lab-surface {
+  background-color: var(--rare-surface);
+}
+
+.bg-lab-muted {
+  background-color: var(--rare-surface-muted);
+}
+
+.hover-lab:hover {
+  background-color: var(--rare-surface-hover);
+}
+
+.border-lab {
+  border-color: var(--rare-border);
+}
+
+.border-lab-strong {
+  border-color: var(--rare-border-strong);
+}
+
+.divide-lab > :not(:first-child) {
+  border-color: var(--rare-border);
+}
+
+.text-lab {
+  color: var(--rare-text);
+}
+
+.text-lab-muted {
+  color: var(--rare-text-muted);
+}
+
+.text-lab-subtle {
+  color: var(--rare-text-subtle);
+}
+
+.brand-gradient-text {
+  background: var(--rare-brand-grad);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+
+.bg-user-bubble {
+  background: var(--rare-user-bubble);
+  color: var(--rare-accent-fg);
+  box-shadow: 0 2px 12px -4px var(--rare-accent-ring);
+}
+
+/* Crisp readable hero scrim across ALL themes */
+.hero-theme-wash {
+  background: var(--rare-accent-bg);
+  opacity: 0.22;
+  mix-blend-mode: multiply;
+}
+
+.dark .hero-theme-wash {
+  opacity: 0.25;
+  mix-blend-mode: multiply;
+}
+
+.hero-fallback-bg {
+  background: var(--rare-accent-bg);
+  color: var(--rare-accent-fg);
+}
+
+/* Primary Action / Accent Classes */
+.bg-accent {
+  background: var(--rare-accent-bg);
+  color: var(--rare-accent-fg);
+  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.12), 0 4px 16px -6px var(--rare-accent-ring);
+}
+.bg-accent:hover:not(:disabled) {
+  filter: brightness(0.94);
+}
+.bg-accent-soft {
+  background-color: var(--rare-accent-soft);
+}
+.text-accent {
+  color: var(--rare-accent-text);
+}
+.border-accent {
+  border-color: var(--rare-accent);
+}
+.focus-accent:focus,
+.focus-within-accent:focus-within {
+  border-color: var(--rare-accent);
+  box-shadow: 0 0 0 2px var(--rare-accent-ring);
+}
+.accent-control {
+  accent-color: var(--rare-accent);
+}
+
+/* Siri-style animated voice-reactive orb */
+@keyframes orbSpin {
+  0% {
+    transform: rotate(0deg);
+  }
+  100% {
+    transform: rotate(360deg);
+  }
+}
+
+.siri-orb-ring {
+  background: var(--rare-orb-bg);
+  animation: orbSpin 4.5s linear infinite;
+  box-shadow: 0 0 28px -4px var(--rare-accent-ring);
+}
+
+.siri-orb-ring-fast {
+  background: var(--rare-orb-bg);
+  animation: orbSpin 1.6s linear infinite;
+  box-shadow: 0 0 42px 2px var(--rare-accent-ring);
+}
+
+@keyframes tapRipple {
+  0% {
+    transform: translate(-50%, -50%) scale(0.35);
+    opacity: 0.95;
+  }
+  70% {
+    transform: translate(-50%, -50%) scale(1.25);
+    opacity: 0.45;
+  }
+  100% {
+    transform: translate(-50%, -50%) scale(1.7);
+    opacity: 0;
+  }
+}
+
+@keyframes overlaySlideUp {
+  0% {
+    transform: translateY(24px);
+    opacity: 0;
+  }
+  100% {
+    transform: translateY(0);
+    opacity: 1;
+  }
+}
+
+.animate-tap-ripple {
+  animation: tapRipple 900ms cubic-bezier(0.16, 1, 0.3, 1) forwards;
+}
+
+.animate-overlay-up {
+  animation: overlaySlideUp 180ms cubic-bezier(0.16, 1, 0.3, 1) forwards;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .animate-tap-ripple,
+  .animate-overlay-up,
+  .siri-orb-ring,
+  .siri-orb-ring-fast {
+    animation: none !important;
+  }
+}

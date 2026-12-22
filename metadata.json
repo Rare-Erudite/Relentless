@@ -1,0 +1,6 @@
+{
+  "name": "RARE Specials",
+  "description": "A personal AI assistant and computer workspace that understands, plans, executes, and verifies multi-step tasks with durable state, multi-model routing, documents, grounded research, project build, and transparent device automation.",
+  "requestFramePermissions": ["microphone"],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
