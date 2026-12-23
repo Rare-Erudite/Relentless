@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
-import { Check, Download, LogOut, Mic, MicOff, Moon, Play, Smartphone, Square, Sun, Trash2, Upload } from 'lucide-react';
-import type { AccentColor, ModelCapabilityEntry, UserProfile, VoiceCloneProfile } from '../types.ts';
+import { Check, Download, LogOut, Mic, MicOff, Moon, Play, Plus, RotateCcw, Smartphone, Square, Sun, Trash2, Upload, X } from 'lucide-react';
+import type { AccentColor, ModelCapabilityEntry, SpeechProfile, UserProfile, VoiceCloneProfile } from '../types.ts';
 import { apiFetch, buildHeaders } from '../lib/api.ts';
 
 const NATURAL_VOICES = [
@@ -100,11 +100,31 @@ export function SettingsWorkspace({
   const sampleChunksRef = useRef<Blob[]>([]);
   const sampleStreamRef = useRef<MediaStream | null>(null);
 
+  const [speechProfile, setSpeechProfile] = useState<SpeechProfile | null>(null);
+  const [accentOrStyle, setAccentOrStyle] = useState('');
+  const [styleNotes, setStyleNotes] = useState('');
+  const [vocabInput, setVocabInput] = useState('');
+  const [ruleFrom, setRuleFrom] = useState('');
+  const [ruleTo, setRuleTo] = useState('');
+  const [sampleInput, setSampleInput] = useState('');
+  const [sampleOutput, setSampleOutput] = useState<{ text: string; appliedCount: number } | null>(null);
+  const [speechBusy, setSpeechBusy] = useState(false);
+  const [speechMsg, setSpeechMsg] = useState('');
+  const [speechError, setSpeechError] = useState('');
+  const [confirmResetSpeech, setConfirmResetSpeech] = useState(false);
+
   useEffect(() => {
     void apiFetch<{ voices: VoiceCloneProfile[]; elevenLabsConfigured: boolean }>('/api/voices')
       .then((res) => {
         setVoices(res.voices || []);
         setElevenLabsReady(Boolean(res.elevenLabsConfigured));
+      })
+      .catch(() => {});
+    void apiFetch<{ profile: SpeechProfile }>('/api/speech-profile')
+      .then((res) => {
+        setSpeechProfile(res.profile);
+        setAccentOrStyle(res.profile.accentOrStyle || '');
+        setStyleNotes(res.profile.styleNotes || '');
       })
       .catch(() => {});
     return () => {
@@ -196,6 +216,150 @@ export function SettingsWorkspace({
       await audio.play();
     } catch (err) {
       setCloneError(err instanceof Error ? err.message : 'Playback failed.');
+    }
+  }
+
+  async function handleSaveSpeechStyle(e: React.FormEvent) {
+    e.preventDefault();
+    if (speechBusy) return;
+    setSpeechBusy(true);
+    setSpeechError('');
+    setSpeechMsg('');
+    try {
+      const res = await apiFetch<{ profile: SpeechProfile }>('/api/speech-profile', {
+        method: 'PATCH',
+        body: JSON.stringify({ accentOrStyle: accentOrStyle.trim(), styleNotes: styleNotes.trim() }),
+      });
+      setSpeechProfile(res.profile);
+      setSpeechMsg('Speaking style saved.');
+    } catch (err) {
+      setSpeechError(err instanceof Error ? err.message : 'Could not save speaking style.');
+    } finally {
+      setSpeechBusy(false);
+    }
+  }
+
+  async function handleAddVocab(e: React.FormEvent) {
+    e.preventDefault();
+    const term = vocabInput.trim();
+    if (!term || speechBusy) return;
+    setSpeechBusy(true);
+    setSpeechError('');
+    setSpeechMsg('');
+    try {
+      const res = await apiFetch<{ profile: SpeechProfile }>('/api/speech-profile/vocab', {
+        method: 'POST',
+        body: JSON.stringify({ term }),
+      });
+      setSpeechProfile(res.profile);
+      setVocabInput('');
+      setSpeechMsg(`Added "${term}" to vocabulary.`);
+    } catch (err) {
+      setSpeechError(err instanceof Error ? err.message : 'Could not add vocabulary term.');
+    } finally {
+      setSpeechBusy(false);
+    }
+  }
+
+  async function handleRemoveVocab(termToRemove: string) {
+    if (!speechProfile || speechBusy) return;
+    setSpeechBusy(true);
+    setSpeechError('');
+    setSpeechMsg('');
+    try {
+      const nextVocab = speechProfile.customVocabulary.filter((t) => t !== termToRemove);
+      const res = await apiFetch<{ profile: SpeechProfile }>('/api/speech-profile', {
+        method: 'PATCH',
+        body: JSON.stringify({ customVocabulary: nextVocab }),
+      });
+      setSpeechProfile(res.profile);
+    } catch (err) {
+      setSpeechError(err instanceof Error ? err.message : 'Could not remove vocabulary term.');
+    } finally {
+      setSpeechBusy(false);
+    }
+  }
+
+  async function handleAddCorrectionRule(e: React.FormEvent) {
+    e.preventDefault();
+    const fromPhrase = ruleFrom.trim();
+    const toPhrase = ruleTo.trim();
+    if (!fromPhrase || !toPhrase || speechBusy) return;
+    setSpeechBusy(true);
+    setSpeechError('');
+    setSpeechMsg('');
+    try {
+      const res = await apiFetch<{ profile: SpeechProfile }>('/api/speech-profile/corrections', {
+        method: 'POST',
+        body: JSON.stringify({ fromPhrase, toPhrase, context: 'manual' }),
+      });
+      setSpeechProfile(res.profile);
+      setRuleFrom('');
+      setRuleTo('');
+      setSpeechMsg(`Saved rule: "${fromPhrase}" → "${toPhrase}".`);
+    } catch (err) {
+      setSpeechError(err instanceof Error ? err.message : 'Could not save correction rule.');
+    } finally {
+      setSpeechBusy(false);
+    }
+  }
+
+  async function handleDeleteCorrectionRule(id: string) {
+    if (speechBusy) return;
+    setSpeechBusy(true);
+    setSpeechError('');
+    try {
+      const res = await apiFetch<{ profile: SpeechProfile }>(`/api/speech-profile/corrections/${encodeURIComponent(id)}`, {
+        method: 'DELETE',
+      });
+      setSpeechProfile(res.profile);
+    } catch (err) {
+      setSpeechError(err instanceof Error ? err.message : 'Could not delete rule.');
+    } finally {
+      setSpeechBusy(false);
+    }
+  }
+
+  async function handleTestSpeechPhrase(e: React.FormEvent) {
+    e.preventDefault();
+    if (!sampleInput.trim() || speechBusy) return;
+    setSpeechBusy(true);
+    setSpeechError('');
+    try {
+      const res = await apiFetch<{ text: string; applied: Array<{ fromPhrase: string; toPhrase: string }> }>(
+        '/api/speech-profile/apply',
+        {
+          method: 'POST',
+          body: JSON.stringify({ text: sampleInput.trim(), trackTranscription: false }),
+        }
+      );
+      setSampleOutput({ text: res.text, appliedCount: (res.applied || []).length });
+    } catch (err) {
+      setSpeechError(err instanceof Error ? err.message : 'Could not test phrase.');
+    } finally {
+      setSpeechBusy(false);
+    }
+  }
+
+  async function handleResetSpeechProfile() {
+    if (speechBusy) return;
+    setSpeechBusy(true);
+    setSpeechError('');
+    setSpeechMsg('');
+    try {
+      const res = await apiFetch<{ profile: SpeechProfile }>('/api/speech-profile', {
+        method: 'DELETE',
+      });
+      setSpeechProfile(res.profile);
+      setAccentOrStyle('');
+      setStyleNotes('');
+      setSampleOutput(null);
+      setConfirmResetSpeech(false);
+      setSpeechMsg('Speech learning memory cleared.');
+    } catch (err) {
+      setSpeechError(err instanceof Error ? err.message : 'Could not reset speech memory.');
+    } finally {
+      setSpeechBusy(false);
     }
   }
 
@@ -548,6 +712,232 @@ export function SettingsWorkspace({
           )}
         </section>
 
+        {/* Adaptive Speech Learning */}
+        <section className="rounded-xl border border-lab bg-lab-surface p-5 space-y-5">
+          <div className="flex flex-wrap items-start justify-between gap-3">
+            <div>
+              <h2 className="text-sm font-semibold text-lab">Adaptive speech learning</h2>
+              <p className="mt-0.5 text-xs text-lab-subtle">
+                Rare learns your accent, phrasing, names, and corrections across Chat, Documents, Live Voice, and the Assistant Overlay.
+              </p>
+            </div>
+            {confirmResetSpeech ? (
+              <div className="flex items-center gap-1.5">
+                <button
+                  type="button"
+                  disabled={speechBusy}
+                  onClick={() => void handleResetSpeechProfile()}
+                  className="h-8 rounded-md bg-red-600 px-2.5 text-[11px] font-semibold text-white disabled:opacity-50"
+                >
+                  Confirm reset
+                </button>
+                <button
+                  type="button"
+                  onClick={() => setConfirmResetSpeech(false)}
+                  className="h-8 rounded-md border border-lab-strong bg-lab-muted px-2.5 text-[11px] font-medium text-lab"
+                >
+                  Cancel
+                </button>
+              </div>
+            ) : (
+              <button
+                type="button"
+                onClick={() => setConfirmResetSpeech(true)}
+                className="flex h-8 items-center gap-1.5 rounded-md border border-lab bg-lab-muted px-2.5 text-[11px] font-medium text-lab-muted hover-lab"
+              >
+                <RotateCcw className="h-3 w-3" />
+                <span>Reset memory</span>
+              </button>
+            )}
+          </div>
+
+          {/* Stats */}
+          <div className="grid grid-cols-3 gap-2.5 border-y border-lab py-3">
+            <div>
+              <p className="font-mono text-base font-semibold text-lab">
+                {speechProfile?.stats.totalTranscriptions ?? 0}
+              </p>
+              <p className="text-[11px] text-lab-subtle">Transcriptions</p>
+            </div>
+            <div>
+              <p className="font-mono text-base font-semibold text-lab">
+                {speechProfile?.stats.totalCorrections ?? 0}
+              </p>
+              <p className="text-[11px] text-lab-subtle">Corrections learned</p>
+            </div>
+            <div>
+              <p className="font-mono text-base font-semibold text-lab">
+                {speechProfile?.stats.autoReplacementsApplied ?? 0}
+              </p>
+              <p className="text-[11px] text-lab-subtle">Auto-fixes applied</p>
+            </div>
+          </div>
+
+          {/* Speaking Style */}
+          <form onSubmit={handleSaveSpeechStyle} className="space-y-2.5">
+            <p className="text-xs font-medium text-lab-muted">Accent &amp; speaking style</p>
+            <div className="grid gap-2 sm:grid-cols-2">
+              <input
+                type="text"
+                value={accentOrStyle}
+                onChange={(e) => setAccentOrStyle(e.target.value)}
+                placeholder="e.g., West African English, fast speaker"
+                className="h-9 rounded-lg border border-lab-strong bg-lab-muted px-3 text-xs text-lab outline-none"
+              />
+              <input
+                type="text"
+                value={styleNotes}
+                onChange={(e) => setStyleNotes(e.target.value)}
+                placeholder="Notes (slang, cadence, preferred spelling)"
+                className="h-9 rounded-lg border border-lab-strong bg-lab-muted px-3 text-xs text-lab outline-none"
+              />
+            </div>
+            <button
+              type="submit"
+              disabled={speechBusy}
+              className="bg-accent h-8 rounded-lg px-3.5 text-xs font-semibold disabled:opacity-50"
+            >
+              Save style
+            </button>
+          </form>
+
+          {/* Custom Vocabulary */}
+          <div className="space-y-2.5 border-t border-lab pt-4">
+            <p className="text-xs font-medium text-lab-muted">Custom vocabulary &amp; names</p>
+            <form onSubmit={handleAddVocab} className="flex gap-2">
+              <input
+                type="text"
+                value={vocabInput}
+                onChange={(e) => setVocabInput(e.target.value)}
+                placeholder="Add brand, person, or technical term..."
+                className="h-9 flex-1 rounded-lg border border-lab-strong bg-lab-muted px-3 text-xs text-lab outline-none"
+              />
+              <button
+                type="submit"
+                disabled={speechBusy || !vocabInput.trim()}
+                className="flex h-9 items-center gap-1 rounded-lg border border-lab-strong bg-lab-muted px-3 text-xs font-semibold text-lab hover-lab disabled:opacity-50"
+              >
+                <Plus className="h-3.5 w-3.5" />
+                <span>Add</span>
+              </button>
+            </form>
+            {(speechProfile?.customVocabulary.length ?? 0) > 0 && (
+              <div className="flex flex-wrap gap-1.5">
+                {speechProfile!.customVocabulary.map((term) => (
+                  <span
+                    key={term}
+                    className="inline-flex items-center gap-1 rounded-md border border-lab bg-lab-muted px-2 py-1 text-xs text-lab"
+                  >
+                    <span>{term}</span>
+                    <button
+                      type="button"
+                      onClick={() => void handleRemoveVocab(term)}
+                      aria-label={`Remove vocabulary term ${term}`}
+                      className="text-lab-subtle hover:text-red-600"
+                    >
+                      <X className="h-3 w-3" />
+                    </button>
+                  </span>
+                ))}
+              </div>
+            )}
+          </div>
+
+          {/* Learned Corrections */}
+          <div className="space-y-2.5 border-t border-lab pt-4">
+            <p className="text-xs font-medium text-lab-muted">Correction rules</p>
+            <form onSubmit={handleAddCorrectionRule} className="flex flex-col gap-2 sm:flex-row">
+              <input
+                type="text"
+                value={ruleFrom}
+                onChange={(e) => setRuleFrom(e.target.value)}
+                placeholder="Heard as (e.g., rare lab)"
+                className="h-9 flex-1 rounded-lg border border-lab-strong bg-lab-muted px-3 text-xs text-lab outline-none"
+              />
+              <input
+                type="text"
+                value={ruleTo}
+                onChange={(e) => setRuleTo(e.target.value)}
+                placeholder="Actually means (e.g., RareLab)"
+                className="h-9 flex-1 rounded-lg border border-lab-strong bg-lab-muted px-3 text-xs text-lab outline-none"
+              />
+              <button
+                type="submit"
+                disabled={speechBusy || !ruleFrom.trim() || !ruleTo.trim()}
+                className="bg-accent h-9 rounded-lg px-3.5 text-xs font-semibold disabled:opacity-50 whitespace-nowrap"
+              >
+                Add rule
+              </button>
+            </form>
+
+            {(speechProfile?.corrections.length ?? 0) === 0 ? (
+              <p className="text-[11px] text-lab-subtle">
+                No corrections yet. Edit any voice transcript or add a rule above to teach Rare.
+              </p>
+            ) : (
+              <div className="space-y-1.5 max-h-56 overflow-y-auto pr-0.5">
+                {speechProfile!.corrections.map((c) => (
+                  <div
+                    key={c.id}
+                    className="flex items-center justify-between gap-2 rounded-lg border border-lab bg-lab-muted px-3 py-2"
+                  >
+                    <div className="min-w-0">
+                      <p className="truncate text-xs text-lab">
+                        <span className="text-lab-subtle line-through">{c.fromPhrase}</span>
+                        <span className="mx-1.5 text-lab-subtle">→</span>
+                        <span className="font-semibold">{c.toPhrase}</span>
+                      </p>
+                      <p className="font-mono text-[10px] text-lab-subtle">
+                        {c.context} · used {c.count}x
+                      </p>
+                    </div>
+                    <button
+                      type="button"
+                      onClick={() => void handleDeleteCorrectionRule(c.id)}
+                      aria-label={`Delete rule ${c.fromPhrase} to ${c.toPhrase}`}
+                      className="flex h-7 w-7 shrink-0 items-center justify-center rounded-md text-lab-subtle hover:text-red-600"
+                    >
+                      <Trash2 className="h-3.5 w-3.5" />
+                    </button>
+                  </div>
+                ))}
+              </div>
+            )}
+          </div>
+
+          {/* Quick Preview */}
+          <form onSubmit={handleTestSpeechPhrase} className="space-y-2 border-t border-lab pt-4">
+            <p className="text-xs font-medium text-lab-muted">Test learned adaptation</p>
+            <div className="flex gap-2">
+              <input
+                type="text"
+                value={sampleInput}
+                onChange={(e) => setSampleInput(e.target.value)}
+                placeholder="Type a raw transcript to preview auto-correction..."
+                className="h-9 flex-1 rounded-lg border border-lab-strong bg-lab-muted px-3 text-xs text-lab outline-none"
+              />
+              <button
+                type="submit"
+                disabled={speechBusy || !sampleInput.trim()}
+                className="h-9 rounded-lg border border-lab-strong bg-lab-muted px-3 text-xs font-semibold text-lab hover-lab disabled:opacity-50 whitespace-nowrap"
+              >
+                Preview
+              </button>
+            </div>
+            {sampleOutput && (
+              <p className="text-xs text-lab">
+                Result: <span className="font-medium text-accent">{sampleOutput.text}</span>{' '}
+                <span className="text-[11px] text-lab-subtle">
+                  ({sampleOutput.appliedCount} {sampleOutput.appliedCount === 1 ? 'fix' : 'fixes'} applied)
+                </span>
+              </p>
+            )}
+          </form>
+
+          {speechMsg && <p className="text-xs text-accent font-medium">{speechMsg}</p>}
+          {speechError && <p className="text-xs text-red-600 dark:text-red-400">{speechError}</p>}
+        </section>
+
         {/* Wake Phrase */}
         <section className="rounded-xl border border-lab bg-lab-surface p-5 space-y-4">
           <div className="flex items-start justify-between gap-4">
@@ -577,26 +967,33 @@ export function SettingsWorkspace({
           </div>
         </section>
 
-        {/* Android Companion App */}
-        <section className="rounded-xl border border-lab bg-lab-surface p-5">
-          <div className="flex flex-wrap items-center justify-between gap-4">
-            <div className="flex items-start gap-3">
-              <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-accent-soft text-accent">
-                <Smartphone className="h-4 w-4" />
-              </div>
-              <div>
-                <h2 className="text-sm font-semibold text-lab">Android companion project</h2>
-                <p className="mt-0.5 text-xs text-lab-subtle">
-                  Open in Android Studio to compile the native APK with floating overlay, accessibility, and system settings bridge.
-                </p>
-              </div>
+        {/* Standalone Android & Windows Desktop Apps */}
+        <section className="rounded-xl border border-lab bg-lab-surface p-5 space-y-3">
+          <div className="flex items-start gap-3">
+            <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-accent-soft text-accent">
+              <Smartphone className="h-4 w-4" />
             </div>
+            <div>
+              <h2 className="text-sm font-semibold text-lab">Standalone phone &amp; laptop packages</h2>
+              <p className="mt-0.5 text-xs text-lab-subtle">
+                Download complete Android (.apk) and Windows (.exe) wrapper projects, each with an automated GitHub Actions build workflow.
+              </p>
+            </div>
+          </div>
+          <div className="flex flex-wrap gap-2">
             <a
               href="/api/android-companion/download"
               className="bg-accent inline-flex h-9 items-center gap-1.5 rounded-lg px-3.5 text-xs font-semibold whitespace-nowrap"
             >
               <Download className="h-3.5 w-3.5" />
-              <span>Download RareAndroid.zip</span>
+              <span>RareAndroid.zip (APK)</span>
+            </a>
+            <a
+              href="/api/desktop-companion/download"
+              className="inline-flex h-9 items-center gap-1.5 rounded-lg border border-lab-strong bg-lab-muted px-3.5 text-xs font-semibold text-lab hover-lab whitespace-nowrap"
+            >
+              <Download className="h-3.5 w-3.5" />
+              <span>RareDesktop-Windows.zip (.exe)</span>
             </a>
           </div>
         </section>
@@ -674,6 +1071,23 @@ export function SettingsWorkspace({
             </p>
           </div>
           <div className="space-y-2">
+            <button
+              type="button"
+              onClick={() => void onUpdatePreferences({ defaultModelId: 'auto' })}
+              className={`flex w-full items-center justify-between rounded-xl border px-4 py-3 text-left transition-colors ${
+                preferences.defaultModelId === 'auto'
+                  ? 'border-accent bg-accent-soft'
+                  : 'border-lab bg-lab-muted hover-lab'
+              }`}
+            >
+              <div>
+                <p className="text-sm font-medium text-lab">Auto (Best Free Route)</p>
+                <p className="font-mono text-[11px] text-lab-subtle">
+                  auto · Automatically selects the best healthy free model per task
+                </p>
+              </div>
+              {preferences.defaultModelId === 'auto' && <Check className="h-4 w-4 text-accent" />}
+            </button>
             {freeModels.map((model) => {
               const selected = preferences.defaultModelId === model.id;
               return (

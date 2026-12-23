@@ -1,4 +1,4 @@
-import { useState, type FormEvent } from 'react';
+import { useEffect, useState, type FormEvent } from 'react';
 import {
   BatteryCharging,
   Bell,
@@ -7,6 +7,7 @@ import {
   ChevronRight,
   Clock,
   Copy,
+  Download,
   FileText,
   Flashlight,
   Home,
@@ -105,6 +106,44 @@ export function TasksWorkspace({
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState('');
   const [copiedIntent, setCopiedIntent] = useState(false);
+  const [companionOnline, setCompanionOnline] = useState(false);
+  const [companionQueue, setCompanionQueue] = useState<Array<{ id: string; type: string; target: string; status: string; detail?: string }>>([]);
+  const [companionTarget, setCompanionTarget] = useState('');
+
+  useEffect(() => {
+    if (viewTab !== 'queue') return;
+    let active = true;
+    const poll = () => {
+      void apiFetch<{
+        pairedOnline: boolean;
+        queue: Array<{ id: string; type: string; target: string; status: string; detail?: string }>;
+      }>('/api/companion/status')
+        .then((res) => {
+          if (!active) return;
+          setCompanionOnline(Boolean(res.pairedOnline));
+          setCompanionQueue(res.queue || []);
+        })
+        .catch(() => {});
+    };
+    poll();
+    const id = window.setInterval(poll, 4000);
+    return () => {
+      active = false;
+      window.clearInterval(id);
+    };
+  }, [viewTab]);
+
+  async function queueCompanionAction(type: string, target: string) {
+    try {
+      const res = await apiFetch<{ queue: Array<{ id: string; type: string; target: string; status: string; detail?: string }> }>(
+        '/api/companion/queue',
+        { method: 'POST', body: JSON.stringify({ type, target }) }
+      );
+      setCompanionQueue(res.queue || []);
+    } catch (err) {
+      setError(err instanceof Error ? err.message : 'Could not queue companion action.');
+    }
+  }
 
   const selectedTask = tasks.find((t) => t.id === selectedTaskId) || tasks[0] || null;
 
@@ -879,6 +918,57 @@ export function TasksWorkspace({
                   </ul>
                 </div>
               )}
+              {/* Native Android Companion (ZeroTap-style Accessibility Pairing) */}
+              <div className="mt-4 border-t border-lab pt-3 space-y-2.5">
+                <div className="flex items-center justify-between gap-2">
+                  <p className="text-xs font-semibold text-lab">Android Companion</p>
+                  <span className={`font-mono text-[10px] uppercase ${companionOnline ? 'text-emerald-600 dark:text-emerald-400' : 'text-lab-subtle'}`}>
+                    {companionOnline ? 'Paired online' : 'Awaiting APK'}
+                  </span>
+                </div>
+                <p className="text-[11px] leading-snug text-lab-subtle">
+                  Web browsers cannot tap outside apps. Install the native APK and enable Accessibility to let Rare operate your phone.
+                </p>
+                <div className="flex gap-1.5">
+                  <input
+                    type="text"
+                    value={companionTarget}
+                    onChange={(e) => setCompanionTarget(e.target.value)}
+                    placeholder="App or button label (e.g. WhatsApp)"
+                    className="h-8 min-w-0 flex-1 rounded-md border border-lab-strong bg-lab-surface px-2.5 text-[11px] text-lab outline-none"
+                  />
+                  <button
+                    type="button"
+                    onClick={() => void queueCompanionAction('open_app', companionTarget || 'Settings')}
+                    className="bg-accent h-8 shrink-0 rounded-md px-2.5 text-[11px] font-semibold"
+                  >
+                    Open
+                  </button>
+                </div>
+                <div className="flex flex-wrap gap-1.5">
+                  <button type="button" onClick={() => void queueCompanionAction('inspect_screen', '')} className="h-7 rounded border border-lab bg-lab-muted px-2 text-[10px] font-medium text-lab hover-lab">Inspect</button>
+                  <button type="button" onClick={() => void queueCompanionAction('global_action', 'home')} className="h-7 rounded border border-lab bg-lab-muted px-2 text-[10px] font-medium text-lab hover-lab">Home</button>
+                  <button type="button" onClick={() => void queueCompanionAction('global_action', 'back')} className="h-7 rounded border border-lab bg-lab-muted px-2 text-[10px] font-medium text-lab hover-lab">Back</button>
+                  <button type="button" onClick={() => void queueCompanionAction('global_action', 'recents')} className="h-7 rounded border border-lab bg-lab-muted px-2 text-[10px] font-medium text-lab hover-lab">Recents</button>
+                </div>
+                {companionQueue.length > 0 && (
+                  <ul className="space-y-1 font-mono text-[10px] text-lab-subtle">
+                    {companionQueue.slice(0, 4).map((q) => (
+                      <li key={q.id} className="flex items-center justify-between gap-2">
+                        <span className="truncate">{q.type}{q.target ? `: ${q.target}` : ''}</span>
+                        <span className="shrink-0 uppercase">{q.status}</span>
+                      </li>
+                    ))}
+                  </ul>
+                )}
+                <a
+                  href="/api/android-companion/download"
+                  className="inline-flex h-8 w-full items-center justify-center gap-1.5 rounded-lg border border-lab-strong bg-lab-surface px-3 text-[11px] font-semibold text-lab hover-lab"
+                >
+                  <Download className="h-3.5 w-3.5 text-accent" />
+                  <span>Download RareAndroid.zip (APK project)</span>
+                </a>
+              </div>
             </div>
           </aside>
         </div>

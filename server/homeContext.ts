@@ -30,6 +30,9 @@ async function fetchRealWeather(lat: number, lon: number): Promise<string | unde
   }
 }
 
+const homeContextCache = new Map<string, { expiresAt: number; value: HomeContextResponse }>();
+const HOME_CACHE_TTL_MS = 30 * 60_000;
+
 export async function generateDynamicHomeContext(params: {
   ownerId: string;
   assistantName: string;
@@ -79,12 +82,17 @@ export async function generateDynamicHomeContext(params: {
     recentUserPrompts.length >= 2 || userDocs.length > 0 || userProjects.length > 0 || userStudio.length > 0 || userTasks.length > 0;
 
   const who = params.preferredUserName || '';
+  const cacheKey = `${params.ownerId}|${partOfDay}|${params.assistantName}|${who}|${userDocs.length}|${userProjects.length}|${userThreads.length}|${weatherNote || ''}`;
+  const cached = homeContextCache.get(cacheKey);
+  if (cached && cached.expiresAt > Date.now()) {
+    return cached.value;
+  }
 
   try {
     const res = await runInteraction({
+      modelId: 'auto',
       taskCategory: 'chat',
       preferFast: true,
-      thinkingLevel: 'minimal',
       responseFormat: {
         type: 'text',
         mime_type: 'application/json',
@@ -135,7 +143,7 @@ export async function generateDynamicHomeContext(params: {
           'Set an alarm or quick task',
         ];
 
-    return {
+    const result: HomeContextResponse = {
       greeting,
       subline,
       weatherNote,
@@ -143,6 +151,8 @@ export async function generateDynamicHomeContext(params: {
       personalized: hasHistory,
       generatedAt: new Date().toISOString(),
     };
+    homeContextCache.set(cacheKey, { expiresAt: Date.now() + HOME_CACHE_TTL_MS, value: result });
+    return result;
   } catch {
     return {
       greeting: who ? `Good ${partOfDay}, ${who}.` : `Good ${partOfDay}.`,

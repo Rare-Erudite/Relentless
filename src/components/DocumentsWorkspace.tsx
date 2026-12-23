@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState, type FormEvent } from 'react';
-import { AudioLines, Download, FilePlus, Link2, Mic, Search, Square, Trash2, Upload } from 'lucide-react';
+import { AudioLines, Check, Download, Edit3, FilePlus, Link2, Mic, Search, Square, Trash2, Upload } from 'lucide-react';
 import type { DocumentItem } from '../types.ts';
 import { apiFetch, formatBytes, formatRelativeTime, safeExternalUrl } from '../lib/api.ts';
 
@@ -21,6 +21,8 @@ export function DocumentsWorkspace({ documents, onDocumentsChange }: DocumentsWo
   const [transcriptTitle, setTranscriptTitle] = useState('');
   const [notice, setNotice] = useState('');
   const [error, setError] = useState('');
+  const [editingTranscript, setEditingTranscript] = useState(false);
+  const [draftTranscript, setDraftTranscript] = useState('');
   const fileRef = useRef<HTMLInputElement | null>(null);
   const audioFileRef = useRef<HTMLInputElement | null>(null);
   const recorderRef = useRef<MediaRecorder | null>(null);
@@ -85,11 +87,17 @@ export function DocumentsWorkspace({ documents, onDocumentsChange }: DocumentsWo
       if (transcriptTitle.trim()) {
         formData.append('title', transcriptTitle.trim());
       }
-      const res = await apiFetch<{ document: DocumentItem }>('/api/documents/transcribe', {
+      const res = await apiFetch<{
+        document: DocumentItem;
+        appliedCorrections?: Array<{ fromPhrase: string; toPhrase: string }>;
+      }>('/api/documents/transcribe', {
         method: 'POST',
         body: formData,
       });
       setTranscriptTitle('');
+      if (res.appliedCorrections && res.appliedCorrections.length > 0) {
+        setNotice(`Transcribed with ${res.appliedCorrections.length} learned speech fix(es) applied.`);
+      }
       upsertDoc(res.document);
     } catch (err) {
       setError(err instanceof Error ? err.message : 'Audio transcription failed.');
@@ -114,20 +122,28 @@ export function DocumentsWorkspace({ documents, onDocumentsChange }: DocumentsWo
       recorderRef.current = recorder;
 
       recorder.ondataavailable = (ev) => {
-        if (ev.data.size > 0) chunksRef.current.push(ev.data);
+        if (ev.data && ev.data.size > 0) chunksRef.current.push(ev.data);
+      };
+      recorder.onerror = () => {
+        stream.getTracks().forEach((t) => t.stop());
+        streamRef.current = null;
+        setRecording(false);
+        setError('Voice recording failed on this browser. Try uploading an audio file instead.');
       };
       recorder.onstop = () => {
         stream.getTracks().forEach((t) => t.stop());
         streamRef.current = null;
-        const type = recorder.mimeType || 'audio/webm';
+        const type = recorder.mimeType || mimeType || 'audio/webm';
         const ext = type.includes('ogg') ? 'ogg' : type.includes('mp4') ? 'm4a' : 'webm';
         const blob = new Blob(chunksRef.current, { type });
-        if (blob.size > 0) {
-          void uploadAudioForTranscript(blob, `voice-note-${Date.now()}.${ext}`);
+        if (blob.size < 256) {
+          setError('Recording was too short or empty. Please record for at least 1 second and try again.');
+          return;
         }
+        void uploadAudioForTranscript(blob, `voice-note-${Date.now()}.${ext}`);
       };
 
-      recorder.start();
+      recorder.start(250);
       setRecording(true);
     } catch (err) {
       setError(err instanceof Error ? err.message : 'Microphone access is required to record audio.');
@@ -168,13 +184,19 @@ export function DocumentsWorkspace({ documents, onDocumentsChange }: DocumentsWo
     setError('');
     setNotice('');
     try {
-      const res = await apiFetch<{ document: DocumentItem }>('/api/documents/transcribe-url', {
+      const res = await apiFetch<{
+        document: DocumentItem;
+        appliedCorrections?: Array<{ fromPhrase: string; toPhrase: string }>;
+      }>('/api/documents/transcribe-url', {
         method: 'POST',
         body: JSON.stringify({ url: urlInput.trim(), title: transcriptTitle.trim() || undefined }),
       });
       setUrlInput('');
       setTranscriptTitle('');
       upsertDoc(res.document);
+      if (res.appliedCorrections && res.appliedCorrections.length > 0) {
+        setNotice(`Transcribed link with ${res.appliedCorrections.length} learned speech fix(es) applied.`);
+      }
     } catch (err) {
       setError(err instanceof Error ? err.message : 'Could not transcribe that link.');
     } finally {
@@ -579,6 +601,20 @@ export function DocumentsWorkspace({ documents, onDocumentsChange }: DocumentsWo
                     <Download className="h-3.5 w-3.5" />
                     <span>Export PPTX</span>
                   </a>
+                  {selected.sourceType === 'transcript' && !editingTranscript && (
+                    <button
+                      type="button"
+                      onClick={() => {
+                        setDraftTranscript(selected.contentText);
+                        setEditingTranscript(true);
+                        setNotice('');
+                      }}
+                      className="flex h-9 items-center gap-1.5 rounded-lg border border-accent/50 bg-accent-soft px-3 text-xs font-semibold text-accent whitespace-nowrap"
+                    >
+                      <Edit3 className="h-3.5 w-3.5" />
+                      <span>Edit &amp; teach speech</span>
+                    </button>
+                  )}
                 </div>
 
                 {selected.summary && (
@@ -606,12 +642,66 @@ export function DocumentsWorkspace({ documents, onDocumentsChange }: DocumentsWo
                 )}
 
                 <div>
-                  <h3 className="text-xs font-semibold text-lab-muted">
-                    Content preview
-                  </h3>
-                  <pre className="mt-1.5 max-h-96 overflow-auto whitespace-pre-wrap rounded-lg border border-lab bg-lab-muted p-4 text-xs leading-relaxed text-lab">
-                    {selected.contentText}
-                  </pre>
+                  <div className="flex items-center justify-between gap-2">
+                    <h3 className="text-xs font-semibold text-lab-muted">
+                      {editingTranscript ? 'Correct transcript to teach Rare' : 'Content preview'}
+                    </h3>
+                    {editingTranscript && (
+                      <div className="flex items-center gap-2">
+                        <button
+                          type="button"
+                          onClick={() => setEditingTranscript(false)}
+                          className="h-7 rounded-md border border-lab px-2.5 text-[11px] font-medium text-lab-muted hover-lab"
+                        >
+                          Cancel
+                        </button>
+                        <button
+                          type="button"
+                          disabled={busy === 'save-transcript'}
+                          onClick={async () => {
+                            setBusy('save-transcript');
+                            setError('');
+                            try {
+                              const res = await apiFetch<{
+                                document: DocumentItem;
+                                learnedPairs: Array<{ fromPhrase: string; toPhrase: string }>;
+                              }>(`/api/documents/${selected.id}/transcript`, {
+                                method: 'PATCH',
+                                body: JSON.stringify({ contentText: draftTranscript, learnFromEdit: true }),
+                              });
+                              upsertDoc(res.document);
+                              setEditingTranscript(false);
+                              setNotice(
+                                res.learnedPairs.length > 0
+                                  ? `Saved transcript and learned ${res.learnedPairs.length} correction(s): ${res.learnedPairs.map((p) => `"${p.fromPhrase}" → "${p.toPhrase}"`).join(', ')}`
+                                  : 'Saved updated transcript.'
+                              );
+                            } catch (err) {
+                              setError(err instanceof Error ? err.message : 'Could not save transcript.');
+                            } finally {
+                              setBusy('');
+                            }
+                          }}
+                          className="bg-accent inline-flex h-7 items-center gap-1 rounded-md px-3 text-[11px] font-semibold disabled:opacity-50"
+                        >
+                          <Check className="h-3 w-3" />
+                          <span>{busy === 'save-transcript' ? 'Learning...' : 'Save & teach Rare'}</span>
+                        </button>
+                      </div>
+                    )}
+                  </div>
+                  {editingTranscript ? (
+                    <textarea
+                      rows={12}
+                      value={draftTranscript}
+                      onChange={(e) => setDraftTranscript(e.target.value)}
+                      className="mt-2 w-full rounded-lg border border-accent/50 bg-lab-muted p-4 text-xs leading-relaxed text-lab outline-none"
+                    />
+                  ) : (
+                    <pre className="mt-1.5 max-h-96 overflow-auto whitespace-pre-wrap rounded-lg border border-lab bg-lab-muted p-4 text-xs leading-relaxed text-lab">
+                      {selected.contentText}
+                    </pre>
+                  )}
                 </div>
               </section>
             ) : (

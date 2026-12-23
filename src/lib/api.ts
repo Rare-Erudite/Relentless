@@ -27,15 +27,37 @@ export async function apiFetch<T>(url: string, options: RequestInit = {}): Promi
       isFormData
     ),
   });
+  const contentType = res.headers.get('content-type') || '';
+  const isJson = contentType.includes('application/json');
   if (!res.ok) {
     let message = `Request failed (${res.status})`;
-    try {
-      const errBody = (await res.json()) as { error?: string };
-      if (errBody?.error) message = errBody.error;
-    } catch {
-      // keep fallback
+    if (isJson) {
+      try {
+        const errBody = (await res.json()) as { error?: string };
+        if (errBody?.error) message = errBody.error;
+      } catch {
+        // keep fallback
+      }
+    } else {
+      const text = await res.text().catch(() => '');
+      if (/^\s*<!doctype|^\s*<html/i.test(text)) {
+        message = `Server returned an unexpected HTML page (HTTP ${res.status}). The server may be restarting or the connection timed out — please retry.`;
+      } else if (text.trim()) {
+        message = text.trim().slice(0, 220);
+      }
     }
     throw new Error(message);
+  }
+  if (!isJson) {
+    const text = await res.text().catch(() => '');
+    if (/^\s*<!doctype|^\s*<html/i.test(text)) {
+      throw new Error('Server returned an unexpected HTML page instead of JSON. Please refresh or retry in a moment.');
+    }
+    try {
+      return JSON.parse(text) as T;
+    } catch {
+      throw new Error('Server returned an unreadable response. Please retry.');
+    }
   }
   return res.json() as Promise<T>;
 }

@@ -91,6 +91,32 @@ export interface VoiceCloneProfile {
   createdAt: string;
 }
 
+export type SpeechLearningContext = 'chat' | 'documents' | 'overlay' | 'live_voice' | 'manual';
+
+export interface SpeechCorrection {
+  id: string;
+  fromPhrase: string;
+  toPhrase: string;
+  context: SpeechLearningContext;
+  count: number;
+  createdAt: string;
+  lastAppliedAt?: string;
+}
+
+export interface SpeechProfile {
+  ownerId: string;
+  accentOrStyle: string;
+  styleNotes: string;
+  customVocabulary: string[];
+  corrections: SpeechCorrection[];
+  stats: {
+    totalTranscriptions: number;
+    totalCorrections: number;
+    autoReplacementsApplied: number;
+  };
+  updatedAt: string;
+}
+
 export interface HomeContextResponse {
   greeting: string;
   subline: string;
@@ -381,6 +407,11 @@ export interface SoftwareProject {
   files: ProjectFile[];
   validationChecks: ProjectValidationCheck[];
   modelUsed: string;
+  publishedSlug?: string;
+  publishedUrl?: string;
+  publishedAt?: string;
+  publishTarget?: 'rare-host' | 'github' | 'vercel';
+  publishVersion?: number;
   createdAt: string;
   updatedAt: string;
 }

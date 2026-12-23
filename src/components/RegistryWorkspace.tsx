@@ -99,7 +99,9 @@ export function RegistryWorkspace({
         '/api/models/test-failover',
         {
           method: 'POST',
-          body: JSON.stringify({ primaryModelId: defaultModelId || 'gemini-helium' }),
+          body: JSON.stringify({
+            primaryModelId: defaultModelId && defaultModelId !== 'auto' ? defaultModelId : 'gemini-helium',
+          }),
         }
       );
       setFailoverResult({

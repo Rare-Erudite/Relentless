@@ -875,8 +875,13 @@ export function detectPluginIntent(text: string): ChatPlannedAction | null {
     };
   }
 
+  const isInformationalQuestion =
+    /\b(how (?:do|can|does) you|how you|without (?:using )?(?:vercel|github|supabase)|instead of (?:vercel|github|supabase)|don'?t use (?:vercel|github|supabase)|no (?:vercel|github|supabase)|what is (?:vercel|github|supabase)|your own)\b/i.test(
+      lower
+    );
+
   // GitHub list repos
-  if (/\b(list|show|get|my)\b.*\b(github\s+repos?|repositories)\b/i.test(lower)) {
+  if (!isInformationalQuestion && /\b(list|show|get|my)\b.*\b(github\s+repos?|repositories)\b/i.test(lower)) {
     return {
       kind: 'plugin_action',
       pluginId: 'github',
@@ -888,7 +893,7 @@ export function detectPluginIntent(text: string): ChatPlannedAction | null {
   }
 
   // Vercel list deployments / projects
-  if (/\bvercel\b/i.test(lower) && /\b(deploy|deployments?)\b/i.test(lower)) {
+  if (!isInformationalQuestion && /\bvercel\b/i.test(lower) && /\b(list|show|check|get|my)\b/i.test(lower) && /\b(deploy|deployments?)\b/i.test(lower)) {
     return {
       kind: 'plugin_action',
       pluginId: 'vercel',
@@ -898,7 +903,7 @@ export function detectPluginIntent(text: string): ChatPlannedAction | null {
       summary: 'List recent Vercel deployments',
     };
   }
-  if (/\bvercel\b/i.test(lower) && /\b(projects?|apps?|sites?)\b/i.test(lower)) {
+  if (!isInformationalQuestion && /\bvercel\b/i.test(lower) && /\b(list|show|check|get|my)\b/i.test(lower) && /\b(projects?|apps?|sites?)\b/i.test(lower)) {
     return {
       kind: 'plugin_action',
       pluginId: 'vercel',
@@ -910,7 +915,7 @@ export function detectPluginIntent(text: string): ChatPlannedAction | null {
   }
 
   // Supabase list projects
-  if (/\bsupabase\b/i.test(lower) && /\b(projects?|list|show|check)\b/i.test(lower)) {
+  if (!isInformationalQuestion && /\bsupabase\b/i.test(lower) && /\b(projects?|list|show|check)\b/i.test(lower)) {
     return {
       kind: 'plugin_action',
       pluginId: 'supabase',

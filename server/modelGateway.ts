@@ -1,17 +1,30 @@
+import fs from 'node:fs';
+import path from 'node:path';
 import { GoogleGenAI } from '@google/genai';
 import type { ModelCapabilityEntry, TaskCategory, TaskRoutingEntry } from '../src/types.ts';
 import { redactSecrets } from './security.ts';
+import { applyLearnedSpeechCorrections, buildSpeechPromptContext } from './speechLearning.ts';
 
-const REQUEST_TIMEOUT_MS = 45_000;
+const REQUEST_TIMEOUT_MS = 55_000;
+const FAST_CHAT_TIMEOUT_MS = 20_000;
 const CIRCUIT_BREAKER_THRESHOLD = 3;
-const CIRCUIT_BREAKER_COOLDOWN_MS = 45_000;
-const LIMIT_COOLDOWN_MS = 90_000;
+const CIRCUIT_BREAKER_COOLDOWN_MS = 15_000;
+const LIMIT_COOLDOWN_MS = 60_000;
 const MAX_COOLDOWN_MS = 24 * 60 * 60 * 1000;
+const COOLDOWN_FILE = path.resolve(process.cwd(), 'data', 'model-cooldowns.json');
 
 export const TASK_ROUTING_PRIORITY: Record<TaskCategory, string[]> = {
   coding: [
     'gemini-4-hydrogen',
     'gemini-helium',
+    'gemini-3.8-flash',
+    'gemini-3.6-flash',
+    'gemini-3-flash-preview',
+    'gemma-4-31b-it',
+    'gemma-4-26b-a4b-it',
+    'gemini-3.1-flash-lite-preview',
+    'gemini-3.5-flash-lite',
+    'gemini-robotics-er-2-preview',
     'openrouter/deepseek/deepseek-r1:free',
     'openrouter/qwen/qwen3-235b-a22b:free',
     'deepseek/deepseek-chat',
@@ -22,7 +35,6 @@ export const TASK_ROUTING_PRIORITY: Record<TaskCategory, string[]> = {
     'github/gpt-4o-mini',
     'mistral/mistral-small-latest',
     'hf/Qwen/Qwen2.5-72B-Instruct',
-    'gemini-3.5-flash-lite',
     'openrouter/meta-llama/llama-4-maverick:free',
     'openrouter/meta-llama/llama-3.3-70b-instruct:free',
     'cloudflare/@cf/meta/llama-3.3-70b-instruct-fp8-fast',
@@ -30,18 +42,30 @@ export const TASK_ROUTING_PRIORITY: Record<TaskCategory, string[]> = {
     'local-ollama',
   ],
   research: [
+    'gemini-3.1-flash-lite-preview',
+    'gemini-3.5-flash-lite',
+    'gemma-4-31b-it',
+    'gemma-4-26b-a4b-it',
+    'gemini-3.6-flash',
+    'gemini-3.8-flash',
+    'gemini-3-flash-preview',
     'gemini-helium',
     'gemini-4-hydrogen',
-    'gemini-3.5-flash-lite',
     'openrouter/deepseek/deepseek-r1:free',
     'openrouter/qwen/qwen3-235b-a22b:free',
     'cohere/command-r-plus',
     'groq/llama-3.3-70b-versatile',
   ],
   documents: [
+    'gemini-3.1-flash-lite-preview',
+    'gemini-3.5-flash-lite',
+    'gemini-3.6-flash',
+    'gemma-4-31b-it',
+    'gemma-4-26b-a4b-it',
+    'gemini-3.8-flash',
+    'gemini-3-flash-preview',
     'gemini-helium',
     'gemini-4-hydrogen',
-    'gemini-3.5-flash-lite',
     'openrouter/qwen/qwen3-235b-a22b:free',
     'openrouter/google/gemma-3-27b-it:free',
     'cohere/command-r-plus',
@@ -49,9 +73,15 @@ export const TASK_ROUTING_PRIORITY: Record<TaskCategory, string[]> = {
     'openrouter/meta-llama/llama-3.3-70b-instruct:free',
   ],
   studio: [
+    'gemini-3.1-flash-lite-preview',
+    'gemini-3.5-flash-lite',
+    'gemini-3.6-flash',
+    'gemini-3.8-flash',
+    'gemma-4-31b-it',
+    'gemini-3-flash-preview',
+    'gemini-robotics-er-2-preview',
     'gemini-helium',
     'gemini-4-hydrogen',
-    'gemini-3.5-flash-lite',
     'openrouter/meta-llama/llama-4-maverick:free',
     'openrouter/google/gemma-3-27b-it:free',
     'mistral/mistral-small-latest',
@@ -59,15 +89,27 @@ export const TASK_ROUTING_PRIORITY: Record<TaskCategory, string[]> = {
     'hf/Qwen/Qwen2.5-72B-Instruct',
   ],
   slides: [
+    'gemini-3.1-flash-lite-preview',
+    'gemini-3.5-flash-lite',
+    'gemini-3.6-flash',
+    'gemini-3.8-flash',
+    'gemma-4-31b-it',
+    'gemini-3-flash-preview',
     'gemini-helium',
     'gemini-4-hydrogen',
-    'gemini-3.5-flash-lite',
     'groq/llama-3.3-70b-versatile',
     'mistral/mistral-small-latest',
   ],
   chat: [
-    'gemini-helium',
+    'gemini-3.1-flash-lite-preview',
     'gemini-3.5-flash-lite',
+    'gemma-4-31b-it',
+    'gemma-4-26b-a4b-it',
+    'gemini-3.6-flash',
+    'gemini-3.8-flash',
+    'gemini-3-flash-preview',
+    'gemini-robotics-er-2-preview',
+    'gemini-helium',
     'gemini-4-hydrogen',
     'groq/llama-3.3-70b-versatile',
     'openrouter/meta-llama/llama-4-maverick:free',
@@ -87,21 +129,31 @@ export const TASK_ROUTING_PRIORITY: Record<TaskCategory, string[]> = {
     'hf/Qwen/Qwen2.5-72B-Instruct',
     'local-ollama',
   ],
-  transcribe: ['gemini-3.5-transcribe'],
-  tts: ['gemini-3.8-flash-lite-tts'],
-  live_voice: ['gemini-4-live'],
+  transcribe: ['gemini-transcribe-1', 'gemini-3.5-transcribe'],
+  tts: [
+    'gemini-3.8-flash-lite-tts',
+    'gemini-3.8-flash-tts',
+    'gemini-3.1-flash-tts-preview',
+    'gemini-2.5-flash-preview-tts',
+  ],
+  live_voice: [
+    'gemini-4-live',
+    'gemini-3.8-live',
+    'gemini-3.8-live-extended-thinking',
+    'gemini-2.5-flash-native-audio-latest',
+  ],
 };
 
 const TASK_ROUTING_LABELS: Record<TaskCategory, { label: string; reason: string }> = {
-  coding: { label: 'Coding & Self-Build', reason: 'Prioritizes Hydrogen & Helium for architecture and code generation, then external reasoning models.' },
-  research: { label: 'Deep Research', reason: 'Selects grounding-capable Gemini models first so web citations remain verified.' },
-  documents: { label: 'Documents & Analysis', reason: 'Uses large-context models for extraction, synthesis, and PDF/PPTX conversion.' },
-  studio: { label: 'Studio & Creative', reason: 'Uses multimodal reasoning models for study guides, quizzes, graphics, and storyboards.' },
-  slides: { label: 'Slide Decks (PPTX)', reason: 'Uses structured-JSON capable models to produce PowerPoint decks.' },
-  chat: { label: 'General Chat', reason: 'Uses fast high-limit free routes and switches immediately if any model hits a cooldown.' },
-  transcribe: { label: 'Audio Transcription', reason: 'Dedicated audio-to-text model (v1beta).' },
-  tts: { label: 'Speech & Podcast Audio', reason: 'Dedicated free-tier text-to-speech synthesis model (v1beta).' },
-  live_voice: { label: 'Live Voice Call', reason: 'Real-time streaming audio model (v1beta WebSocket).' },
+  coding: { label: 'Coding & Self-Build', reason: 'Prioritizes Hydrogen, Helium, 3.8/3.6 Flash, and Gemma 4 31B for engineering tasks without wasting quota on casual chat.' },
+  research: { label: 'Deep Research', reason: 'Uses high-limit Flash Lite (500/day) and Gemma 4 (14.4K/day) first, reserving 20/day models for complex coding.' },
+  documents: { label: 'Documents & Analysis', reason: 'Routes through high-quota Flash Lite, 3.6 Flash, and Gemma 4 models for document extraction and PDF/PPTX work.' },
+  studio: { label: 'Studio & Creative', reason: 'Uses high-limit multimodal Flash and Gemma 4 models first for study guides, quizzes, and visuals.' },
+  slides: { label: 'Slide Decks (PPTX)', reason: 'Uses structured-JSON Flash Lite & 3.6 Flash first so slide builds preserve Hydrogen/Helium quota.' },
+  chat: { label: 'General Chat', reason: 'Uses 500/day Flash Lite & 14,400/day Gemma 4 first so 20/day Hydrogen & Helium stay saved for heavy builds.' },
+  transcribe: { label: 'Audio Transcription', reason: 'Starts with Gemini Transcribe 1 (300/day free) and falls back automatically to Gemini 3.5 Transcribe (25/day).' },
+  tts: { label: 'Speech & Podcast Audio', reason: 'Rotates across 4 free TTS models (40/day combined) with automatic audio/WAV synthesis.' },
+  live_voice: { label: 'Live Voice Call', reason: 'Connects to unlimited free Live API models with automatic failover (Gemini 4 Live -> 3.8 Live -> Native Audio).' },
 };
 
 function hasEnv(name: string): boolean {
@@ -116,6 +168,11 @@ function hasGeminiKey(): boolean {
 let aiClient: GoogleGenAI | null = null;
 let audioAiClient: GoogleGenAI | null = null;
 let liveAiClient: GoogleGenAI | null = null;
+// Interactions SDK uses its own retry_config (default: 4 retries incl. HTTP 429 = ~34s hang per exhausted model).
+// Disable it here so modelGateway fails over immediately to the next healthy free model.
+const NO_INTERACTION_RETRY = {
+  retries: { strategy: 'none' },
+} as unknown as Parameters<GoogleGenAI['interactions']['create']>[1];
 
 export function getGeminiClient(): GoogleGenAI {
   if (!hasGeminiKey()) {
@@ -124,7 +181,10 @@ export function getGeminiClient(): GoogleGenAI {
   if (!aiClient) {
     aiClient = new GoogleGenAI({
       apiKey: process.env.GEMINI_API_KEY,
-      httpOptions: { headers: { 'User-Agent': 'aistudio-build' } },
+      httpOptions: {
+        headers: { 'User-Agent': 'aistudio-build' },
+        retryOptions: { attempts: 1 },
+      },
     });
   }
   return aiClient;
@@ -138,7 +198,10 @@ export function getAudioAiClient(): GoogleGenAI {
     audioAiClient = new GoogleGenAI({
       apiKey: process.env.GEMINI_API_KEY,
       apiVersion: 'v1beta',
-      httpOptions: { headers: { 'User-Agent': 'aistudio-build' } },
+      httpOptions: {
+        headers: { 'User-Agent': 'aistudio-build' },
+        retryOptions: { attempts: 1 },
+      },
     });
   }
   return audioAiClient;
@@ -152,7 +215,10 @@ export function getLiveAiClient(): GoogleGenAI {
     liveAiClient = new GoogleGenAI({
       apiKey: process.env.GEMINI_API_KEY,
       apiVersion: 'v1beta',
-      httpOptions: { headers: { 'User-Agent': 'aistudio-build' } },
+      httpOptions: {
+        headers: { 'User-Agent': 'aistudio-build' },
+        retryOptions: { attempts: 1 },
+      },
     });
   }
   return liveAiClient;
@@ -296,6 +362,46 @@ const modelRegistry: ModelCapabilityEntry[] = [
     bestFor: ['coding', 'research', 'documents', 'studio', 'slides', 'chat'],
   },
   {
+    id: 'gemini-3-flash-preview',
+    provider: 'Google Gemini',
+    label: 'Gemini 3 Flash',
+    costTier: 'free',
+    enabledByPolicy: true,
+    policyNote: 'High-quota free-tier Gemini 3 reasoning & streaming route.',
+    configured: hasGeminiKey(),
+    envKeyHint: 'GEMINI_API_KEY',
+    endpointType: 'official_sdk',
+    modality: 'chat',
+    failoverOrder: 3,
+    capabilities: { text: true, vision: true, audio: false, tools: true, streaming: true, grounding: true },
+    contextWindow: '1M multimodal context',
+    health: hasGeminiKey() ? 'healthy' : 'unconfigured',
+    circuitBreakerState: 'closed',
+    consecutiveFailures: 0,
+    note: 'Fast multimodal reasoning, coding, documents, and automatic failover from Helium/Hydrogen.',
+    bestFor: ['chat', 'coding', 'research', 'documents', 'studio', 'slides'],
+  },
+  {
+    id: 'gemini-3.1-flash-lite-preview',
+    provider: 'Google Gemini',
+    label: 'Gemini 3.1 Flash Lite',
+    costTier: 'free',
+    enabledByPolicy: true,
+    policyNote: 'Ultra-fast high-limit free-tier Gemini 3.1 Flash Lite route.',
+    configured: hasGeminiKey(),
+    envKeyHint: 'GEMINI_API_KEY',
+    endpointType: 'official_sdk',
+    modality: 'chat',
+    failoverOrder: 4,
+    capabilities: { text: true, vision: true, audio: false, tools: true, streaming: true, grounding: true },
+    contextWindow: 'High-throughput context',
+    health: hasGeminiKey() ? 'healthy' : 'unconfigured',
+    circuitBreakerState: 'closed',
+    consecutiveFailures: 0,
+    note: 'Sub-second responses with generous free-tier daily quota.',
+    bestFor: ['chat', 'coding', 'documents', 'slides', 'research'],
+  },
+  {
     id: 'gemini-3.5-flash-lite',
     provider: 'Google Gemini',
     label: 'Gemini 3.5 Flash Lite',
@@ -306,14 +412,134 @@ const modelRegistry: ModelCapabilityEntry[] = [
     envKeyHint: 'GEMINI_API_KEY',
     endpointType: 'official_sdk',
     modality: 'chat',
-    failoverOrder: 3,
+    failoverOrder: 5,
     capabilities: { text: true, vision: true, audio: false, tools: true, streaming: true, grounding: true },
     contextWindow: 'High-throughput context',
     health: hasGeminiKey() ? 'healthy' : 'unconfigured',
     circuitBreakerState: 'closed',
     consecutiveFailures: 0,
-    note: 'Lightweight planning, fast responses, and reliable high-limit fallback.',
+    note: 'Lightweight planning, fast responses, and reliable high-limit (500/day) fallback.',
     bestFor: ['chat', 'documents', 'slides'],
+  },
+  {
+    id: 'gemini-3.8-flash',
+    provider: 'Google Gemini',
+    label: 'Gemini 3.8 Flash',
+    costTier: 'free',
+    enabledByPolicy: true,
+    policyNote: 'High-capability Gemini 3.8 Flash free-tier model (20/day cap).',
+    configured: hasGeminiKey(),
+    envKeyHint: 'GEMINI_API_KEY',
+    endpointType: 'official_sdk',
+    modality: 'chat',
+    failoverOrder: 6,
+    capabilities: { text: true, vision: true, audio: false, tools: true, streaming: true, grounding: true },
+    contextWindow: '1M multimodal context',
+    health: hasGeminiKey() ? 'healthy' : 'unconfigured',
+    circuitBreakerState: 'closed',
+    consecutiveFailures: 0,
+    note: 'Strong coding, reasoning, and document generation route saved behind Flash Lite for heavy tasks.',
+    bestFor: ['coding', 'studio', 'slides', 'documents'],
+  },
+  {
+    id: 'gemini-3.6-flash',
+    provider: 'Google Gemini',
+    label: 'Gemini 3.6 Flash',
+    costTier: 'free',
+    enabledByPolicy: true,
+    policyNote: 'Gemini 3.6 Flash free-tier model (20/day cap).',
+    configured: hasGeminiKey(),
+    envKeyHint: 'GEMINI_API_KEY',
+    endpointType: 'official_sdk',
+    modality: 'chat',
+    failoverOrder: 7,
+    capabilities: { text: true, vision: true, audio: false, tools: true, streaming: true, grounding: true },
+    contextWindow: '1M multimodal context',
+    health: hasGeminiKey() ? 'healthy' : 'unconfigured',
+    circuitBreakerState: 'closed',
+    consecutiveFailures: 0,
+    note: 'Balanced multimodal reasoning and structured document/slide synthesis.',
+    bestFor: ['coding', 'documents', 'studio', 'slides', 'research'],
+  },
+  {
+    id: 'gemma-4-31b-it',
+    provider: 'Google Gemma',
+    label: 'Gemma 4 31B',
+    costTier: 'free',
+    enabledByPolicy: true,
+    policyNote: 'Ultra-high-quota Google Gemma 4 31B open model (14,400 requests/day free).',
+    configured: hasGeminiKey(),
+    envKeyHint: 'GEMINI_API_KEY',
+    endpointType: 'official_sdk',
+    modality: 'chat',
+    failoverOrder: 8,
+    capabilities: { text: true, vision: false, audio: false, tools: false, streaming: true, grounding: false },
+    contextWindow: '128K context · 14.4K RPD',
+    health: hasGeminiKey() ? 'healthy' : 'unconfigured',
+    circuitBreakerState: 'closed',
+    consecutiveFailures: 0,
+    note: 'Massive 14,400/day free quota; handles high-volume chat, writing, research, and coding fallback.',
+    bestFor: ['chat', 'research', 'documents', 'coding'],
+  },
+  {
+    id: 'gemma-4-26b-a4b-it',
+    provider: 'Google Gemma',
+    label: 'Gemma 4 26B MoE',
+    costTier: 'free',
+    enabledByPolicy: true,
+    policyNote: 'Ultra-high-quota Google Gemma 4 26B A4B open model (14,400 requests/day free).',
+    configured: hasGeminiKey(),
+    envKeyHint: 'GEMINI_API_KEY',
+    endpointType: 'official_sdk',
+    modality: 'chat',
+    failoverOrder: 9,
+    capabilities: { text: true, vision: false, audio: false, tools: false, streaming: true, grounding: false },
+    contextWindow: '128K context · 14.4K RPD',
+    health: hasGeminiKey() ? 'healthy' : 'unconfigured',
+    circuitBreakerState: 'closed',
+    consecutiveFailures: 0,
+    note: 'Massive 14,400/day free quota MoE model for everyday chat, reasoning, and fast backup.',
+    bestFor: ['chat', 'research', 'documents', 'coding'],
+  },
+  {
+    id: 'gemini-robotics-er-2-preview',
+    provider: 'Google Gemini',
+    label: 'Gemini Robotics ER 2',
+    costTier: 'free',
+    enabledByPolicy: true,
+    policyNote: 'Spatial, screen-understanding, and device automation Gemini model (20/day cap).',
+    configured: hasGeminiKey(),
+    envKeyHint: 'GEMINI_API_KEY',
+    endpointType: 'official_sdk',
+    modality: 'chat',
+    failoverOrder: 10,
+    capabilities: { text: true, vision: true, audio: false, tools: true, streaming: true, grounding: false },
+    contextWindow: 'Multimodal spatial context',
+    health: hasGeminiKey() ? 'healthy' : 'unconfigured',
+    circuitBreakerState: 'closed',
+    consecutiveFailures: 0,
+    note: 'Specialized spatial & UI grounding model for device control and visual tasks.',
+    bestFor: ['studio', 'coding', 'chat'],
+  },
+  {
+    id: 'gemini-transcribe-1',
+    provider: 'Google Gemini',
+    label: 'Gemini Transcribe 1',
+    costTier: 'free',
+    enabledByPolicy: true,
+    policyNote: 'High-quota audio transcription engine (300/day free via v1beta audioAi client).',
+    configured: hasGeminiKey(),
+    envKeyHint: 'GEMINI_API_KEY',
+    endpointType: 'official_sdk',
+    modality: 'audio_transcribe',
+    failoverOrder: 1,
+    capabilities: { text: true, vision: false, audio: true, tools: false, streaming: false, grounding: false },
+    contextWindow: 'Audio & video upload · 300 RPD',
+    health: hasGeminiKey() ? 'healthy' : 'unconfigured',
+    circuitBreakerState: 'closed',
+    consecutiveFailures: 0,
+    note: 'Primary transcription engine (12x higher daily free quota than 3.5 Transcribe).',
+    bestFor: ['transcribe'],
   },
   {
     id: 'gemini-3.5-transcribe',
@@ -321,17 +547,18 @@ const modelRegistry: ModelCapabilityEntry[] = [
     label: 'Gemini 3.5 Transcribe',
     costTier: 'free',
     enabledByPolicy: true,
-    policyNote: 'Audio transcription engine (v1beta audioAi client).',
+    policyNote: 'Secondary audio transcription engine (25/day free fallback via v1beta audioAi client).',
     configured: hasGeminiKey(),
     envKeyHint: 'GEMINI_API_KEY',
     endpointType: 'official_sdk',
     modality: 'audio_transcribe',
+    failoverOrder: 2,
     capabilities: { text: true, vision: false, audio: true, tools: false, streaming: false, grounding: false },
-    contextWindow: 'Audio file upload',
+    contextWindow: 'Audio & video upload · 25 RPD',
     health: hasGeminiKey() ? 'healthy' : 'unconfigured',
     circuitBreakerState: 'closed',
     consecutiveFailures: 0,
-    note: 'Powers Documents audio transcription and voice-note message transcribing.',
+    note: 'Automatic backup audio transcription engine when Transcribe 1 hits cooldown.',
     bestFor: ['transcribe'],
   },
   {
@@ -340,17 +567,78 @@ const modelRegistry: ModelCapabilityEntry[] = [
     label: 'Gemini 4 Live Voice',
     costTier: 'free',
     enabledByPolicy: true,
-    policyNote: 'Real-time two-way voice call model (v1beta liveAi WebSocket).',
+    policyNote: 'Primary unlimited real-time two-way voice call model (v1beta liveAi WebSocket).',
     configured: hasGeminiKey(),
     envKeyHint: 'GEMINI_API_KEY',
     endpointType: 'official_sdk',
     modality: 'live_voice',
+    failoverOrder: 1,
     capabilities: { text: true, vision: false, audio: true, tools: false, streaming: true, grounding: false },
-    contextWindow: 'Real-time streaming audio',
+    contextWindow: 'Real-time streaming audio · Unlimited RPD',
     health: hasGeminiKey() ? 'healthy' : 'unconfigured',
     circuitBreakerState: 'closed',
     consecutiveFailures: 0,
-    note: 'Powers interactive live Voice Call mode (16kHz input, 24kHz audio output).',
+    note: 'Primary interactive live Voice Call mode (16kHz input, 24kHz audio output).',
+    bestFor: ['live_voice'],
+  },
+  {
+    id: 'gemini-3.8-live',
+    provider: 'Google Gemini',
+    label: 'Gemini 3.8 Live Voice',
+    costTier: 'free',
+    enabledByPolicy: true,
+    policyNote: 'Unlimited real-time voice fallback model (v1beta liveAi WebSocket).',
+    configured: hasGeminiKey(),
+    envKeyHint: 'GEMINI_API_KEY',
+    endpointType: 'official_sdk',
+    modality: 'live_voice',
+    failoverOrder: 2,
+    capabilities: { text: true, vision: false, audio: true, tools: false, streaming: true, grounding: false },
+    contextWindow: 'Real-time streaming audio · Unlimited RPD',
+    health: hasGeminiKey() ? 'healthy' : 'unconfigured',
+    circuitBreakerState: 'closed',
+    consecutiveFailures: 0,
+    note: 'Automatic fallback for live Voice Calls.',
+    bestFor: ['live_voice'],
+  },
+  {
+    id: 'gemini-3.8-live-extended-thinking',
+    provider: 'Google Gemini',
+    label: 'Gemini 3.8 Live Thinking',
+    costTier: 'free',
+    enabledByPolicy: true,
+    policyNote: 'Unlimited real-time voice reasoning fallback (v1beta liveAi WebSocket).',
+    configured: hasGeminiKey(),
+    envKeyHint: 'GEMINI_API_KEY',
+    endpointType: 'official_sdk',
+    modality: 'live_voice',
+    failoverOrder: 3,
+    capabilities: { text: true, vision: false, audio: true, tools: false, streaming: true, grounding: false },
+    contextWindow: 'Real-time streaming audio · Unlimited RPD',
+    health: hasGeminiKey() ? 'healthy' : 'unconfigured',
+    circuitBreakerState: 'closed',
+    consecutiveFailures: 0,
+    note: 'Deep-reasoning live voice fallback.',
+    bestFor: ['live_voice'],
+  },
+  {
+    id: 'gemini-2.5-flash-native-audio-latest',
+    provider: 'Google Gemini',
+    label: 'Gemini 2.5 Native Audio',
+    costTier: 'free',
+    enabledByPolicy: true,
+    policyNote: 'Unlimited real-time native audio fallback (1M TPM).',
+    configured: hasGeminiKey(),
+    envKeyHint: 'GEMINI_API_KEY',
+    endpointType: 'official_sdk',
+    modality: 'live_voice',
+    failoverOrder: 4,
+    capabilities: { text: true, vision: false, audio: true, tools: false, streaming: true, grounding: false },
+    contextWindow: '1M TPM live audio · Unlimited RPD',
+    health: hasGeminiKey() ? 'healthy' : 'unconfigured',
+    circuitBreakerState: 'closed',
+    consecutiveFailures: 0,
+    note: 'High-TPM native audio dialog fallback.',
     bestFor: ['live_voice'],
   },
   {
@@ -359,17 +647,78 @@ const modelRegistry: ModelCapabilityEntry[] = [
     label: 'Gemini 3.8 Flash Lite TTS',
     costTier: 'free',
     enabledByPolicy: true,
-    policyNote: 'Spoken reply & podcast audio synthesis (v1beta).',
+    policyNote: 'Primary spoken reply & podcast audio synthesis (10/day free).',
     configured: hasGeminiKey(),
     envKeyHint: 'GEMINI_API_KEY',
     endpointType: 'official_sdk',
     modality: 'tts',
-    capabilities: { text: false, vision: false, audio: true, tools: false, streaming: true, grounding: false },
+    failoverOrder: 1,
+    capabilities: { text: false, vision: false, audio: true, tools: false, streaming: false, grounding: false },
     contextWindow: 'Text-to-speech WAV',
     health: hasGeminiKey() ? 'healthy' : 'unconfigured',
     circuitBreakerState: 'closed',
     consecutiveFailures: 0,
-    note: 'Powers read-aloud responses and Studio Podcast Audio Overviews.',
+    note: 'Primary read-aloud & Studio Podcast narration model.',
+    bestFor: ['tts'],
+  },
+  {
+    id: 'gemini-3.8-flash-tts',
+    provider: 'Google Gemini',
+    label: 'Gemini 3.8 Flash TTS',
+    costTier: 'free',
+    enabledByPolicy: true,
+    policyNote: 'Secondary spoken reply & podcast synthesis (10/day free fallback).',
+    configured: hasGeminiKey(),
+    envKeyHint: 'GEMINI_API_KEY',
+    endpointType: 'official_sdk',
+    modality: 'tts',
+    failoverOrder: 2,
+    capabilities: { text: false, vision: false, audio: true, tools: false, streaming: false, grounding: false },
+    contextWindow: 'Text-to-speech WAV',
+    health: hasGeminiKey() ? 'healthy' : 'unconfigured',
+    circuitBreakerState: 'closed',
+    consecutiveFailures: 0,
+    note: 'Automatic fallback for speech & Podcast Audio Overviews.',
+    bestFor: ['tts'],
+  },
+  {
+    id: 'gemini-3.1-flash-tts-preview',
+    provider: 'Google Gemini',
+    label: 'Gemini 3.1 Flash TTS',
+    costTier: 'free',
+    enabledByPolicy: true,
+    policyNote: 'Third spoken reply & podcast synthesis fallback (10/day free).',
+    configured: hasGeminiKey(),
+    envKeyHint: 'GEMINI_API_KEY',
+    endpointType: 'official_sdk',
+    modality: 'tts',
+    failoverOrder: 3,
+    capabilities: { text: false, vision: false, audio: true, tools: false, streaming: false, grounding: false },
+    contextWindow: 'Text-to-speech WAV',
+    health: hasGeminiKey() ? 'healthy' : 'unconfigured',
+    circuitBreakerState: 'closed',
+    consecutiveFailures: 0,
+    note: 'High-clarity TTS fallback (PCM auto-wrapped to WAV).',
+    bestFor: ['tts'],
+  },
+  {
+    id: 'gemini-2.5-flash-preview-tts',
+    provider: 'Google Gemini',
+    label: 'Gemini 2.5 Flash TTS',
+    costTier: 'free',
+    enabledByPolicy: true,
+    policyNote: 'Fourth spoken reply & podcast synthesis fallback (10/day free).',
+    configured: hasGeminiKey(),
+    envKeyHint: 'GEMINI_API_KEY',
+    endpointType: 'official_sdk',
+    modality: 'tts',
+    failoverOrder: 4,
+    capabilities: { text: false, vision: false, audio: true, tools: false, streaming: false, grounding: false },
+    contextWindow: 'Text-to-speech WAV',
+    health: hasGeminiKey() ? 'healthy' : 'unconfigured',
+    circuitBreakerState: 'closed',
+    consecutiveFailures: 0,
+    note: 'Final Gemini TTS fallback for narration.',
     bestFor: ['tts'],
   },
 
@@ -836,25 +1185,98 @@ const circuitOpenedAt = new Map<string, number>();
 const limitCooldownUntil = new Map<string, number>();
 const limitCooldownReason = new Map<string, string>();
 
+function loadPersistedCooldowns(): void {
+  try {
+    if (!fs.existsSync(COOLDOWN_FILE)) return;
+    const raw = JSON.parse(fs.readFileSync(COOLDOWN_FILE, 'utf8')) as Record<
+      string,
+      { until: number; reason: string }
+    >;
+    const now = Date.now();
+    for (const [modelId, rec] of Object.entries(raw || {})) {
+      if (rec && typeof rec.until === 'number' && rec.until > now) {
+        limitCooldownUntil.set(modelId, rec.until);
+        if (typeof rec.reason === 'string' && rec.reason) {
+          limitCooldownReason.set(modelId, rec.reason);
+        }
+      }
+    }
+  } catch {
+    // Ignore malformed cache file
+  }
+}
+
+function persistCooldowns(): void {
+  try {
+    fs.mkdirSync(path.dirname(COOLDOWN_FILE), { recursive: true });
+    const now = Date.now();
+    const out: Record<string, { until: number; reason: string }> = {};
+    for (const [modelId, until] of limitCooldownUntil.entries()) {
+      if (until > now) {
+        out[modelId] = {
+          until,
+          reason: limitCooldownReason.get(modelId) || 'Rate limit cooldown active.',
+        };
+      }
+    }
+    const tmp = `${COOLDOWN_FILE}.${process.pid}.tmp`;
+    fs.writeFileSync(tmp, JSON.stringify(out, null, 2), 'utf8');
+    fs.renameSync(tmp, COOLDOWN_FILE);
+  } catch {
+    // Non-fatal persistence failure
+  }
+}
+
+loadPersistedCooldowns();
+
 export function parseCooldownDurationMs(rawError: string): { ms: number; reason: string } {
   const lower = rawError.toLowerCase();
-  const hourMatch = lower.match(/(\d+(?:\.\d+)?)\s*(?:hours?|hrs?|h\b)/);
+  const isDailyFreeLimit =
+    lower.includes('20 requests per day') ||
+    lower.includes('free tier') ||
+    lower.includes('per day') ||
+    lower.includes('daily');
+  const compoundMatch = lower.match(
+    /retry[^\d]{0,18}(?:(\d+)\s*h(?:ours?|rs?)?)?\s*(?:(\d+)\s*m(?:inutes?|ins?)?)?\s*(?:(\d+(?:\.\d+)?)\s*s(?:econds?|ecs?)?)?/
+  );
+  if (compoundMatch && (compoundMatch[1] || compoundMatch[2] || compoundMatch[3])) {
+    const hrs = Number(compoundMatch[1] || 0);
+    const mins = Number(compoundMatch[2] || 0);
+    const secs = Number(compoundMatch[3] || 0);
+    const totalMs = Math.round((hrs * 3600 + mins * 60 + secs) * 1000);
+    if (totalMs > 0) {
+      const boundedMs = Math.min(MAX_COOLDOWN_MS, Math.max(15_000, totalMs));
+      const labelParts = [
+        hrs > 0 ? `${hrs}h` : '',
+        mins > 0 ? `${mins}m` : '',
+        secs > 0 && hrs === 0 ? `${Math.ceil(secs)}s` : '',
+      ].filter(Boolean);
+      const waitText = labelParts.join(' ') || 'brief wait';
+      return {
+        ms: boundedMs,
+        reason: isDailyFreeLimit
+          ? `Google Free Tier daily cap (20/day) reached — resets in ~${waitText}.`
+          : `Provider rate limit window (~${waitText}); switched automatically.`,
+      };
+    }
+  }
+  const hourMatch = lower.match(/(\d+(?:\.\d+)?)\s*(?:hours?|hrs?)\b/);
   if (hourMatch) {
     const hrs = Math.min(24, Math.max(0.1, Number(hourMatch[1])));
-    return { ms: Math.min(MAX_COOLDOWN_MS, Math.round(hrs * 3600_000)), reason: `Provider requested ~${hrs}h wait; skipped immediately.` };
+    return {
+      ms: Math.round(hrs * 3600_000),
+      reason: isDailyFreeLimit
+        ? `Google Free Tier daily cap reached — resets in ~${hrs}h.`
+        : `Provider requested ~${hrs}h wait; skipped automatically.`,
+    };
   }
-  const minMatch = lower.match(/retry[^\d]{0,18}(\d+)\s*(?:minutes?|mins?|m\b)|(\d+)\s*(?:minutes?|mins?)\b/);
+  const minMatch = lower.match(/(\d+)\s*(?:minutes?|mins?)\b/);
   if (minMatch) {
-    const mins = Math.min(240, Math.max(1, Number(minMatch[1] || minMatch[2])));
-    return { ms: Math.min(MAX_COOLDOWN_MS, mins * 60_000), reason: `Rate limit window ~${mins}m; switched automatically.` };
+    const mins = Math.min(120, Math.max(1, Number(minMatch[1])));
+    return { ms: mins * 60_000, reason: `Rate limit window ~${mins}m; switched automatically.` };
   }
-  const secMatch = lower.match(/retry[^\d]{0,18}(\d+)\s*(?:seconds?|secs?|s\b)/);
-  if (secMatch) {
-    const secs = Math.min(3600, Math.max(15, Number(secMatch[1])));
-    return { ms: secs * 1000, reason: `Retry-after ${secs}s; switched automatically.` };
-  }
-  if (lower.includes('per day') || lower.includes('daily') || lower.includes('rpd')) {
-    return { ms: 5 * 3600_000, reason: 'Daily quota reached (5h cooldown); skipped to next free model.' };
+  if (isDailyFreeLimit || lower.includes('rpd')) {
+    return { ms: 60 * 60_000, reason: 'Google Free Tier daily cap reached on this API key; switched automatically.' };
   }
   return { ms: LIMIT_COOLDOWN_MS, reason: 'Rate limit reached; switched to next best free model.' };
 }
@@ -908,6 +1330,7 @@ export function resetModelCooldown(modelId: string): ModelCapabilityEntry | null
   if (!entry) return null;
   limitCooldownUntil.delete(modelId);
   limitCooldownReason.delete(modelId);
+  persistCooldowns();
   circuitOpenedAt.delete(modelId);
   entry.consecutiveFailures = 0;
   entry.circuitBreakerState = 'closed';
@@ -950,11 +1373,12 @@ function recordSuccess(modelId: string, latencyMs: number): void {
   entry.limitExhaustedUntil = undefined;
   entry.cooldownReason = undefined;
   circuitOpenedAt.delete(modelId);
-  limitCooldownUntil.delete(modelId);
+  const hadCooldown = limitCooldownUntil.delete(modelId);
   limitCooldownReason.delete(modelId);
+  if (hadCooldown) persistCooldowns();
 }
 
-function recordFailure(modelId: string, isQuota: boolean, rawError = ''): void {
+function recordFailure(modelId: string, isQuota: boolean, rawError = '', isTransientBusy = false): void {
   const entry = modelRegistry.find((m) => m.id === modelId);
   if (!entry) return;
   entry.lastCheckedAt = new Date().toISOString();
@@ -963,9 +1387,20 @@ function recordFailure(modelId: string, isQuota: boolean, rawError = ''): void {
     const until = Date.now() + ms;
     limitCooldownUntil.set(modelId, until);
     limitCooldownReason.set(modelId, reason);
+    persistCooldowns();
     entry.limitExhaustedUntil = new Date(until).toISOString();
     entry.cooldownReason = reason;
     entry.health = 'limit_reached';
+    return;
+  }
+  if (isTransientBusy) {
+    const until = Date.now() + 45_000;
+    const reason = 'Provider high-demand spike (503) — retrying in 45s; switched automatically.';
+    limitCooldownUntil.set(modelId, until);
+    limitCooldownReason.set(modelId, reason);
+    entry.limitExhaustedUntil = new Date(until).toISOString();
+    entry.cooldownReason = reason;
+    entry.health = 'degraded';
     return;
   }
   entry.consecutiveFailures += 1;
@@ -991,7 +1426,7 @@ export function getFailoverChain(params: {
     if (m.modality !== 'chat' || m.costTier === 'paid' || !m.enabledByPolicy || !m.configured) return false;
     if (params.requiresGrounding && !m.capabilities.grounding) return false;
     if (params.requiresVision && !m.capabilities.vision) return false;
-    if (params.requiresJson && m.endpointType !== 'official_sdk') return false;
+    if (params.requiresJson && (m.endpointType !== 'official_sdk' || !m.capabilities.tools)) return false;
     const cooldown = limitCooldownUntil.get(m.id) ?? 0;
     if (cooldown > Date.now()) return false;
     if (m.circuitBreakerState === 'open') return false;
@@ -1011,11 +1446,15 @@ export function getFailoverChain(params: {
       ? params.requestedModelId.trim()
       : undefined;
 
+  const firstFastHealthy =
+    candidates.find((c) => c.id === 'gemini-3.1-flash-lite-preview' || c.id === 'gemini-3.5-flash-lite')?.id ||
+    candidates[0]?.id;
+
   const preferredId = explicitRequestedId
     ? explicitRequestedId
     : params.preferFast && (!params.taskCategory || params.taskCategory === 'chat')
-      ? 'gemini-3.5-flash-lite'
-      : priorityList?.[0] || 'gemini-helium';
+      ? firstFastHealthy
+      : priorityList?.[0] || 'gemini-3.1-flash-lite-preview';
 
   if (preferredId) {
     const preferredIdx = candidates.findIndex((c) => c.id === preferredId);
@@ -1027,15 +1466,32 @@ export function getFailoverChain(params: {
   return candidates;
 }
 
+export function getOrderedSpecialistModels(category: 'transcribe' | 'tts' | 'live_voice'): string[] {
+  const priority = TASK_ROUTING_PRIORITY[category] || [];
+  const healthy: string[] = [];
+  const cooling: string[] = [];
+  for (const id of priority) {
+    const cooldown = limitCooldownUntil.get(id) ?? 0;
+    if (cooldown > Date.now()) cooling.push(id);
+    else healthy.push(id);
+  }
+  return healthy.length > 0 ? healthy : cooling;
+}
+
 function resolveThinkingLevelForModel(
   modelId: string,
   requested?: 'minimal' | 'low' | 'medium' | 'high'
 ): 'minimal' | 'low' | 'medium' | 'high' | undefined {
   if (!requested) return undefined;
-  // Per Gemini Interactions API guide, omit thinking_level for default fast/low latency
-  // so models use their native fast path (avoids empty minimal streams on gemini-helium
-  // and avoids 400 errors on gemini-4-* which do not accept 'minimal').
-  if (requested === 'minimal' || requested === 'low') {
+  if (modelId.startsWith('gemma-') || modelId.startsWith('gemini-robotics-')) {
+    return undefined;
+  }
+  // Omit thinking_level for fast/minimal so every model uses its native fast path
+  // (avoids empty minimal streams on gemini-helium and 400 errors on gemini-4-*).
+  if (requested === 'minimal') {
+    return undefined;
+  }
+  if (modelId === 'gemini-helium' && requested === 'low') {
     return undefined;
   }
   if (modelId === 'gemini-3.5-flash-lite' && requested === 'medium') {
@@ -1055,7 +1511,14 @@ function describeModelSkipReason(modelId: string): string {
   return 'capability mismatch for this request';
 }
 
-export function classifyUpstreamError(err: unknown): { message: string; status: number; isQuota: boolean; isRetryable: boolean; raw: string } {
+export function classifyUpstreamError(err: unknown): {
+  message: string;
+  status: number;
+  isQuota: boolean;
+  isTransientBusy: boolean;
+  isRetryable: boolean;
+  raw: string;
+} {
   const raw = err instanceof Error ? err.message : String(err);
   const clean = redactSecrets(raw);
   const lower = clean.toLowerCase();
@@ -1065,6 +1528,7 @@ export function classifyUpstreamError(err: unknown): { message: string; status: 
       message: 'The server AI credential is missing or invalid. Please check Settings > Secrets.',
       status: 503,
       isQuota: false,
+      isTransientBusy: false,
       isRetryable: false,
       raw: clean,
     };
@@ -1075,6 +1539,17 @@ export function classifyUpstreamError(err: unknown): { message: string; status: 
       message: reason,
       status: 429,
       isQuota: true,
+      isTransientBusy: false,
+      isRetryable: true,
+      raw: clean,
+    };
+  }
+  if (lower.includes('503') || lower.includes('high demand') || lower.includes('overloaded')) {
+    return {
+      message: 'Model is temporarily under high demand (503); switched automatically.',
+      status: 503,
+      isQuota: false,
+      isTransientBusy: true,
       isRetryable: true,
       raw: clean,
     };
@@ -1084,6 +1559,7 @@ export function classifyUpstreamError(err: unknown): { message: string; status: 
       message: 'The AI request timed out or was cancelled.',
       status: 504,
       isQuota: false,
+      isTransientBusy: false,
       isRetryable: true,
       raw: clean,
     };
@@ -1092,6 +1568,7 @@ export function classifyUpstreamError(err: unknown): { message: string; status: 
     message: clean || 'Upstream model provider error.',
     status: 502,
     isQuota: false,
+    isTransientBusy: false,
     isRetryable: true,
     raw: clean,
   };
@@ -1232,14 +1709,21 @@ export async function runInteraction(params: {
           store: false,
         };
         if (params.systemInstruction) payload.system_instruction = params.systemInstruction;
-        if (params.tools && params.tools.length > 0) payload.tools = params.tools;
-        if (params.responseFormat) payload.response_format = params.responseFormat;
+        if (params.tools && params.tools.length > 0 && candidate.capabilities.tools) {
+          payload.tools = params.tools;
+        }
+        if (params.responseFormat && !candidate.id.startsWith('gemma-')) {
+          payload.response_format = params.responseFormat;
+        }
         const level = resolveThinkingLevelForModel(candidate.id, params.thinkingLevel);
         if (level) {
           payload.generation_config = { thinking_level: level };
         }
         const interaction = await withTimeout(
-          client.interactions.create(payload as Parameters<typeof client.interactions.create>[0]),
+          client.interactions.create(
+            payload as Parameters<typeof client.interactions.create>[0],
+            NO_INTERACTION_RETRY
+          ),
           REQUEST_TIMEOUT_MS,
           params.signal
         );
@@ -1277,7 +1761,7 @@ export async function runInteraction(params: {
     } catch (err) {
       if (params.signal?.aborted) throw err;
       const classified = classifyUpstreamError(err);
-      recordFailure(candidate.id, classified.isQuota, classified.raw);
+      recordFailure(candidate.id, classified.isQuota, classified.raw, classified.isTransientBusy);
       attemptedErrors.push(`${candidate.id}: ${classified.isQuota ? 'limit reached' : classified.message.slice(0, 80)}`);
       // Continue automatically to next healthy free model in the failover chain!
     }
@@ -1342,19 +1826,62 @@ export async function runStreamingInteraction(params: {
           stream: true,
         };
         if (params.systemInstruction) payload.system_instruction = params.systemInstruction;
-        if (params.tools && params.tools.length > 0) payload.tools = params.tools;
+        if (params.tools && params.tools.length > 0 && candidate.capabilities.tools) {
+          payload.tools = params.tools;
+        }
         const level = resolveThinkingLevelForModel(candidate.id, params.thinkingLevel);
         if (level) {
           payload.generation_config = { thinking_level: level };
         }
 
+        const streamTimeoutMs = candidate.id.startsWith('gemma-')
+          ? 12_000
+          : (!params.taskCategory || params.taskCategory === 'chat') && params.preferFast
+            ? FAST_CHAT_TIMEOUT_MS
+            : REQUEST_TIMEOUT_MS;
         const stream = await withTimeout(
-          client.interactions.create(payload as Parameters<typeof client.interactions.create>[0]),
-          REQUEST_TIMEOUT_MS,
+          client.interactions.create(
+            payload as Parameters<typeof client.interactions.create>[0],
+            NO_INTERACTION_RETRY
+          ),
+          streamTimeoutMs,
           params.signal
         );
         let fullText = '';
         const collectedSteps: Array<Record<string, unknown>> = [];
+        const citationsMap = new Map<string, { title: string; url: string; domain: string }>();
+
+        const collectStepCitations = (stepObj: unknown) => {
+          if (!stepObj || typeof stepObj !== 'object') return;
+          const step = stepObj as {
+            type?: string;
+            content?: Array<{
+              type?: string;
+              annotations?: Array<{ type?: string; url?: string; title?: string }>;
+            }>;
+          };
+          if (step.type === 'model_output' && Array.isArray(step.content)) {
+            for (const block of step.content) {
+              if (block.type === 'text' && Array.isArray(block.annotations)) {
+                for (const ann of block.annotations) {
+                  if (ann.type === 'url_citation' && ann.url && !citationsMap.has(ann.url)) {
+                    let domain = '';
+                    try {
+                      domain = new URL(ann.url).hostname.replace(/^www\./, '');
+                    } catch {
+                      domain = 'web';
+                    }
+                    citationsMap.set(ann.url, {
+                      url: ann.url,
+                      title: ann.title || domain,
+                      domain,
+                    });
+                  }
+                }
+              }
+            }
+          }
+        };
 
         for await (const event of stream as AsyncIterable<Record<string, unknown>>) {
           if (params.signal?.aborted) break;
@@ -1366,14 +1893,44 @@ export async function runStreamingInteraction(params: {
               params.onTextDelta(delta.text);
             }
           } else if (event.event_type === 'step.stop' && event.step) {
-            collectedSteps.push(event.step as Record<string, unknown>);
-          } else if (event.event_type === 'interaction.completed' && !fullText) {
-            const completed = event.interaction as { output_text?: string } | undefined;
-            const fallbackText = completed?.output_text?.trim();
-            if (fallbackText) {
-              streamedAny = true;
-              fullText += fallbackText;
-              params.onTextDelta(fallbackText);
+            const step = event.step as { type?: string; content?: Array<{ type?: string; text?: string }> };
+            collectedSteps.push(step as Record<string, unknown>);
+            collectStepCitations(step);
+            if (!fullText && step.type === 'model_output' && Array.isArray(step.content)) {
+              const extracted = step.content
+                .filter((c) => c.type === 'text' && typeof c.text === 'string')
+                .map((c) => c.text || '')
+                .join('');
+              if (extracted.trim()) {
+                streamedAny = true;
+                fullText += extracted;
+                params.onTextDelta(extracted);
+              }
+            }
+          } else if (event.event_type === 'interaction.completed') {
+            const completed = event.interaction as {
+              output_text?: string;
+              steps?: Array<{ type?: string; content?: Array<{ type?: string; text?: string }> }>;
+            } | undefined;
+            if (Array.isArray(completed?.steps)) {
+              for (const s of completed.steps) collectStepCitations(s);
+            }
+            if (!fullText) {
+              let fallbackText = completed?.output_text?.trim() || '';
+              if (!fallbackText && Array.isArray(completed?.steps)) {
+                fallbackText = completed.steps
+                  .filter((s) => s.type === 'model_output')
+                  .flatMap((s) => s.content || [])
+                  .filter((c) => c.type === 'text' && typeof c.text === 'string')
+                  .map((c) => c.text || '')
+                  .join('')
+                  .trim();
+              }
+              if (fallbackText) {
+                streamedAny = true;
+                fullText += fallbackText;
+                params.onTextDelta(fallbackText);
+              }
             }
           }
         }
@@ -1385,6 +1942,7 @@ export async function runStreamingInteraction(params: {
         return {
           fullText,
           steps: collectedSteps,
+          citations: Array.from(citationsMap.values()),
           modelUsed: candidate.id,
           switchedFrom,
           routeReason: switchedFrom
@@ -1409,6 +1967,7 @@ export async function runStreamingInteraction(params: {
         return {
           fullText: text,
           steps: [],
+          citations: [] as Array<{ title: string; url: string; domain: string }>,
           modelUsed: candidate.id,
           switchedFrom,
           routeReason: switchedFrom
@@ -1419,8 +1978,12 @@ export async function runStreamingInteraction(params: {
     } catch (err) {
       if (params.signal?.aborted) throw err;
       const classified = classifyUpstreamError(err);
-      recordFailure(candidate.id, classified.isQuota, classified.raw);
-      attemptedErrors.push(`${candidate.id} (${classified.isQuota ? 'limit reached' : 'error'})`);
+      recordFailure(candidate.id, classified.isQuota, classified.raw, classified.isTransientBusy);
+      attemptedErrors.push(
+        classified.isQuota
+          ? classified.message
+          : `${candidate.id}: ${classified.message}`
+      );
       if (streamedAny) {
         // Mid-stream interruption failover continuation!
         params.onTextDelta(`\n\n*[Switched model from ${candidate.label} after hitting a limit — continuing below]*\n\n`);
@@ -1431,83 +1994,176 @@ export async function runStreamingInteraction(params: {
   throw new Error(`All configured free models exhausted (${attemptedErrors.join(' -> ')}). Paid providers remain locked off.`);
 }
 
-export async function transcribeAudioBuffer(audioBuffer: Buffer, mimeType: string): Promise<{ text: string; modelUsed: string }> {
+export async function transcribeAudioBuffer(
+  audioBuffer: Buffer,
+  mimeType: string,
+  ownerId?: string
+): Promise<{
+  text: string;
+  rawText: string;
+  appliedCorrections: Array<{ fromPhrase: string; toPhrase: string }>;
+  modelUsed: string;
+}> {
   const audioAi = getAudioAiClient();
-  const normalizedMime = mimeType.startsWith('audio/') ? mimeType.split(';')[0] : 'audio/webm';
-  const start = Date.now();
-  const interaction = await withTimeout(
-    audioAi.interactions.create({
-      model: 'gemini-3.5-transcribe',
-      input: [
-        {
-          type: 'audio',
-          data: audioBuffer.toString('base64'),
-          mime_type: normalizedMime,
-        },
-        {
-          type: 'text',
-          text: 'Transcribe this audio accurately with proper punctuation and paragraph breaks. Do not add commentary.',
-        },
-      ],
-      store: false,
-    }),
-    REQUEST_TIMEOUT_MS
-  );
-  recordSuccess('gemini-3.5-transcribe', Date.now() - start);
-  return {
-    text: (interaction.output_text || '').trim(),
-    modelUsed: 'gemini-3.5-transcribe',
-  };
+  const baseMime = (mimeType || 'audio/webm').split(';')[0].trim().toLowerCase();
+  const normalizedMime = baseMime.startsWith('audio/') || baseMime.startsWith('video/')
+    ? baseMime
+    : 'audio/webm';
+  const speechContext = ownerId ? buildSpeechPromptContext(ownerId) : '';
+  const instruction = [
+    'Transcribe this audio accurately with proper punctuation and paragraph breaks. Do not add commentary.',
+    speechContext
+      ? `\nPersonalization profile for this speaker:\n${speechContext}`
+      : '',
+  ]
+    .filter(Boolean)
+    .join('\n');
+
+  const candidates = getOrderedSpecialistModels('transcribe');
+  let lastError: unknown;
+
+  for (const modelId of candidates) {
+    const start = Date.now();
+    try {
+      const interaction = (await withTimeout(
+        audioAi.interactions.create(
+          {
+            model: modelId,
+            input: [
+              {
+                type: normalizedMime.startsWith('video/') ? 'video' : 'audio',
+                data: audioBuffer.toString('base64'),
+                mime_type: normalizedMime,
+              },
+              {
+                type: 'text',
+                text: instruction,
+              },
+            ],
+            store: false,
+          },
+          NO_INTERACTION_RETRY
+        ) as Promise<{ output_text?: string }>,
+        REQUEST_TIMEOUT_MS
+      )) as { output_text?: string };
+      recordSuccess(modelId, Date.now() - start);
+      const rawText = (interaction.output_text || '').trim();
+      if (ownerId && rawText) {
+        const adapted = applyLearnedSpeechCorrections(ownerId, rawText, { trackTranscription: true });
+        return {
+          text: adapted.text,
+          rawText: adapted.rawText,
+          appliedCorrections: adapted.applied,
+          modelUsed: modelId,
+        };
+      }
+      return {
+        text: rawText,
+        rawText,
+        appliedCorrections: [],
+        modelUsed: modelId,
+      };
+    } catch (err) {
+      lastError = err;
+      const classified = classifyUpstreamError(err);
+      recordFailure(modelId, classified.isQuota, classified.raw, classified.isTransientBusy);
+    }
+  }
+  throw lastError instanceof Error ? lastError : new Error('Audio transcription failed across all models.');
+}
+
+function pcmToWavBuffer(pcmBuf: Buffer, sampleRate = 24000, channels = 1): Buffer {
+  const byteRate = sampleRate * channels * 2;
+  const blockAlign = channels * 2;
+  const wav = Buffer.alloc(44 + pcmBuf.length);
+  wav.write('RIFF', 0);
+  wav.writeUInt32LE(36 + pcmBuf.length, 4);
+  wav.write('WAVE', 8);
+  wav.write('fmt ', 12);
+  wav.writeUInt32LE(16, 16);
+  wav.writeUInt16LE(1, 20);
+  wav.writeUInt16LE(channels, 22);
+  wav.writeUInt32LE(sampleRate, 24);
+  wav.writeUInt32LE(byteRate, 28);
+  wav.writeUInt16LE(blockAlign, 32);
+  wav.writeUInt16LE(16, 34);
+  wav.write('data', 36);
+  wav.writeUInt32LE(pcmBuf.length, 40);
+  pcmBuf.copy(wav, 44);
+  return wav;
 }
 
 export async function synthesizeSpeechAudio(
   text: string
 ): Promise<{ buffer: Buffer; mimeType: string; modelUsed: string }> {
-  const audioAi = getAudioAiClient();
+  const client = getGeminiClient();
   const safeText = text.replace(/[#*_`>]/g, '').trim().slice(0, 3200);
   if (!safeText) throw new Error('No narration text provided for speech synthesis.');
-  const start = Date.now();
-  const interaction = (await withTimeout(
-    audioAi.interactions.create({
-      model: 'gemini-3.8-flash-lite-tts',
-      input: safeText,
-      response_format: { type: 'audio' } as unknown as Record<string, unknown>,
-      store: false,
-    } as Parameters<typeof audioAi.interactions.create>[0]),
-    REQUEST_TIMEOUT_MS
-  )) as unknown as {
-    output?: { data?: string; mime_type?: string };
-    steps?: Array<{ content?: Array<{ type?: string; data?: string; mime_type?: string }> }>;
-  };
 
-  let base64 = interaction?.output?.data;
-  let mimeType = interaction?.output?.mime_type || 'audio/wav';
-  if (!base64 && Array.isArray(interaction?.steps)) {
-    for (const step of interaction.steps) {
-      for (const part of step.content || []) {
-        if (part.type === 'audio' && part.data) {
-          base64 = part.data;
-          if (part.mime_type) mimeType = part.mime_type;
-          break;
-        }
+  const candidates = getOrderedSpecialistModels('tts');
+  let lastError: unknown;
+
+  for (const modelId of candidates) {
+    const start = Date.now();
+    try {
+      const promptText = modelId.startsWith('gemini-2.5-')
+        ? `Read aloud naturally without extra commentary:\n${safeText}`
+        : safeText;
+      const res = await withTimeout(
+        client.models.generateContent({
+          model: modelId,
+          contents: promptText,
+          config: {
+            responseModalities: ['AUDIO'],
+            speechConfig: {
+              voiceConfig: {
+                prebuiltVoiceConfig: { voiceName: 'Kore' },
+              },
+            },
+          },
+        }),
+        REQUEST_TIMEOUT_MS
+      );
+      const part = res?.candidates?.[0]?.content?.parts?.find((p) => Boolean(p.inlineData?.data))?.inlineData;
+      if (!part?.data) {
+        throw new Error(`${modelId} returned no audio bytes.`);
       }
-      if (base64) break;
+      let outBuf: Buffer = Buffer.from(part.data, 'base64');
+      let outMime = (part.mimeType || 'audio/wav').toLowerCase();
+      if (outMime.includes('l16') || outMime.includes('pcm')) {
+        const rateMatch = outMime.match(/rate=(\d+)/);
+        const chanMatch = outMime.match(/channels=(\d+)/);
+        outBuf = pcmToWavBuffer(
+          outBuf,
+          rateMatch ? Number(rateMatch[1]) : 24000,
+          chanMatch ? Number(chanMatch[1]) : 1
+        );
+        outMime = 'audio/wav';
+      }
+      recordSuccess(modelId, Date.now() - start);
+      return {
+        buffer: outBuf,
+        mimeType: outMime,
+        modelUsed: modelId,
+      };
+    } catch (err) {
+      lastError = err;
+      const classified = classifyUpstreamError(err);
+      recordFailure(modelId, classified.isQuota, classified.raw, classified.isTransientBusy);
     }
   }
-  if (!base64) {
-    throw new Error('Speech model returned no audio bytes for this script.');
-  }
-  recordSuccess('gemini-3.8-flash-lite-tts', Date.now() - start);
-  return {
-    buffer: Buffer.from(base64, 'base64'),
-    mimeType,
-    modelUsed: 'gemini-3.8-flash-lite-tts',
-  };
+  throw lastError instanceof Error ? lastError : new Error('All free TTS models failed or hit daily limits.');
 }
 
 export async function checkModelHealth(modelId: string): Promise<ModelCapabilityEntry> {
   const entry = modelRegistry.find((m) => m.id === modelId);
   if (!entry) throw new Error(`Model ${modelId} is not in the registry.`);
+  // Manual health checks should always re-probe upstream live rather than showing stale cached state
+  limitCooldownUntil.delete(modelId);
+  limitCooldownReason.delete(modelId);
+  circuitOpenedAt.delete(modelId);
+  entry.consecutiveFailures = 0;
+  entry.circuitBreakerState = 'closed';
   refreshDynamicState(entry);
   if (!entry.enabledByPolicy || !entry.configured) {
     return { ...entry, lastCheckedAt: new Date().toISOString() };
@@ -1527,7 +2183,10 @@ export async function checkModelHealth(modelId: string): Promise<ModelCapability
           healthPayload.generation_config = { thinking_level: healthLevel };
         }
         await withTimeout(
-          client.interactions.create(healthPayload as Parameters<typeof client.interactions.create>[0]),
+          client.interactions.create(
+            healthPayload as Parameters<typeof client.interactions.create>[0],
+            NO_INTERACTION_RETRY
+          ),
           15_000
         );
       } else if (entry.endpointType === 'openai_compatible') {
@@ -1540,7 +2199,7 @@ export async function checkModelHealth(modelId: string): Promise<ModelCapability
     }
   } catch (err) {
     const classified = classifyUpstreamError(err);
-    recordFailure(entry.id, classified.isQuota, classified.raw);
+    recordFailure(entry.id, classified.isQuota, classified.raw, classified.isTransientBusy);
   }
   return { ...entry, capabilities: { ...entry.capabilities } };
 }
@@ -1552,32 +2211,32 @@ export async function simulateFailoverTest(primaryModelId = 'gemini-helium'): Pr
   routeReason: string;
   chainEvaluated: string[];
 }> {
+  const targetModelId = primaryModelId && primaryModelId !== 'auto' ? primaryModelId : 'gemini-helium';
   const tempUntil = Date.now() + 30_000;
-  const previous = limitCooldownUntil.get(primaryModelId);
-  limitCooldownUntil.set(primaryModelId, tempUntil);
+  const previous = limitCooldownUntil.get(targetModelId);
+  limitCooldownUntil.set(targetModelId, tempUntil);
   try {
-    const chain = getFailoverChain({ requestedModelId: primaryModelId });
+    const chain = getFailoverChain({ requestedModelId: targetModelId });
     const next = chain[0];
     if (!next) {
       throw new Error('No secondary free model is available to fail over to.');
     }
     const res = await runInteraction({
-      modelId: primaryModelId,
+      modelId: targetModelId,
       preferFast: true,
-      thinkingLevel: 'minimal',
       input: 'Confirm in one short sentence that automatic failover routing succeeded.',
     });
     return {
-      simulatedLimitModel: primaryModelId,
+      simulatedLimitModel: targetModelId,
       switchedToModel: res.modelUsed,
       reply: (res.interaction.output_text || '').trim(),
-      routeReason: `Simulated limit reached on ${primaryModelId}; router skipped it and continued on ${res.modelUsed}.`,
+      routeReason: `Simulated limit reached on ${targetModelId}; router skipped it and continued on ${res.modelUsed}.`,
       chainEvaluated: chain.map((c) => c.id),
     };
   } finally {
-    if (previous) limitCooldownUntil.set(primaryModelId, previous);
-    else limitCooldownUntil.delete(primaryModelId);
-    const entry = modelRegistry.find((m) => m.id === primaryModelId);
+    if (previous) limitCooldownUntil.set(targetModelId, previous);
+    else limitCooldownUntil.delete(targetModelId);
+    const entry = modelRegistry.find((m) => m.id === targetModelId);
     if (entry) refreshDynamicState(entry);
   }
 }

@@ -1,6 +1,6 @@
 import { useState, type FormEvent } from 'react';
-import { Download, Save, Smartphone } from 'lucide-react';
-import type { SoftwareProject } from '../types.ts';
+import { ArrowRight, Download, ExternalLink, Globe, Monitor, Plug, Rocket, Save, Smartphone } from 'lucide-react';
+import type { MissionRun, PluginCatalogItem, SoftwareProject, WorkspaceId } from '../types.ts';
 import { apiFetch, statusLabel, statusTextClass } from '../lib/api.ts';
 
 interface ToolchainEntry {
@@ -13,6 +13,10 @@ interface ProjectsWorkspaceProps {
   projects: SoftwareProject[];
   toolchains: ToolchainEntry[];
   onProjectsChange: (projects: SoftwareProject[]) => void;
+  missions?: MissionRun[];
+  plugins?: PluginCatalogItem[];
+  onOpenWorkspace?: (id: WorkspaceId) => void;
+  onOpenMission?: (missionId: string) => void;
 }
 
 const TARGET_PLATFORMS = [
@@ -62,6 +66,10 @@ export function ProjectsWorkspace({
   projects,
   toolchains,
   onProjectsChange,
+  missions = [],
+  plugins = [],
+  onOpenWorkspace,
+  onOpenMission,
 }: ProjectsWorkspaceProps) {
   const [name, setName] = useState('');
   const [description, setDescription] = useState('');
@@ -73,6 +81,16 @@ export function ProjectsWorkspace({
   const [dirty, setDirty] = useState(false);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState('');
+  const [publishRepo, setPublishRepo] = useState('');
+  const [publishBranch, setPublishBranch] = useState('main');
+  const [publishBusy, setPublishBusy] = useState(false);
+  const [publishResult, setPublishResult] = useState<{ ok: boolean; message: string; url?: string } | null>(null);
+
+  const githubConnected = plugins.some((p) => p.id === 'github' && p.connected);
+  const vercelConnected = plugins.some((p) => p.id === 'vercel' && p.connected);
+  const devMissions = missions.filter((m) =>
+    m.nodes.some((n) => n.department === 'development' || n.toolType === 'project_code')
+  );
 
   const selectedProject = projects.find((p) => p.id === selectedProjectId) || projects[0] || null;
   const activeFile =
@@ -171,6 +189,46 @@ export function ProjectsWorkspace({
             <span>Download Android Companion (ZIP)</span>
           </a>
         </div>
+
+        {/* Live Cross-Department Build Agent Activity */}
+        {devMissions.length > 0 && (
+          <section className="rounded-xl border border-accent/35 bg-lab-surface p-4 space-y-2.5">
+            <div className="flex items-center justify-between gap-2">
+              <h2 className="text-xs font-semibold text-lab">Live Project Build Agent Activity</h2>
+              <span className="font-mono text-[11px] text-lab-subtle tabular-nums">{devMissions.length} mission(s)</span>
+            </div>
+            <div className="space-y-2">
+              {devMissions.slice(0, 3).map((m) => {
+                const buildNodes = m.nodes.filter((n) => n.department === 'development' || n.toolType === 'project_code' || n.toolType === 'qa_review');
+                return (
+                  <div key={m.id} className="rounded-lg bg-lab-muted p-3 space-y-1.5">
+                    <div className="flex flex-wrap items-center justify-between gap-2">
+                      <p className="text-xs font-medium text-lab truncate">{m.objective}</p>
+                      {onOpenMission && (
+                        <button
+                          type="button"
+                          onClick={() => onOpenMission(m.id)}
+                          className="inline-flex items-center gap-1 text-[11px] font-semibold text-accent hover:underline"
+                        >
+                          <span>Inspect DAG</span>
+                          <ArrowRight className="h-3 w-3" />
+                        </button>
+                      )}
+                    </div>
+                    {buildNodes.map((n) => (
+                      <div key={n.id} className="flex items-center justify-between gap-2 text-[11px]">
+                        <span className="text-lab-muted truncate">
+                          <span className="font-semibold text-lab">{n.agentName}</span> · {n.title}
+                        </span>
+                        <span className="font-mono uppercase text-[10px] text-accent">{n.status}</span>
+                      </div>
+                    ))}
+                  </div>
+                );
+              })}
+            </div>
+          </section>
+        )}
 
         {/* Honest Toolchain Matrix */}
         <div className="overflow-x-auto rounded-xl border border-lab bg-lab-surface">
@@ -312,16 +370,30 @@ export function ProjectsWorkspace({
               </div>
               <div className="flex flex-wrap items-center gap-2">
                 <a
+                  href={`/api/projects/${selectedProject.id}/package/android`}
+                  className="flex h-8 items-center gap-1.5 rounded-md border border-lab-strong bg-lab-surface px-2.5 text-xs font-medium text-lab hover-lab whitespace-nowrap"
+                >
+                  <Smartphone className="h-3.5 w-3.5 text-accent" />
+                  <span>APK Package</span>
+                </a>
+                <a
+                  href={`/api/projects/${selectedProject.id}/package/windows`}
+                  className="flex h-8 items-center gap-1.5 rounded-md border border-lab-strong bg-lab-surface px-2.5 text-xs font-medium text-lab hover-lab whitespace-nowrap"
+                >
+                  <Monitor className="h-3.5 w-3.5 text-accent" />
+                  <span>Windows .exe</span>
+                </a>
+                <a
                   href={`/api/projects/${selectedProject.id}/download-zip`}
-                  className="bg-accent flex h-8 items-center gap-1.5 rounded-md px-3 text-xs font-semibold whitespace-nowrap"
+                  className="flex h-8 items-center gap-1.5 rounded-md border border-lab-strong bg-lab-surface px-2.5 text-xs font-medium text-lab hover-lab whitespace-nowrap"
                 >
                   <Download className="h-3.5 w-3.5" />
-                  <span>Download ZIP</span>
+                  <span>Source ZIP</span>
                 </a>
                 <button
                   type="button"
                   onClick={() => downloadBundle(selectedProject)}
-                  className="flex h-8 items-center gap-1.5 rounded-md border border-lab-strong bg-lab-surface px-3 text-xs font-medium text-lab hover-lab whitespace-nowrap"
+                  className="flex h-8 items-center gap-1.5 rounded-md border border-lab-strong bg-lab-surface px-2.5 text-xs font-medium text-lab hover-lab whitespace-nowrap"
                 >
                   <Download className="h-3.5 w-3.5" />
                   <span>JSON</span>
@@ -396,6 +468,166 @@ export function ProjectsWorkspace({
                   </>
                 )}
               </div>
+            </div>
+
+            {/* Built-in Instant Publish & Optional External Deploy */}
+            <div className="border-t border-lab bg-lab-shell/50 p-4 space-y-3">
+              <div className="flex flex-wrap items-center justify-between gap-2">
+                <div className="flex items-center gap-2">
+                  <Rocket className="h-4 w-4 text-accent" />
+                  <p className="text-xs font-semibold text-lab">Publish Live &amp; Package</p>
+                </div>
+                <div className="flex flex-wrap items-center gap-2">
+                  <button
+                    type="button"
+                    disabled={publishBusy || !selectedProject}
+                    onClick={async () => {
+                      if (!selectedProject) return;
+                      setPublishBusy(true);
+                      setPublishResult(null);
+                      try {
+                        const out = await apiFetch<{
+                          ok: boolean;
+                          summary: string;
+                          url?: string;
+                          project?: SoftwareProject;
+                        }>(`/api/projects/${selectedProject.id}/publish`, {
+                          method: 'POST',
+                          body: JSON.stringify({ target: 'rare-host' }),
+                        });
+                        if (out.project) {
+                          onProjectsChange(projects.map((p) => (p.id === out.project!.id ? out.project! : p)));
+                        }
+                        setPublishResult({ ok: out.ok, message: out.summary, url: out.url });
+                      } catch (err) {
+                        setPublishResult({ ok: false, message: err instanceof Error ? err.message : 'Publish failed.' });
+                      } finally {
+                        setPublishBusy(false);
+                      }
+                    }}
+                    className="bg-accent inline-flex h-9 items-center gap-1.5 rounded-lg px-4 text-xs font-semibold disabled:opacity-50 whitespace-nowrap"
+                  >
+                    <Globe className="h-3.5 w-3.5" />
+                    <span>{publishBusy ? 'Publishing...' : selectedProject.publishedUrl ? 'Republish Live' : 'Publish Live'}</span>
+                  </button>
+                  {selectedProject.publishedUrl && (
+                    <a
+                      href={selectedProject.publishedUrl}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="inline-flex h-9 items-center gap-1.5 rounded-lg border border-accent bg-accent-soft px-3 text-xs font-semibold text-accent whitespace-nowrap"
+                    >
+                      <span>Open live app</span>
+                      <ExternalLink className="h-3.5 w-3.5" />
+                    </a>
+                  )}
+                </div>
+              </div>
+
+              <p className="text-[11px] text-lab-subtle">
+                <span className="font-medium text-lab">Publish Live</span> hosts your app directly on Rare with no Vercel or GitHub account needed. <span className="font-medium text-lab">APK Package</span> and <span className="font-medium text-lab">Windows .exe</span> include automated GitHub Actions build workflows to compile real binaries.
+              </p>
+
+              <div className="border-t border-lab pt-3 space-y-2">
+                <div className="flex flex-wrap items-center justify-between gap-2">
+                  <p className="text-[11px] font-medium text-lab-muted">Optional external deploy (only if needed)</p>
+                  {(!githubConnected || !vercelConnected) && onOpenWorkspace && (
+                    <button
+                      type="button"
+                      onClick={() => onOpenWorkspace('plugins')}
+                      className="inline-flex items-center gap-1.5 text-[11px] font-semibold text-accent hover:underline"
+                    >
+                      <Plug className="h-3 w-3" />
+                      <span>Connect in Plugins &amp; Connectors</span>
+                    </button>
+                  )}
+                </div>
+                <div className="flex flex-col gap-2 sm:flex-row sm:items-center">
+                  <input
+                    type="text"
+                    value={publishRepo}
+                    onChange={(e) => setPublishRepo(e.target.value)}
+                    placeholder="GitHub repository (owner/name)"
+                    className="h-9 flex-1 rounded-lg border border-lab-strong bg-lab-surface px-3 text-xs text-lab outline-none"
+                  />
+                  <input
+                    type="text"
+                    value={publishBranch}
+                    onChange={(e) => setPublishBranch(e.target.value)}
+                    placeholder="Branch (main)"
+                    className="h-9 w-full sm:w-28 rounded-lg border border-lab-strong bg-lab-surface px-3 text-xs text-lab outline-none"
+                  />
+                  <button
+                    type="button"
+                    disabled={publishBusy || !selectedProject}
+                    onClick={async () => {
+                      if (!selectedProject) return;
+                      setPublishBusy(true);
+                      setPublishResult(null);
+                      try {
+                        const out = await apiFetch<{ ok: boolean; summary: string; url?: string }>(
+                          `/api/projects/${selectedProject.id}/publish`,
+                          {
+                            method: 'POST',
+                            body: JSON.stringify({
+                              target: 'github',
+                              repo: publishRepo.trim(),
+                              branch: publishBranch.trim() || 'main',
+                            }),
+                          }
+                        );
+                        setPublishResult({ ok: out.ok, message: out.summary, url: out.url });
+                      } catch (err) {
+                        setPublishResult({ ok: false, message: err instanceof Error ? err.message : 'Publish failed.' });
+                      } finally {
+                        setPublishBusy(false);
+                      }
+                    }}
+                    className="h-9 shrink-0 rounded-lg border border-lab-strong bg-lab-surface px-3.5 text-xs font-semibold text-lab hover-lab disabled:opacity-50 whitespace-nowrap"
+                  >
+                    Push to GitHub
+                  </button>
+                  <button
+                    type="button"
+                    disabled={publishBusy || !selectedProject}
+                    onClick={async () => {
+                      if (!selectedProject) return;
+                      setPublishBusy(true);
+                      setPublishResult(null);
+                      try {
+                        const out = await apiFetch<{ ok: boolean; summary: string; note?: string }>(
+                          `/api/projects/${selectedProject.id}/publish`,
+                          {
+                            method: 'POST',
+                            body: JSON.stringify({ target: 'vercel' }),
+                          }
+                        );
+                        setPublishResult({ ok: out.ok, message: out.note ? `${out.summary} ${out.note}` : out.summary });
+                      } catch (err) {
+                        setPublishResult({ ok: false, message: err instanceof Error ? err.message : 'Vercel check failed.' });
+                      } finally {
+                        setPublishBusy(false);
+                      }
+                    }}
+                    className="h-9 shrink-0 rounded-lg border border-lab-strong bg-lab-surface px-3.5 text-xs font-semibold text-lab hover-lab disabled:opacity-50 whitespace-nowrap"
+                  >
+                    Check Vercel
+                  </button>
+                </div>
+              </div>
+              {publishResult && (
+                <p className={`text-xs ${publishResult.ok ? 'text-emerald-700 dark:text-emerald-400' : 'text-amber-700 dark:text-amber-400'}`}>
+                  {publishResult.message}
+                  {publishResult.url && (
+                    <>
+                      {' '}
+                      <a href={publishResult.url} target="_blank" rel="noopener noreferrer" className="font-semibold underline">
+                        Open link
+                      </a>
+                    </>
+                  )}
+                </p>
+              )}
             </div>
           </div>
         )}

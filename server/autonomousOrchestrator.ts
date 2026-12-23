@@ -447,10 +447,9 @@ async function tryAiEnhancePlan(
   if (objective.trim().length < 40) return null;
   try {
     const res = await runInteraction({
-      modelId: preferredModelId,
-      taskCategory: 'coding',
+      modelId: 'gemini-3-flash-preview',
+      taskCategory: 'chat',
       preferFast: true,
-      thinkingLevel: 'minimal',
       systemInstruction: [
         'You are the Central Orchestrator Lead of RARE Autonomous OS.',
         'Decompose the objective into an optimal dependency DAG (2 to 6 nodes). Put independent deliverables in parallel (empty or shared upstream dependsOn) so they execute concurrently.',
@@ -1299,6 +1298,8 @@ async function runNodeExecution(mission: MissionRun, node: OrchestrationNode): P
         subtitle: `${files.length} files · ${modelUsed}`,
         downloadUrl: `/api/projects/${prjId}/download-zip`,
         downloadLabel: 'ZIP',
+        secondaryDownloadUrl: `/api/projects/${prjId}/package/android`,
+        secondaryDownloadLabel: 'APK Package',
       },
     ];
     return;
@@ -1610,9 +1611,43 @@ async function runFinalMissionQa(mission: MissionRun): Promise<NonNullable<Missi
     }
   }
 
+  const projectArtifact = mission.linkedArtifacts.find((a) => a.kind === 'project');
+  if (projectArtifact) {
+    totalChecks += 1;
+    const prj = store.projects[projectArtifact.id];
+    if (prj && prj.files.length > 0) {
+      try {
+        const { buildProjectAndroidApkPackageZip } = await import('./projectPackager.ts');
+        const apkZip = await buildProjectAndroidApkPackageZip(prj.name, prj.files);
+        if (apkZip.byteLength > 1000) passedChecks += 1;
+        else issues.push(`APK package for "${prj.name}" produced empty output.`);
+      } catch (e) {
+        issues.push(`APK package check failed: ${e instanceof Error ? e.message : 'error'}`);
+      }
+    } else {
+      issues.push(`Project artifact ${projectArtifact.id} missing or empty.`);
+    }
+  }
+
+  // Instruction cross-check: ensure objective key requirements are reflected in delivered outputs
+  totalChecks += 1;
+  const objLower = mission.objective.toLowerCase();
+  const wantsPdf = /\b(pdf|document|report|guide)\b/.test(objLower);
+  const wantsSlides = /\b(deck|slides|presentation|pptx)\b/.test(objLower);
+  const wantsApp = /\b(app|website|project|code|apk|exe|build)\b/.test(objLower);
+  const missingReqs: string[] = [];
+  if (wantsPdf && !mission.linkedArtifacts.some((a) => a.kind === 'document')) missingReqs.push('document/PDF');
+  if (wantsSlides && !mission.linkedArtifacts.some((a) => a.kind === 'studio')) missingReqs.push('slide deck');
+  if (wantsApp && !mission.linkedArtifacts.some((a) => a.kind === 'project')) missingReqs.push('software project/APK package');
+  if (missingReqs.length === 0) {
+    passedChecks += 1;
+  } else {
+    issues.push(`Instruction cross-check flagged missing deliverable(s): ${missingReqs.join(', ')}.`);
+  }
+
   const summary =
     issues.length === 0
-      ? `Independent QA passed all ${passedChecks}/${totalChecks} verification checks.`
+      ? `Independent QA passed all ${passedChecks}/${totalChecks} verification & instruction cross-checks.`
       : `Independent QA flagged ${issues.length} issue(s) (${passedChecks}/${totalChecks} checks passed).`;
 
   return {

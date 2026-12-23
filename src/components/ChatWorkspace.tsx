@@ -5,14 +5,24 @@ import {
   ArrowRight,
   ArrowUp,
   Check,
+  ChevronUp,
+  Copy,
+  Cpu,
   Download,
   ExternalLink,
+  FileText,
   History,
+  Link2,
   Mic,
+  MoreVertical,
   Pause,
   Phone,
   Play,
   Plus,
+  RefreshCw,
+  Reply,
+  RotateCcw,
+  Share2,
   ShieldAlert,
   Square,
   Trash2,
@@ -26,6 +36,7 @@ import type {
   ExecutionMode,
   HomeContextResponse,
   MissionRun,
+  ModelCapabilityEntry,
   PermissionMode,
   SpeedMode,
   UserProfile,
@@ -46,7 +57,9 @@ interface ChatWorkspaceProps {
   onOpenMission: (missionId: string) => void;
   onOpenWorkspace: (ws: WorkspaceId) => void;
   onRefreshData: () => void;
+  models: ModelCapabilityEntry[];
   selectedModelId: string;
+  onSelectModel: (modelId: string) => void;
   assistantName: string;
   preferredUserName: string;
   onUserUpdated: (user: UserProfile) => void;
@@ -76,7 +89,9 @@ export function ChatWorkspace({
   onOpenMission,
   onOpenWorkspace,
   onRefreshData,
+  models,
   selectedModelId,
+  onSelectModel,
   assistantName,
   preferredUserName,
   onUserUpdated,
@@ -98,19 +113,255 @@ export function ChatWorkspace({
   const [listening, setListening] = useState(false);
   const [recordingNote, setRecordingNote] = useState(false);
   const [transcribingNote, setTranscribingNote] = useState(false);
+  const [lastVoiceRaw, setLastVoiceRaw] = useState<string | null>(null);
+  const [voiceLearnedNote, setVoiceLearnedNote] = useState('');
   const [homeContext, setHomeContext] = useState<HomeContextResponse | null>(null);
   const [loadingHome, setLoadingHome] = useState(false);
   const [actionBusyId, setActionBusyId] = useState<string | null>(null);
   const [threadsDrawerOpen, setThreadsDrawerOpen] = useState(false);
+  const [modelPickerOpen, setModelPickerOpen] = useState(false);
+  const [liveModels, setLiveModels] = useState<ModelCapabilityEntry[]>(models);
+  const [clockTick, setClockTick] = useState(() => Date.now());
+  const [chatMenuOpen, setChatMenuOpen] = useState(false);
+  const [copiedMsgId, setCopiedMsgId] = useState<string | null>(null);
+  const [replyTo, setReplyTo] = useState<{ id: string; role: 'user' | 'assistant'; text: string } | null>(null);
+  const [actionNotice, setActionNotice] = useState<{ text: string; openDocs?: boolean } | null>(null);
+  const [sharingBusy, setSharingBusy] = useState(false);
   const abortRef = useRef<AbortController | null>(null);
   const endRef = useRef<HTMLDivElement | null>(null);
   const textareaRef = useRef<HTMLTextAreaElement | null>(null);
+  const modelPickerRef = useRef<HTMLDivElement | null>(null);
+  const chatMenuRef = useRef<HTMLDivElement | null>(null);
+  const noticeTimerRef = useRef<number | null>(null);
   const mediaRecRef = useRef<MediaRecorder | null>(null);
   const audioChunksRef = useRef<Blob[]>([]);
   const mediaStreamRef = useRef<MediaStream | null>(null);
 
+  useEffect(() => {
+    setLiveModels(models);
+  }, [models]);
+
+  async function refreshLiveModels() {
+    try {
+      const data = await apiFetch<{ models: ModelCapabilityEntry[] }>('/api/models');
+      if (Array.isArray(data.models)) setLiveModels(data.models);
+    } catch {
+      // Keep last known model list
+    }
+  }
+
+  useEffect(() => {
+    if (modelPickerOpen) {
+      setClockTick(Date.now());
+      void refreshLiveModels();
+    }
+  }, [modelPickerOpen]);
+
   const activeThread = threads.find((t) => t.id === activeThreadId) || null;
   const isHomeEmpty = !activeThread || activeThread.messages.length === 0;
+  const chatModels = liveModels.filter((m) => m.modality === 'chat' && m.enabledByPolicy && m.configured);
+  const limitedChatModels = chatModels.filter((m) => m.health === 'limit_reached');
+  const activeModelObj = liveModels.find((m) => m.id === selectedModelId);
+  const activeModelLabel = selectedModelId === 'auto' ? 'Auto (Best Free)' : activeModelObj?.label || selectedModelId;
+
+  useEffect(() => {
+    if (!modelPickerOpen && limitedChatModels.length === 0) return;
+    const id = window.setInterval(() => setClockTick(Date.now()), 30_000);
+    return () => window.clearInterval(id);
+  }, [modelPickerOpen, limitedChatModels.length]);
+
+  function formatResetRemaining(isoUntil?: string): { shortLabel: string; fullLabel: string } | null {
+    if (!isoUntil) return null;
+    const targetMs = new Date(isoUntil).getTime();
+    if (!Number.isFinite(targetMs)) return null;
+    const diffMs = targetMs - clockTick;
+    if (diffMs <= 0) return { shortLabel: 'Ready', fullLabel: 'Reset complete — ready to retry' };
+    const totalMins = Math.max(1, Math.ceil(diffMs / 60_000));
+    const hrs = Math.floor(totalMins / 60);
+    const mins = totalMins % 60;
+    const timeStr = new Date(targetMs).toLocaleTimeString([], { hour: 'numeric', minute: '2-digit' });
+    const dur = hrs > 0 ? `${hrs}h${mins > 0 ? ` ${mins}m` : ''}` : `${mins}m`;
+    return {
+      shortLabel: hrs > 0 ? `${hrs}h` : `${mins}m`,
+      fullLabel: `Resets in ~${dur} (${timeStr})`,
+    };
+  }
+
+  const activeResetInfo =
+    activeModelObj?.health === 'limit_reached'
+      ? formatResetRemaining(activeModelObj.limitExhaustedUntil)
+      : null;
+
+  useEffect(() => {
+    if (!modelPickerOpen && !chatMenuOpen) return;
+    const onPointerDown = (ev: MouseEvent) => {
+      if (modelPickerRef.current && !modelPickerRef.current.contains(ev.target as Node)) {
+        setModelPickerOpen(false);
+      }
+      if (chatMenuRef.current && !chatMenuRef.current.contains(ev.target as Node)) {
+        setChatMenuOpen(false);
+      }
+    };
+    const onKeyDown = (ev: KeyboardEvent) => {
+      if (ev.key === 'Escape') {
+        setModelPickerOpen(false);
+        setChatMenuOpen(false);
+      }
+    };
+    document.addEventListener('mousedown', onPointerDown);
+    document.addEventListener('keydown', onKeyDown);
+    return () => {
+      document.removeEventListener('mousedown', onPointerDown);
+      document.removeEventListener('keydown', onKeyDown);
+    };
+  }, [modelPickerOpen, chatMenuOpen]);
+
+  useEffect(() => {
+    return () => {
+      if (noticeTimerRef.current) window.clearTimeout(noticeTimerRef.current);
+    };
+  }, []);
+
+  function showNotice(text: string, openDocs = false) {
+    setActionNotice({ text, openDocs });
+    if (noticeTimerRef.current) window.clearTimeout(noticeTimerRef.current);
+    noticeTimerRef.current = window.setTimeout(() => setActionNotice(null), openDocs ? 6500 : 2800);
+  }
+
+  async function copyTextSafe(text: string): Promise<boolean> {
+    try {
+      if (navigator.clipboard?.writeText) {
+        await navigator.clipboard.writeText(text);
+        return true;
+      }
+    } catch {
+      // Fallback below
+    }
+    try {
+      const el = document.createElement('textarea');
+      el.value = text;
+      el.style.position = 'fixed';
+      el.style.opacity = '0';
+      document.body.appendChild(el);
+      el.select();
+      const ok = document.execCommand('copy');
+      document.body.removeChild(el);
+      return ok;
+    } catch {
+      return false;
+    }
+  }
+
+  async function handleCopyMessage(msg: ChatMessage) {
+    const ok = await copyTextSafe(msg.text);
+    if (ok) {
+      setCopiedMsgId(msg.id);
+      window.setTimeout(() => setCopiedMsgId((curr) => (curr === msg.id ? null : curr)), 1800);
+      showNotice('Copied to clipboard.');
+    } else {
+      setError('Could not copy message text.');
+    }
+  }
+
+  async function handleShareMessage(msg: ChatMessage) {
+    const title = msg.role === 'user' ? 'Message' : `${assistantName} response`;
+    try {
+      if (typeof navigator.share === 'function') {
+        await navigator.share({ title, text: msg.text });
+        return;
+      }
+    } catch (err) {
+      if (err instanceof DOMException && err.name === 'AbortError') return;
+    }
+    const ok = await copyTextSafe(msg.text);
+    showNotice(ok ? 'Message copied for sharing.' : 'Could not share message.');
+  }
+
+  async function handleDeleteMessage(msgId: string) {
+    if (!activeThread) return;
+    setError('');
+    try {
+      const data = await apiFetch<{ ok: boolean; thread: ChatThread }>(
+        `/api/chat/threads/${activeThread.id}/messages/${msgId}`,
+        { method: 'DELETE' }
+      );
+      onThreadsChanged(threads.map((t) => (t.id === activeThread.id ? data.thread : t)));
+      if (replyTo?.id === msgId) setReplyTo(null);
+      showNotice('Message deleted.');
+    } catch (err) {
+      setError(err instanceof Error ? err.message : 'Failed to delete message.');
+    }
+  }
+
+  function handleReplyMessage(msg: ChatMessage) {
+    const snippet = msg.text.replace(/\s+/g, ' ').trim().slice(0, 180);
+    setReplyTo({ id: msg.id, role: msg.role, text: snippet });
+    textareaRef.current?.focus();
+  }
+
+  async function handleResendUserMessage(msg: ChatMessage) {
+    if (streaming) return;
+    await sendPrompt(msg.text, true);
+  }
+
+  async function handleRegenerateAssistant(msgIndex: number) {
+    if (!activeThread || streaming) return;
+    for (let i = msgIndex - 1; i >= 0; i -= 1) {
+      if (activeThread.messages[i].role === 'user') {
+        await sendPrompt(activeThread.messages[i].text, true);
+        return;
+      }
+    }
+    showNotice('No preceding prompt found to regenerate.');
+  }
+
+  async function handleShareThreadLink() {
+    if (!activeThread || activeThread.messages.length === 0 || sharingBusy) return;
+    setSharingBusy(true);
+    setChatMenuOpen(false);
+    setError('');
+    try {
+      const data = await apiFetch<{ shareId: string; url: string }>(
+        `/api/chat/threads/${activeThread.id}/share`,
+        { method: 'POST' }
+      );
+      const fullUrl = new URL(data.url, window.location.origin).toString();
+      if (typeof navigator.share === 'function') {
+        try {
+          await navigator.share({ title: activeThread.title, url: fullUrl });
+          showNotice('Share link ready.');
+          return;
+        } catch (err) {
+          if (err instanceof DOMException && err.name === 'AbortError') return;
+        }
+      }
+      const ok = await copyTextSafe(fullUrl);
+      showNotice(ok ? 'Chat share link copied.' : `Share link created: ${fullUrl}`);
+    } catch (err) {
+      setError(err instanceof Error ? err.message : 'Could not create share link.');
+    } finally {
+      setSharingBusy(false);
+    }
+  }
+
+  async function handleShareThreadAsDocument() {
+    if (!activeThread || activeThread.messages.length === 0 || sharingBusy) return;
+    setSharingBusy(true);
+    setChatMenuOpen(false);
+    setError('');
+    try {
+      const data = await apiFetch<{ document: { id: string; title: string } }>(
+        `/api/chat/threads/${activeThread.id}/export-document`,
+        { method: 'POST' }
+      );
+      onRefreshData();
+      showNotice(`Saved "${data.document.title}" to Documents.`, true);
+    } catch (err) {
+      setError(err instanceof Error ? err.message : 'Could not export chat as document.');
+    } finally {
+      setSharingBusy(false);
+    }
+  }
 
   // Live poll running missions visible inside the active thread
   useEffect(() => {
@@ -279,12 +530,23 @@ export function ChatWorkspace({
         try {
           const formData = new FormData();
           formData.append('audio', blob, `chat-voice-${Date.now()}.${ext}`);
-          const res = await apiFetch<{ text: string; modelUsed: string }>('/api/audio/transcribe', {
+          const res = await apiFetch<{
+            text: string;
+            rawText?: string;
+            appliedCorrections?: Array<{ fromPhrase: string; toPhrase: string }>;
+            modelUsed: string;
+          }>('/api/audio/transcribe', {
             method: 'POST',
             body: formData,
           });
           if (res.text) {
             setInput((prev) => `${prev ? `${prev} ` : ''}${res.text}`.trim());
+            setLastVoiceRaw(res.text);
+            setVoiceLearnedNote(
+              res.appliedCorrections && res.appliedCorrections.length > 0
+                ? `Applied ${res.appliedCorrections.length} learned speech fix(es). Edit any word before sending to teach Rare.`
+                : 'Voice transcribed. Edit any word before sending and Rare will learn it.'
+            );
           }
         } catch (err) {
           setError(err instanceof Error ? err.message : 'Voice transcription failed.');
@@ -324,7 +586,24 @@ export function ChatWorkspace({
     rec.onresult = (event) => {
       const transcript = event.results?.[0]?.[0]?.transcript;
       if (transcript) {
-        setInput((prev) => `${prev ? `${prev} ` : ''}${transcript}`.trim());
+        void apiFetch<{ text: string; applied: Array<{ fromPhrase: string; toPhrase: string }> }>(
+          '/api/speech-profile/apply',
+          { method: 'POST', body: JSON.stringify({ text: transcript, trackTranscription: true }) }
+        )
+          .then((res) => {
+            const finalText = res.text || transcript;
+            setInput((prev) => `${prev ? `${prev} ` : ''}${finalText}`.trim());
+            setLastVoiceRaw(finalText);
+            setVoiceLearnedNote(
+              res.applied.length > 0
+                ? `Applied ${res.applied.length} learned speech fix(es).`
+                : 'Dictated. Edit any word before sending to teach Rare.'
+            );
+          })
+          .catch(() => {
+            setInput((prev) => `${prev ? `${prev} ` : ''}${transcript}`.trim());
+            setLastVoiceRaw(transcript);
+          });
       }
     };
     rec.onerror = () => setListening(false);
@@ -343,6 +622,10 @@ export function ChatWorkspace({
 
   async function handleNewThread() {
     setError('');
+    setReplyTo(null);
+    if (selectedModelId !== 'auto') {
+      onSelectModel('auto');
+    }
     onSelectThread(null);
   }
 
@@ -359,13 +642,39 @@ export function ChatWorkspace({
     }
   }
 
-  async function sendPrompt(textToSend: string) {
-    const trimmed = textToSend.trim();
-    if (!trimmed || streaming) return;
+  async function sendPrompt(textToSend: string, skipReplyQuote = false) {
+    const rawTrimmed = textToSend.trim();
+    if (!rawTrimmed || streaming) return;
+    const activeReply = !skipReplyQuote ? replyTo : null;
+    const trimmed = activeReply
+      ? `> Replying to ${activeReply.role === 'user' ? 'previous message' : assistantName}: "${activeReply.text}"\n\n${rawTrimmed}`
+      : rawTrimmed;
+
+    // Silently learn any edits the user made to a voice transcript before sending
+    if (lastVoiceRaw && lastVoiceRaw.trim() !== rawTrimmed) {
+      const rawSnapshot = lastVoiceRaw;
+      setLastVoiceRaw(null);
+      setVoiceLearnedNote('');
+      void apiFetch<{ learnedPairs: Array<{ fromPhrase: string; toPhrase: string }> }>(
+        '/api/speech-profile/corrections',
+        {
+          method: 'POST',
+          body: JSON.stringify({
+            rawText: rawSnapshot,
+            correctedText: rawTrimmed,
+            context: 'chat',
+          }),
+        }
+      ).catch(() => {});
+    } else if (lastVoiceRaw) {
+      setLastVoiceRaw(null);
+      setVoiceLearnedNote('');
+    }
 
     setError('');
     setSwitchBanner('');
     setInput('');
+    if (!skipReplyQuote) setReplyTo(null);
     setStreaming(true);
     setStreamingText('');
 
@@ -448,6 +757,7 @@ export function ChatWorkspace({
             setSwitchBanner(
               `Switched from ${String(payload.from)} to ${String(payload.to)} (${String(payload.reason || 'limit failover')}).`
             );
+            void refreshLiveModels();
           } else if (eventType === 'task_created') {
             const created = payload.task as DurableTask;
             onTaskCreated(created);
@@ -675,34 +985,81 @@ export function ChatWorkspace({
 
       {/* Main Chat Canvas */}
       <div className="flex min-w-0 flex-1 flex-col">
-        {/* Compact thread bar for phones, tablets, and laptops < xl */}
-        <div className="flex shrink-0 items-center justify-between gap-2 border-b border-lab bg-lab-shell/70 px-3 py-1.5 sm:px-6 xl:hidden">
-          <button
-            type="button"
-            onClick={() => setThreadsDrawerOpen(true)}
-            className="inline-flex h-8 items-center gap-1.5 rounded-lg border border-lab bg-lab-surface px-2.5 text-xs font-medium text-lab-muted hover-lab hover:text-lab"
-          >
-            <History className="h-3.5 w-3.5" />
-            <span>History</span>
-            {threads.length > 0 && (
-              <span className="font-mono text-[11px] text-lab-subtle tabular-nums">
-                ({threads.length})
-              </span>
-            )}
-          </button>
-          {activeThread && (
-            <p className="min-w-0 flex-1 truncate text-center text-xs font-medium text-lab-subtle">
-              {activeThread.title}
-            </p>
-          )}
-          <button
-            type="button"
-            onClick={() => void handleNewThread()}
-            className="inline-flex h-8 items-center gap-1 rounded-lg border border-lab bg-lab-surface px-2.5 text-xs font-medium text-lab-muted hover-lab hover:text-lab whitespace-nowrap"
-          >
-            <Plus className="h-3.5 w-3.5" />
-            <span>New</span>
-          </button>
+        {/* Thread header bar visible on all screens so top-right ... menu is always reachable */}
+        <div className="flex shrink-0 items-center justify-between gap-2 border-b border-lab bg-lab-shell/70 px-3 py-1.5 sm:px-6">
+          <div className="flex items-center gap-2 xl:hidden">
+            <button
+              type="button"
+              onClick={() => setThreadsDrawerOpen(true)}
+              className="inline-flex h-8 items-center gap-1.5 rounded-lg border border-lab bg-lab-surface px-2.5 text-xs font-medium text-lab-muted hover-lab hover:text-lab"
+            >
+              <History className="h-3.5 w-3.5" />
+              <span>History</span>
+              {threads.length > 0 && (
+                <span className="font-mono text-[11px] text-lab-subtle tabular-nums">
+                  ({threads.length})
+                </span>
+              )}
+            </button>
+          </div>
+          <p className="min-w-0 flex-1 truncate text-center xl:text-left text-xs font-medium text-lab-subtle">
+            {activeThread ? activeThread.title : assistantName}
+          </p>
+          <div className="flex items-center gap-1.5">
+            <button
+              type="button"
+              onClick={() => void handleNewThread()}
+              className="inline-flex h-8 items-center gap-1 rounded-lg border border-lab bg-lab-surface px-2.5 text-xs font-medium text-lab-muted hover-lab hover:text-lab whitespace-nowrap xl:hidden"
+            >
+              <Plus className="h-3.5 w-3.5" />
+              <span>New</span>
+            </button>
+            <div ref={chatMenuRef} className="relative">
+              <button
+                type="button"
+                disabled={!activeThread || activeThread.messages.length === 0 || sharingBusy}
+                onClick={() => setChatMenuOpen((v) => !v)}
+                aria-label="Conversation options"
+                title="Share conversation"
+                aria-expanded={chatMenuOpen}
+                className="flex h-8 w-8 items-center justify-center rounded-lg border border-lab bg-lab-surface text-lab-muted transition-colors hover-lab hover:text-lab disabled:opacity-40"
+              >
+                <MoreVertical className="h-4 w-4" />
+              </button>
+              {chatMenuOpen && (
+                <div
+                  role="menu"
+                  aria-label="Share conversation options"
+                  className="absolute right-0 top-full z-40 mt-1.5 w-56 rounded-xl border border-lab-strong bg-lab-surface p-1.5 shadow-2xl"
+                >
+                  <button
+                    type="button"
+                    role="menuitem"
+                    onClick={() => void handleShareThreadLink()}
+                    className="flex w-full items-center gap-2.5 rounded-lg px-2.5 py-2 text-left text-xs font-medium text-lab hover-lab"
+                  >
+                    <Link2 className="h-3.5 w-3.5 shrink-0 text-accent" />
+                    <div className="min-w-0">
+                      <p className="font-semibold text-lab">Share as link</p>
+                      <p className="text-[10px] text-lab-subtle">Copy a read-only chat link</p>
+                    </div>
+                  </button>
+                  <button
+                    type="button"
+                    role="menuitem"
+                    onClick={() => void handleShareThreadAsDocument()}
+                    className="flex w-full items-center gap-2.5 rounded-lg px-2.5 py-2 text-left text-xs font-medium text-lab hover-lab"
+                  >
+                    <FileText className="h-3.5 w-3.5 shrink-0 text-accent" />
+                    <div className="min-w-0">
+                      <p className="font-semibold text-lab">Share as document</p>
+                      <p className="text-[10px] text-lab-subtle">Save full chat into Documents</p>
+                    </div>
+                  </button>
+                </div>
+              )}
+            </div>
+          </div>
         </div>
 
         <div className="flex flex-1 flex-col overflow-y-auto px-3 py-5 sm:px-8 sm:py-6">
@@ -731,10 +1088,10 @@ export function ChatWorkspace({
               </div>
             ) : (
               <div className="space-y-6 pb-8">
-                {activeThread.messages.map((msg) => (
+                {activeThread.messages.map((msg, msgIndex) => (
                   <article
                     key={msg.id}
-                    className={msg.role === 'user' ? 'flex justify-end' : 'flex justify-start'}
+                    className={msg.role === 'user' ? 'flex flex-col items-end' : 'flex flex-col items-start'}
                   >
                     <div
                       className={
@@ -915,6 +1272,26 @@ export function ChatWorkspace({
                               )}
                             </div>
                           )}
+                          {msg.citations && msg.citations.length > 0 && (
+                            <div className="mt-3 border-t border-lab pt-2.5">
+                              <p className="mb-1.5 text-[10px] font-semibold uppercase tracking-wide text-lab-subtle">
+                                Sources
+                              </p>
+                              <div className="flex flex-wrap gap-1.5">
+                                {msg.citations.slice(0, 6).map((c) => (
+                                  <a
+                                    key={c.url}
+                                    href={c.url}
+                                    target="_blank"
+                                    rel="noopener noreferrer"
+                                    className="inline-flex max-w-[240px] items-center gap-1 truncate rounded-md border border-lab bg-lab-muted px-2 py-1 text-[11px] text-lab-muted hover:text-accent hover:border-accent"
+                                  >
+                                    <span className="truncate">{c.title || c.domain || c.url}</span>
+                                  </a>
+                                ))}
+                              </div>
+                            </div>
+                          )}
                           {msg.linkedTaskId && (
                             <div className="mt-4 flex items-center justify-between gap-3 rounded-xl border border-lab bg-lab-muted px-4 py-3">
                               <div className="text-xs text-lab-muted">
@@ -1008,6 +1385,45 @@ export function ChatWorkspace({
                                     </button>
                                   </div>
                                 </div>
+                                {m.nodes.length > 0 && (
+                                  <div className="space-y-1.5 border-t border-lab pt-2.5">
+                                    {m.nodes.slice(0, 8).map((node) => {
+                                      const inParallel = m.parallelBatches.some((b) => b.length > 1 && b.includes(node.id));
+                                      return (
+                                        <div
+                                          key={node.id}
+                                          className="flex flex-wrap items-center justify-between gap-2 rounded-lg bg-lab-muted px-2.5 py-1.5 text-[11px]"
+                                        >
+                                          <div className="min-w-0 flex-1">
+                                            <span className="font-semibold text-lab">{node.agentName}</span>
+                                            <span className="mx-1.5 text-lab-subtle">·</span>
+                                            <span className="text-lab-muted truncate">{node.title}</span>
+                                            {inParallel && (
+                                              <span className="ml-1.5 font-mono text-[10px] text-accent">parallel</span>
+                                            )}
+                                          </div>
+                                          <span className={`shrink-0 font-mono text-[10px] uppercase ${
+                                            node.status === 'succeeded'
+                                              ? 'text-emerald-600 dark:text-emerald-400'
+                                              : node.status === 'failed'
+                                              ? 'text-red-600 dark:text-red-400'
+                                              : node.status === 'running' || node.status === 'reviewing'
+                                              ? 'text-accent font-semibold'
+                                              : 'text-lab-subtle'
+                                          }`}>
+                                            {node.status}
+                                          </span>
+                                        </div>
+                                      );
+                                    })}
+                                    {m.messages.length > 0 && (
+                                      <p className="pt-1 text-[11px] text-lab-subtle truncate">
+                                        Latest: <span className="font-medium text-lab-muted">{m.messages[m.messages.length - 1].fromAgentName}:</span>{' '}
+                                        {m.messages[m.messages.length - 1].content}
+                                      </p>
+                                    )}
+                                  </div>
+                                )}
                                 {m.qaReport && (
                                   <p className="text-xs text-lab-muted">
                                     QA: {m.qaReport.summary}
@@ -1016,8 +1432,15 @@ export function ChatWorkspace({
                                 {m.linkedArtifacts.length > 0 && (
                                   <div className="flex flex-wrap gap-2 pt-1">
                                     {m.linkedArtifacts.map((art) => (
-                                      <div key={`${art.workspace}-${art.id}`} className="flex items-center gap-1.5 rounded-lg border border-lab bg-lab-muted px-2.5 py-1.5 text-xs">
+                                      <div key={`${art.workspace}-${art.id}`} className="flex items-center gap-2 rounded-lg border border-lab bg-lab-muted px-2.5 py-1.5 text-xs">
                                         <span className="max-w-[160px] truncate font-medium text-lab">{art.title}</span>
+                                        <button
+                                          type="button"
+                                          onClick={() => onOpenWorkspace(art.workspace)}
+                                          className="font-medium text-accent hover:underline"
+                                        >
+                                          Open
+                                        </button>
                                         {art.downloadUrl && (
                                           <a href={art.downloadUrl} className="font-semibold text-accent hover:underline">
                                             {art.downloadLabel || 'Download'}
@@ -1040,6 +1463,87 @@ export function ChatWorkspace({
                         <p className="whitespace-pre-wrap">{msg.text}</p>
                       )}
                     </div>
+                    {msg.role === 'user' ? (
+                      <div className="mt-1.5 flex items-center gap-1 text-lab-subtle">
+                        <button
+                          type="button"
+                          onClick={() => void handleCopyMessage(msg)}
+                          title="Copy message"
+                          aria-label="Copy message"
+                          className="flex h-7 w-7 items-center justify-center rounded-md transition-colors hover-lab hover:text-lab"
+                        >
+                          {copiedMsgId === msg.id ? <Check className="h-3.5 w-3.5 text-emerald-500" /> : <Copy className="h-3.5 w-3.5" />}
+                        </button>
+                        <button
+                          type="button"
+                          onClick={() => void handleShareMessage(msg)}
+                          title="Share message"
+                          aria-label="Share message"
+                          className="flex h-7 w-7 items-center justify-center rounded-md transition-colors hover-lab hover:text-lab"
+                        >
+                          <Share2 className="h-3.5 w-3.5" />
+                        </button>
+                        <button
+                          type="button"
+                          disabled={streaming}
+                          onClick={() => void handleResendUserMessage(msg)}
+                          title="Resend message"
+                          aria-label="Resend message"
+                          className="flex h-7 w-7 items-center justify-center rounded-md transition-colors hover-lab hover:text-lab disabled:opacity-40"
+                        >
+                          <RotateCcw className="h-3.5 w-3.5" />
+                        </button>
+                        <button
+                          type="button"
+                          onClick={() => void handleDeleteMessage(msg.id)}
+                          title="Delete message"
+                          aria-label="Delete message"
+                          className="flex h-7 w-7 items-center justify-center rounded-md transition-colors hover-lab hover:text-red-500"
+                        >
+                          <Trash2 className="h-3.5 w-3.5" />
+                        </button>
+                      </div>
+                    ) : (
+                      <div className="mt-2 flex items-center gap-1 text-lab-subtle">
+                        <button
+                          type="button"
+                          onClick={() => void handleCopyMessage(msg)}
+                          title="Copy response"
+                          aria-label="Copy response"
+                          className="flex h-7 w-7 items-center justify-center rounded-md transition-colors hover-lab hover:text-lab"
+                        >
+                          {copiedMsgId === msg.id ? <Check className="h-3.5 w-3.5 text-emerald-500" /> : <Copy className="h-3.5 w-3.5" />}
+                        </button>
+                        <button
+                          type="button"
+                          onClick={() => void handleShareMessage(msg)}
+                          title="Share response"
+                          aria-label="Share response"
+                          className="flex h-7 w-7 items-center justify-center rounded-md transition-colors hover-lab hover:text-lab"
+                        >
+                          <Share2 className="h-3.5 w-3.5" />
+                        </button>
+                        <button
+                          type="button"
+                          onClick={() => handleReplyMessage(msg)}
+                          title="Reply to response"
+                          aria-label="Reply to response"
+                          className="flex h-7 w-7 items-center justify-center rounded-md transition-colors hover-lab hover:text-lab"
+                        >
+                          <Reply className="h-3.5 w-3.5" />
+                        </button>
+                        <button
+                          type="button"
+                          disabled={streaming}
+                          onClick={() => void handleRegenerateAssistant(msgIndex)}
+                          title="Regenerate response"
+                          aria-label="Regenerate response"
+                          className="flex h-7 w-7 items-center justify-center rounded-md transition-colors hover-lab hover:text-lab disabled:opacity-40"
+                        >
+                          <RefreshCw className="h-3.5 w-3.5" />
+                        </button>
+                      </div>
+                    )}
                   </article>
                 ))}
 
@@ -1094,6 +1598,36 @@ export function ChatWorkspace({
         {/* Composer */}
         <div className="shrink-0 border-t border-lab bg-lab-shell px-3 py-3 pb-[max(0.875rem,env(safe-area-inset-bottom))] sm:px-8">
           <div className="mx-auto w-full max-w-3xl">
+            {actionNotice && (
+              <div
+                role="status"
+                className="mb-2 flex items-center justify-between gap-2 rounded-lg border border-accent/30 bg-lab-surface px-3 py-1.5 text-xs text-lab"
+              >
+                <span className="truncate">{actionNotice.text}</span>
+                <div className="flex shrink-0 items-center gap-2">
+                  {actionNotice.openDocs && (
+                    <button
+                      type="button"
+                      onClick={() => {
+                        setActionNotice(null);
+                        onOpenWorkspace('documents');
+                      }}
+                      className="font-semibold text-accent hover:underline"
+                    >
+                      Open Documents
+                    </button>
+                  )}
+                  <button
+                    type="button"
+                    onClick={() => setActionNotice(null)}
+                    aria-label="Dismiss notice"
+                    className="text-lab-subtle hover:text-lab"
+                  >
+                    <X className="h-3.5 w-3.5" />
+                  </button>
+                </div>
+              </div>
+            )}
             {error && (
               <p className="mb-2 text-xs text-red-700 dark:text-red-400" role="alert">
                 {error}
@@ -1106,48 +1640,249 @@ export function ChatWorkspace({
                   : 'Transcribing…'}
               </p>
             )}
-            <form onSubmit={handleSubmit} className="flex items-end gap-2">
-              <div className="flex flex-1 items-end rounded-xl border border-lab-strong bg-lab-surface px-3 py-2 focus-within-accent">
-                <textarea
-                  ref={textareaRef}
-                  rows={1}
-                  value={input}
-                  onChange={(e) => setInput(e.target.value)}
-                  onKeyDown={(e) => {
-                    if (e.key === 'Enter' && !e.shiftKey) {
-                      e.preventDefault();
-                      void sendPrompt(input);
-                    }
-                  }}
-                  placeholder={`Message ${assistantName}...`}
-                  className="max-h-40 min-h-[28px] w-full resize-none bg-transparent text-sm leading-relaxed text-lab placeholder:text-lab-subtle outline-none"
-                />
+            {replyTo && (
+              <div className="mb-2 flex items-center justify-between gap-2 rounded-lg border border-lab-strong bg-lab-surface px-3 py-1.5 text-xs">
+                <div className="min-w-0 flex-1">
+                  <span className="font-semibold text-accent">
+                    Replying to {replyTo.role === 'user' ? 'your message' : assistantName}:
+                  </span>{' '}
+                  <span className="truncate text-lab-muted">{replyTo.text}</span>
+                </div>
                 <button
                   type="button"
-                  disabled={transcribingNote}
-                  onClick={() => void toggleVoiceNoteTranscribe()}
-                  aria-label={recordingNote ? 'Stop recording and transcribe' : 'Record voice message to transcribe'}
-                  title={recordingNote ? 'Stop & transcribe' : 'Record & transcribe voice note'}
-                  className={`ml-1.5 flex h-9 w-9 shrink-0 items-center justify-center rounded-lg transition-colors disabled:opacity-40 ${
-                    recordingNote
-                      ? 'bg-red-600 text-white'
-                      : listening
-                      ? 'bg-accent'
-                      : 'text-lab-subtle hover-lab hover:text-lab'
-                  }`}
+                  onClick={() => setReplyTo(null)}
+                  aria-label="Cancel reply"
+                  className="flex h-6 w-6 shrink-0 items-center justify-center rounded text-lab-subtle hover:text-lab"
                 >
-                  {recordingNote ? <Square className="h-3.5 w-3.5" /> : <Mic className="h-4 w-4" />}
-                </button>
-                <button
-                  type="button"
-                  onClick={onOpenVoiceCall}
-                  aria-label={`Start live voice call with ${assistantName}`}
-                  title={`Live Voice Call with ${assistantName}`}
-                  className="ml-1 flex h-9 w-9 shrink-0 items-center justify-center rounded-lg text-lab-subtle transition-colors hover-lab hover:text-lab"
-                >
-                  <Phone className="h-4 w-4" />
+                  <X className="h-3.5 w-3.5" />
                 </button>
               </div>
+            )}
+            <div ref={modelPickerRef} className="relative">
+              {modelPickerOpen && (
+                <div
+                  role="dialog"
+                  aria-label="Select AI model"
+                  className="absolute bottom-full right-0 z-40 mb-2 w-80 max-w-[calc(100vw-1.5rem)] rounded-xl border border-lab-strong bg-lab-surface shadow-2xl overflow-hidden"
+                >
+                  <div className="flex items-center justify-between border-b border-lab px-3.5 py-2.5">
+                    <span className="text-xs font-semibold text-lab">Switch Active Model</span>
+                    <button
+                      type="button"
+                      onClick={() => setModelPickerOpen(false)}
+                      aria-label="Close model picker"
+                      className="flex h-6 w-6 items-center justify-center rounded text-lab-subtle hover-lab hover:text-lab"
+                    >
+                      <X className="h-3.5 w-3.5" />
+                    </button>
+                  </div>
+                  <div className="max-h-72 overflow-y-auto p-1.5 space-y-1">
+                    <button
+                      type="button"
+                      onClick={() => {
+                        onSelectModel('auto');
+                        setModelPickerOpen(false);
+                      }}
+                      className={`flex w-full items-start justify-between gap-2 rounded-lg px-2.5 py-2 text-left transition-colors ${
+                        selectedModelId === 'auto'
+                          ? 'bg-lab-muted border border-lab text-lab'
+                          : 'text-lab-muted hover-lab hover:text-lab'
+                      }`}
+                    >
+                      <div className="min-w-0">
+                        <p className="text-xs font-semibold text-lab">Auto (Best Free Route)</p>
+                        <p className="text-[11px] text-lab-subtle">Automatically picks the best healthy free model.</p>
+                      </div>
+                      {selectedModelId === 'auto' && <Check className="mt-0.5 h-3.5 w-3.5 shrink-0 text-accent" />}
+                    </button>
+
+                    {chatModels.map((m) => {
+                      const active = m.id === selectedModelId;
+                      const resetInfo = m.health === 'limit_reached' ? formatResetRemaining(m.limitExhaustedUntil) : null;
+                      return (
+                        <button
+                          key={m.id}
+                          type="button"
+                          onClick={() => {
+                            onSelectModel(m.id);
+                            setModelPickerOpen(false);
+                          }}
+                          className={`flex w-full items-start justify-between gap-2 rounded-lg px-2.5 py-2 text-left transition-colors ${
+                            active
+                              ? 'bg-lab-muted border border-lab text-lab'
+                              : 'text-lab-muted hover-lab hover:text-lab'
+                          }`}
+                        >
+                          <div className="min-w-0">
+                            <div className="flex flex-wrap items-center gap-1.5">
+                              <span className="truncate text-xs font-semibold text-lab">{m.label}</span>
+                              <span className="text-[10px] font-mono text-lab-subtle">{m.provider.replace('Google ', '')}</span>
+                              {m.health === 'limit_reached' && (
+                                <span className="rounded bg-amber-500/15 px-1.5 py-0.5 font-mono text-[10px] font-medium text-amber-700 dark:text-amber-300">
+                                  Limit{resetInfo ? ` · ${resetInfo.shortLabel}` : ''}
+                                </span>
+                              )}
+                            </div>
+                            <p
+                              className={`text-[11px] leading-snug ${
+                                m.health === 'limit_reached'
+                                  ? 'text-amber-600 dark:text-amber-400'
+                                  : 'truncate text-lab-subtle'
+                              }`}
+                            >
+                              {m.health === 'limit_reached'
+                                ? resetInfo?.fullLabel || m.cooldownReason || 'Rate limit reached — will failover automatically'
+                                : m.note}
+                            </p>
+                          </div>
+                          {active && <Check className="mt-0.5 h-3.5 w-3.5 shrink-0 text-accent" />}
+                        </button>
+                      );
+                    })}
+                  </div>
+                  <div className="border-t border-lab bg-lab-muted/60 px-3 py-2 flex items-center justify-between">
+                    <span className="text-[11px] text-lab-subtle">Paid routes locked off</span>
+                    <button
+                      type="button"
+                      onClick={() => {
+                        setModelPickerOpen(false);
+                        onOpenWorkspace('registry');
+                      }}
+                      className="text-[11px] font-semibold text-accent hover:underline"
+                    >
+                      All models &amp; keys
+                    </button>
+                  </div>
+                </div>
+              )}
+
+              {voiceLearnedNote && input.trim().length > 0 && (
+                <div className="mb-1.5 flex items-center justify-between gap-2 px-1 text-[11px] text-lab-subtle">
+                  <span className="truncate">{voiceLearnedNote}</span>
+                  <div className="flex shrink-0 items-center gap-2">
+                    {lastVoiceRaw && lastVoiceRaw.trim() !== input.trim() && (
+                      <button
+                        type="button"
+                        onClick={() => {
+                          const rawSnap = lastVoiceRaw;
+                          const fixedSnap = input.trim();
+                          void apiFetch<{ learnedPairs: Array<{ fromPhrase: string; toPhrase: string }> }>(
+                            '/api/speech-profile/corrections',
+                            {
+                              method: 'POST',
+                              body: JSON.stringify({ rawText: rawSnap, correctedText: fixedSnap, context: 'chat' }),
+                            }
+                          )
+                            .then((res) => {
+                              setLastVoiceRaw(fixedSnap);
+                              setVoiceLearnedNote(
+                                res.learnedPairs.length > 0
+                                  ? `Learned ${res.learnedPairs.length} correction(s) for your speech.`
+                                  : 'Saved.'
+                              );
+                            })
+                            .catch(() => {});
+                        }}
+                        className="font-semibold text-accent hover:underline"
+                      >
+                        Save fix now
+                      </button>
+                    )}
+                    <button
+                      type="button"
+                      onClick={() => {
+                        setLastVoiceRaw(null);
+                        setVoiceLearnedNote('');
+                      }}
+                      className="text-lab-subtle hover:text-lab"
+                      aria-label="Dismiss speech note"
+                    >
+                      <X className="h-3 w-3" />
+                    </button>
+                  </div>
+                </div>
+              )}
+
+              <form onSubmit={handleSubmit} className="flex items-end gap-2">
+                <div className="flex flex-1 items-end rounded-xl border border-lab-strong bg-lab-surface px-3 py-2 focus-within-accent">
+                  <textarea
+                    ref={textareaRef}
+                    rows={1}
+                    value={input}
+                    onChange={(e) => setInput(e.target.value)}
+                    onKeyDown={(e) => {
+                      if (e.key === 'Enter' && !e.shiftKey) {
+                        e.preventDefault();
+                        void sendPrompt(input);
+                      }
+                    }}
+                    placeholder={`Message ${assistantName}...`}
+                    className="max-h-40 min-h-[28px] w-full resize-none bg-transparent text-sm leading-relaxed text-lab placeholder:text-lab-subtle outline-none"
+                  />
+                  <button
+                    type="button"
+                    onClick={() => setModelPickerOpen((v) => !v)}
+                    aria-label={
+                      activeModelObj?.health === 'limit_reached'
+                        ? `Switch model (${activeModelLabel} limit reached — ${activeResetInfo?.fullLabel || 'auto-switches'})`
+                        : `Switch model (current: ${activeModelLabel})`
+                    }
+                    title={
+                      activeModelObj?.health === 'limit_reached'
+                        ? `${activeModelLabel} limit reached — ${activeResetInfo?.fullLabel || 'auto-switches'}`
+                        : limitedChatModels.length > 0
+                        ? `${activeModelLabel} (${limitedChatModels.length} model(s) in cooldown — tap to inspect reset times)`
+                        : `Switch model (${activeModelLabel})`
+                    }
+                    aria-expanded={modelPickerOpen}
+                    className={`relative ml-1 flex h-9 shrink-0 items-center justify-center gap-1 rounded-lg px-2 transition-colors ${
+                      modelPickerOpen
+                        ? 'bg-accent'
+                        : activeModelObj?.health === 'limit_reached'
+                        ? 'border border-amber-500/40 bg-amber-500/10 text-amber-700 dark:text-amber-300'
+                        : 'text-lab-subtle hover-lab hover:text-lab'
+                    }`}
+                  >
+                    <Cpu className="h-4 w-4" />
+                    {activeModelObj?.health === 'limit_reached' ? (
+                      <span className="font-mono text-[10px] font-semibold">
+                        {activeResetInfo?.shortLabel || 'Limit'}
+                      </span>
+                    ) : (
+                      limitedChatModels.length > 0 && (
+                        <span
+                          aria-hidden="true"
+                          className="absolute right-1.5 top-1.5 h-1.5 w-1.5 rounded-full bg-amber-500"
+                        />
+                      )
+                    )}
+                  </button>
+                  <button
+                    type="button"
+                    disabled={transcribingNote}
+                    onClick={() => void toggleVoiceNoteTranscribe()}
+                    aria-label={recordingNote ? 'Stop recording and transcribe' : 'Record voice message to transcribe'}
+                    title={recordingNote ? 'Stop & transcribe' : 'Record & transcribe voice note'}
+                    className={`ml-1 flex h-9 w-9 shrink-0 items-center justify-center rounded-lg transition-colors disabled:opacity-40 ${
+                      recordingNote
+                        ? 'bg-red-600 text-white'
+                        : listening
+                        ? 'bg-accent'
+                        : 'text-lab-subtle hover-lab hover:text-lab'
+                    }`}
+                  >
+                    {recordingNote ? <Square className="h-3.5 w-3.5" /> : <Mic className="h-4 w-4" />}
+                  </button>
+                  <button
+                    type="button"
+                    onClick={onOpenVoiceCall}
+                    aria-label={`Start live voice call with ${assistantName}`}
+                    title={`Live Voice Call with ${assistantName}`}
+                    className="ml-1 flex h-9 w-9 shrink-0 items-center justify-center rounded-lg text-lab-subtle transition-colors hover-lab hover:text-lab"
+                  >
+                    <Phone className="h-4 w-4" />
+                  </button>
+                </div>
 
               {streaming ? (
                 <button
@@ -1235,7 +1970,15 @@ export function ChatWorkspace({
               </div>
 
               <div className="flex items-center gap-3">
-                <span className="hidden font-mono sm:inline">{selectedModelId}</span>
+                <button
+                  type="button"
+                  onClick={() => setModelPickerOpen((v) => !v)}
+                  className="inline-flex items-center gap-1 rounded-md px-1.5 py-0.5 font-mono text-[11px] text-lab-muted hover-lab hover:text-lab transition-colors"
+                  title="Click to switch active model"
+                >
+                  <span className="max-w-[140px] truncate">{activeModelLabel}</span>
+                  <ChevronUp className="h-3 w-3 shrink-0" />
+                </button>
                 {activeThread && (
                   <button
                     type="button"
@@ -1246,6 +1989,7 @@ export function ChatWorkspace({
                   </button>
                 )}
               </div>
+            </div>
             </div>
           </div>
         </div>

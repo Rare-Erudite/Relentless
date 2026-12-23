@@ -27,7 +27,7 @@ export const WORKSPACE_NAV: Array<{
   { id: 'studio', label: 'Studio', group: 'workspace', icon: Sparkles },
   { id: 'research', label: 'Research', group: 'workspace', icon: Globe },
   { id: 'projects', label: 'Project Build', group: 'workspace', icon: Code2 },
-  { id: 'plugins', label: 'Plugins', group: 'workspace', icon: Plug },
+  { id: 'plugins', label: 'Plugins & Connectors', group: 'workspace', icon: Plug },
   { id: 'self-build', label: 'Self-Build', group: 'workspace', icon: GitBranch },
   { id: 'registry', label: 'Models & Status', group: 'system', icon: Cpu },
   { id: 'settings', label: 'Settings', group: 'system', icon: Settings },

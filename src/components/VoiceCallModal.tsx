@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
-import { Mic, MicOff, PhoneOff, Volume2, X } from 'lucide-react';
+import { Check, Edit3, Mic, MicOff, PhoneOff, Volume2, X } from 'lucide-react';
+import { apiFetch } from '../lib/api.ts';
 
 const VOICE_OPTIONS = [
   { id: 'Zephyr', label: 'Zephyr (Warm)' },
@@ -78,6 +79,9 @@ export function VoiceCallModal({
   const [level, setLevel] = useState(0);
   const [speaking, setSpeaking] = useState(false);
   const [transcript, setTranscript] = useState<TranscriptLine[]>([]);
+  const [editingId, setEditingId] = useState<string | null>(null);
+  const [editValue, setEditValue] = useState('');
+  const [learnedNotice, setLearnedNotice] = useState('');
 
   const mutedRef = useRef(false);
   const wsRef = useRef<WebSocket | null>(null);
@@ -431,13 +435,89 @@ export function VoiceCallModal({
             </p>
           ) : (
             transcript.map((line) => (
-              <div key={line.id}>
-                <span className="font-semibold text-lab">
-                  {line.speaker === 'you' ? preferredUserName || 'You' : assistantName}:
-                </span>{' '}
-                <span className="text-lab-muted">{line.text}</span>
+              <div key={line.id} className="group flex items-start justify-between gap-2">
+                {editingId === line.id ? (
+                  <div className="flex flex-1 items-center gap-1.5">
+                    <input
+                      type="text"
+                      value={editValue}
+                      onChange={(e) => setEditValue(e.target.value)}
+                      className="h-7 flex-1 rounded border border-accent bg-lab-surface px-2 text-xs text-lab outline-none"
+                    />
+                    <button
+                      type="button"
+                      onClick={() => {
+                        const cleaned = editValue.trim();
+                        if (cleaned && cleaned !== line.text) {
+                          void apiFetch<{ learnedPairs: Array<{ fromPhrase: string; toPhrase: string }> }>(
+                            '/api/speech-profile/corrections',
+                            {
+                              method: 'POST',
+                              body: JSON.stringify({
+                                rawText: line.text,
+                                correctedText: cleaned,
+                                context: 'live_voice',
+                              }),
+                            }
+                          )
+                            .then((res) => {
+                              setTranscript((prev) =>
+                                prev.map((l) => (l.id === line.id ? { ...l, text: cleaned } : l))
+                              );
+                              setLearnedNotice(
+                                res.learnedPairs.length > 0
+                                  ? `Learned ${res.learnedPairs.length} speech correction(s).`
+                                  : 'Updated.'
+                              );
+                              window.setTimeout(() => setLearnedNotice(''), 3000);
+                            })
+                            .catch(() => {});
+                        }
+                        setEditingId(null);
+                      }}
+                      className="bg-accent flex h-7 w-7 shrink-0 items-center justify-center rounded"
+                      aria-label="Save speech correction"
+                    >
+                      <Check className="h-3.5 w-3.5" />
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => setEditingId(null)}
+                      className="flex h-7 w-7 shrink-0 items-center justify-center rounded border border-lab text-lab-subtle hover:text-lab"
+                      aria-label="Cancel correction"
+                    >
+                      <X className="h-3.5 w-3.5" />
+                    </button>
+                  </div>
+                ) : (
+                  <>
+                    <div className="min-w-0 flex-1">
+                      <span className="font-semibold text-lab">
+                        {line.speaker === 'you' ? preferredUserName || 'You' : assistantName}:
+                      </span>{' '}
+                      <span className="text-lab-muted">{line.text}</span>
+                    </div>
+                    {line.speaker === 'you' && (
+                      <button
+                        type="button"
+                        onClick={() => {
+                          setEditingId(line.id);
+                          setEditValue(line.text);
+                        }}
+                        aria-label="Correct how Rare heard this"
+                        title="Teach Rare a correction"
+                        className="shrink-0 opacity-60 hover:opacity-100 text-lab-subtle hover:text-accent"
+                      >
+                        <Edit3 className="h-3 w-3" />
+                      </button>
+                    )}
+                  </>
+                )}
               </div>
             ))
+          )}
+          {learnedNotice && (
+            <p className="text-[11px] font-medium text-emerald-600 dark:text-emerald-400">{learnedNotice}</p>
           )}
           <div ref={transcriptEndRef} />
         </div>

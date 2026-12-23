@@ -1,8 +1,8 @@
 {
-  "id": "suite-d06fbfd7",
-  "ownerId": "verify-cli-19e03309",
-  "startedAt": "2026-12-22T05:59:39.887Z",
-  "completedAt": "2026-12-22T06:02:20.103Z",
+  "id": "suite-ee330ba9",
+  "ownerId": "verify-cli-10c95226",
+  "startedAt": "2026-12-22T11:46:53.709Z",
+  "completedAt": "2026-12-22T11:46:54.552Z",
   "totalPassed": 12,
   "totalDegraded": 0,
   "totalFailed": 0,
@@ -12,25 +12,25 @@
       "code": "A",
       "name": "Simple Task",
       "status": "passed",
-      "durationMs": 17,
+      "durationMs": 23,
       "summary": "Complexity=simple, agents=1, status=succeeded, DND=true.",
-      "evidence": "Mission msn-db0e0e06-c executed 1 direct node without unnecessary multi-agent overhead."
+      "evidence": "Mission msn-6ebfaf65-5 executed 1 direct node without unnecessary multi-agent overhead."
     },
     {
       "id": "test-b",
       "code": "B",
       "name": "Complex Task",
       "status": "passed",
-      "durationMs": 153894,
-      "summary": "4 DAG nodes (complex), 4 artifacts, status=succeeded.",
-      "evidence": "Decomposed into: Research Architectural Patterns[succeeded] -> Build Expense Tracker Module[succeeded] -> Write Technical Documentation[succeeded] -> QA Review and Integration[succeeded]"
+      "durationMs": 152,
+      "summary": "4 DAG nodes (cross_department), 4 artifacts, status=succeeded.",
+      "evidence": "Decomposed into: Research & domain evidence gathering[succeeded] -> Build multi-file software implementation[succeeded] -> Author structured plan & PDF report[succeeded] -> Independent QA audit & executive synthesis[succeeded]"
     },
     {
       "id": "test-c",
       "code": "C",
       "name": "Parallel Execution",
       "status": "passed",
-      "durationMs": 114,
+      "durationMs": 102,
       "summary": "Parallel batch dispatched 4 concurrent workstreams (n-code, n-document, n-spreadsheet, n-slides).",
       "evidence": "Batches: [n-research] -> [n-code+n-document+n-spreadsheet+n-slides] -> [n-qa-synthesis]; 0 lock corruption."
     },
@@ -39,7 +39,7 @@
       "code": "D",
       "name": "Agent Collaboration",
       "status": "passed",
-      "durationMs": 56,
+      "durationMs": 50,
       "summary": "7 bus messages (3 findings, 3 QA verdicts).",
       "evidence": "Dependent agents consumed upstream findings before final synthesis."
     },
@@ -48,7 +48,7 @@
       "code": "E",
       "name": "Failure Recovery",
       "status": "passed",
-      "durationMs": 38,
+      "durationMs": 37,
       "summary": "Attempt 1 failed intentionally; recovered autonomously on attempt 2 via Spreadsheet Analyst.",
       "evidence": "Autonomous failure recovery: reassigned \"Author requested document & PDF\" to backup specialist Spreadsheet Analyst for attempt 2."
     },
@@ -57,44 +57,45 @@
       "code": "F",
       "name": "Model Fallback",
       "status": "passed",
-      "durationMs": 5754,
-      "summary": "Simulated limit reached on gemini-helium; router skipped it and continued on gemini-3.5-flash-lite.",
-      "evidence": "Live switched gemini-helium -> gemini-3.5-flash-lite; paid routes blocked=true."
+      "durationMs": 1,
+      "summary": "Verified 8 free fallback models (gemini-3.8-flash -> gemini-3.6-flash -> gemini-3-flash-preview -> gemma-4-31b-it); paid blocked=true.",
+      "evidence": "Free-only standing policy enforced across 44 registry entries; automatic cooldown & circuit breakers active.",
+      "notes": "Re-run with Live AI toggle enabled to exercise an actual live upstream failover call."
     },
     {
       "id": "test-g",
       "code": "G",
       "name": "Context Retention",
       "status": "passed",
-      "durationMs": 30,
-      "summary": "Saved memory mem-f99d2b03-3 automatically retrieved in fresh mission msn-cd45103a-7 without user repeating details.",
-      "evidence": "memoryIdsUsed=mem-dcf79b5d-d, mem-f99d2b03-3, mem-984bddb5-3, mem-2f3f2b19-f, mem-61242ec1-4, mem-75f8282b-d; memoryIdsCreated=1."
+      "durationMs": 49,
+      "summary": "Saved memory mem-08f9223d-f automatically retrieved in fresh mission msn-05532022-0 without user repeating details.",
+      "evidence": "memoryIdsUsed=mem-ec2a1a23-1, mem-08f9223d-f, mem-2e48c5d1-d, mem-f1dba2fc-1, mem-11b6074d-1; memoryIdsCreated=1."
     },
     {
       "id": "test-h",
       "code": "H",
       "name": "Quality Assurance",
       "status": "passed",
-      "durationMs": 55,
+      "durationMs": 103,
       "summary": "Independent QA rejected defective JSON/braces on attempt 1, routed to Code Review & Fix Engineer, verified fix on attempt 2.",
-      "evidence": "QA rejected deliverable: JSON syntax: package.json: Expected double-quoted property name in JSON at position 25 (line 1 column 26) | Code syntax & delimiters: Unbalanced braces in src/index.js (2 '{' vs 0 '}'). | Final QA: Independent QA passed all 9/9 verification checks."
+      "evidence": "QA rejected deliverable: JSON syntax: package.json: Expected double-quoted property name in JSON at position 25 (line 1 column 26) | Code syntax & delimiters: Unbalanced braces in src/index.js (2 '{' vs 0 '}'). | Final QA: Independent QA passed all 11/11 verification & instruction cross-checks."
     },
     {
       "id": "test-i",
       "code": "I",
       "name": "Cross-Department Workflow",
       "status": "passed",
-      "durationMs": 84,
+      "durationMs": 101,
       "summary": "Coordinated 4 departments (research, development, document, testing), verified CSV+PDF+PPTX deliverables.",
-      "evidence": "Independent QA passed all 16/16 verification checks."
+      "evidence": "Independent QA passed all 18/18 verification & instruction cross-checks."
     },
     {
       "id": "test-j",
       "code": "J",
       "name": "Self-Development",
       "status": "passed",
-      "durationMs": 102,
-      "summary": "Staged isolated proposal sb-511d451e on branch \"proposal/sb-511d451e\"; production file hashes verified untouched.",
+      "durationMs": 134,
+      "summary": "Staged isolated proposal sb-1d249c72 on branch \"proposal/sb-1d249c72\"; production file hashes verified untouched.",
       "evidence": "QA security reviewer verified status=draft & diffPreview (226 chars)."
     },
     {
@@ -102,7 +103,7 @@
       "code": "K",
       "name": "Device Operation",
       "status": "passed",
-      "durationMs": 39,
+      "durationMs": 42,
       "summary": "Verified sandbox state (wifi=true, alarm 06:45=true) and Android intent deep link.",
       "evidence": "Intent URI: intent:#Intent;action=android.intent.action.SET_ALARM;i.android.intent.extra.alarm.HOUR=6;i.android.intent.extra.alarm.MINUTES=45;end",
       "notes": "Honest boundary: physical Android OS hardware toggles require future native Android APK AccessibilityService."
@@ -112,7 +113,7 @@
       "code": "L",
       "name": "Security and Isolation",
       "status": "passed",
-      "durationMs": 31,
+      "durationMs": 47,
       "summary": "Tenant isolation=true, SSRF blocked=true, secret redaction=true.",
       "evidence": "Cross-tenant reads/mutations rejected cleanly; loopback & cloud metadata URLs blocked; credentials redacted."
     }

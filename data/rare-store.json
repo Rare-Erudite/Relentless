@@ -10,7 +10,7 @@
         "isGuest": true,
         "createdAt": "2026-12-22T04:05:30.236Z",
         "preferences": {
-          "defaultModelId": "gemini-helium",
+          "defaultModelId": "auto",
           "tapFeedbackEnabled": true,
           "tapMarkerColor": "#1D4ED8",
           "tapMarkerSize": "md",
@@ -31,7 +31,7 @@
         "isGuest": true,
         "createdAt": "2026-12-22T04:18:56.897Z",
         "preferences": {
-          "defaultModelId": "gemini-helium",
+          "defaultModelId": "auto",
           "tapFeedbackEnabled": true,
           "tapMarkerColor": "#1D4ED8",
           "tapMarkerSize": "md",
@@ -55,7 +55,7 @@
         "preferences": {
           "assistantName": "Rare",
           "preferredUserName": "",
-          "defaultModelId": "gemini-3.5-flash-lite",
+          "defaultModelId": "auto",
           "tapFeedbackEnabled": true,
           "tapMarkerColor": "#B45309",
           "tapMarkerSize": "lg",
@@ -66,7 +66,8 @@
           "executionMode": "work",
           "permissionMode": "auto",
           "speedMode": "fast",
-          "allowPaidFallback": false
+          "allowPaidFallback": false,
+          "voiceName": "Fenrir"
         }
       },
       "passwordHash": "",
@@ -83,7 +84,7 @@
         "preferences": {
           "assistantName": "Rare",
           "preferredUserName": "",
-          "defaultModelId": "gemini-helium",
+          "defaultModelId": "auto",
           "tapFeedbackEnabled": true,
           "tapMarkerColor": "#1D4ED8",
           "tapMarkerSize": "md",
@@ -108,7 +109,7 @@
         "preferences": {
           "assistantName": "Rare",
           "preferredUserName": "",
-          "defaultModelId": "gemini-helium",
+          "defaultModelId": "auto",
           "tapFeedbackEnabled": true,
           "tapMarkerColor": "#1D4ED8",
           "tapMarkerSize": "md",
@@ -133,7 +134,7 @@
         "preferences": {
           "assistantName": "Rare",
           "preferredUserName": "",
-          "defaultModelId": "gemini-helium",
+          "defaultModelId": "auto",
           "tapFeedbackEnabled": true,
           "tapMarkerColor": "#1D4ED8",
           "tapMarkerSize": "md",
@@ -158,7 +159,7 @@
         "preferences": {
           "assistantName": "Rare",
           "preferredUserName": "",
-          "defaultModelId": "gemini-helium",
+          "defaultModelId": "auto",
           "tapFeedbackEnabled": true,
           "tapMarkerColor": "#1D4ED8",
           "tapMarkerSize": "md",
@@ -183,7 +184,7 @@
         "preferences": {
           "assistantName": "Rare",
           "preferredUserName": "",
-          "defaultModelId": "gemini-helium",
+          "defaultModelId": "auto",
           "tapFeedbackEnabled": true,
           "tapMarkerColor": "#1D4ED8",
           "tapMarkerSize": "md",
@@ -209,7 +210,7 @@
         "preferences": {
           "assistantName": "Rare",
           "preferredUserName": "",
-          "defaultModelId": "gemini-helium",
+          "defaultModelId": "auto",
           "tapFeedbackEnabled": true,
           "tapMarkerColor": "#1D4ED8",
           "tapMarkerSize": "md",
@@ -237,7 +238,7 @@
         "preferences": {
           "assistantName": "Rare",
           "preferredUserName": "",
-          "defaultModelId": "gemini-helium",
+          "defaultModelId": "auto",
           "tapFeedbackEnabled": true,
           "tapMarkerColor": "#1D4ED8",
           "tapMarkerSize": "md",
@@ -265,7 +266,7 @@
         "preferences": {
           "assistantName": "Rare",
           "preferredUserName": "",
-          "defaultModelId": "gemini-helium",
+          "defaultModelId": "auto",
           "tapFeedbackEnabled": true,
           "tapMarkerColor": "#1D4ED8",
           "tapMarkerSize": "md",
@@ -293,7 +294,7 @@
         "preferences": {
           "assistantName": "Rare",
           "preferredUserName": "",
-          "defaultModelId": "gemini-helium",
+          "defaultModelId": "auto",
           "tapFeedbackEnabled": true,
           "tapMarkerColor": "#1D4ED8",
           "tapMarkerSize": "md",
@@ -321,7 +322,7 @@
         "preferences": {
           "assistantName": "Rare",
           "preferredUserName": "",
-          "defaultModelId": "gemini-helium",
+          "defaultModelId": "auto",
           "tapFeedbackEnabled": true,
           "tapMarkerColor": "#1D4ED8",
           "tapMarkerSize": "md",
@@ -349,7 +350,7 @@
         "preferences": {
           "assistantName": "Rare",
           "preferredUserName": "",
-          "defaultModelId": "gemini-helium",
+          "defaultModelId": "auto",
           "tapFeedbackEnabled": true,
           "tapMarkerColor": "#1D4ED8",
           "tapMarkerSize": "md",
@@ -377,7 +378,7 @@
         "preferences": {
           "assistantName": "Rare",
           "preferredUserName": "",
-          "defaultModelId": "gemini-helium",
+          "defaultModelId": "auto",
           "tapFeedbackEnabled": true,
           "tapMarkerColor": "#1D4ED8",
           "tapMarkerSize": "md",
@@ -405,7 +406,7 @@
         "preferences": {
           "assistantName": "Rare",
           "preferredUserName": "",
-          "defaultModelId": "gemini-helium",
+          "defaultModelId": "auto",
           "tapFeedbackEnabled": true,
           "tapMarkerColor": "#1D4ED8",
           "tapMarkerSize": "md",
@@ -433,7 +434,7 @@
         "preferences": {
           "assistantName": "Rare",
           "preferredUserName": "",
-          "defaultModelId": "gemini-helium",
+          "defaultModelId": "auto",
           "tapFeedbackEnabled": true,
           "tapMarkerColor": "#1D4ED8",
           "tapMarkerSize": "md",
@@ -461,7 +462,7 @@
         "preferences": {
           "assistantName": "Rare",
           "preferredUserName": "",
-          "defaultModelId": "gemini-helium",
+          "defaultModelId": "auto",
           "tapFeedbackEnabled": true,
           "tapMarkerColor": "#1D4ED8",
           "tapMarkerSize": "md",
@@ -489,7 +490,7 @@
         "preferences": {
           "assistantName": "Rare",
           "preferredUserName": "",
-          "defaultModelId": "gemini-helium",
+          "defaultModelId": "auto",
           "tapFeedbackEnabled": true,
           "tapMarkerColor": "#1D4ED8",
           "tapMarkerSize": "md",
@@ -517,7 +518,7 @@
         "preferences": {
           "assistantName": "Rare",
           "preferredUserName": "",
-          "defaultModelId": "gemini-helium",
+          "defaultModelId": "auto",
           "tapFeedbackEnabled": true,
           "tapMarkerColor": "#1D4ED8",
           "tapMarkerSize": "md",
@@ -545,7 +546,7 @@
         "preferences": {
           "assistantName": "Rare",
           "preferredUserName": "",
-          "defaultModelId": "gemini-helium",
+          "defaultModelId": "auto",
           "tapFeedbackEnabled": true,
           "tapMarkerColor": "#1D4ED8",
           "tapMarkerSize": "md",
@@ -573,7 +574,7 @@
         "preferences": {
           "assistantName": "Rare",
           "preferredUserName": "",
-          "defaultModelId": "gemini-helium",
+          "defaultModelId": "auto",
           "tapFeedbackEnabled": true,
           "tapMarkerColor": "#1D4ED8",
           "tapMarkerSize": "md",
@@ -601,7 +602,875 @@
         "preferences": {
           "assistantName": "Rare",
           "preferredUserName": "",
-          "defaultModelId": "gemini-helium",
+          "defaultModelId": "auto",
+          "tapFeedbackEnabled": true,
+          "tapMarkerColor": "#1D4ED8",
+          "tapMarkerSize": "md",
+          "wakePhraseEnabled": false,
+          "theme": "light",
+          "accentColor": "blue",
+          "updateChannel": "web-stable",
+          "executionMode": "work",
+          "permissionMode": "auto",
+          "speedMode": "fast",
+          "allowPaidFallback": false
+        }
+      },
+      "passwordHash": "",
+      "passwordSalt": ""
+    },
+    "guest-c37aa5c5585943eff41f95c3": {
+      "profile": {
+        "id": "guest-c37aa5c5585943eff41f95c3",
+        "email": null,
+        "displayName": "Guest session",
+        "initials": "GS",
+        "isGuest": true,
+        "createdAt": "2026-12-22T07:53:24.019Z",
+        "preferences": {
+          "assistantName": "Rare",
+          "preferredUserName": "",
+          "defaultModelId": "auto",
+          "tapFeedbackEnabled": true,
+          "tapMarkerColor": "#1D4ED8",
+          "tapMarkerSize": "md",
+          "wakePhraseEnabled": false,
+          "theme": "light",
+          "accentColor": "blue",
+          "updateChannel": "web-stable",
+          "executionMode": "work",
+          "permissionMode": "auto",
+          "speedMode": "fast",
+          "allowPaidFallback": false
+        }
+      },
+      "passwordHash": "",
+      "passwordSalt": ""
+    },
+    "guest-11b9dea3cf8c178d446d6b45": {
+      "profile": {
+        "id": "guest-11b9dea3cf8c178d446d6b45",
+        "email": null,
+        "displayName": "Guest session",
+        "initials": "GS",
+        "isGuest": true,
+        "createdAt": "2026-12-22T07:53:25.139Z",
+        "preferences": {
+          "assistantName": "Rare",
+          "preferredUserName": "",
+          "defaultModelId": "auto",
+          "tapFeedbackEnabled": true,
+          "tapMarkerColor": "#1D4ED8",
+          "tapMarkerSize": "md",
+          "wakePhraseEnabled": false,
+          "theme": "light",
+          "accentColor": "blue",
+          "updateChannel": "web-stable",
+          "executionMode": "work",
+          "permissionMode": "auto",
+          "speedMode": "fast",
+          "allowPaidFallback": false
+        }
+      },
+      "passwordHash": "",
+      "passwordSalt": ""
+    },
+    "guest-3122957545570614ea39477a": {
+      "profile": {
+        "id": "guest-3122957545570614ea39477a",
+        "email": null,
+        "displayName": "Guest session",
+        "initials": "GS",
+        "isGuest": true,
+        "createdAt": "2026-12-22T08:18:52.327Z",
+        "preferences": {
+          "assistantName": "Rare",
+          "preferredUserName": "",
+          "defaultModelId": "auto",
+          "tapFeedbackEnabled": true,
+          "tapMarkerColor": "#1D4ED8",
+          "tapMarkerSize": "md",
+          "wakePhraseEnabled": false,
+          "theme": "light",
+          "accentColor": "blue",
+          "updateChannel": "web-stable",
+          "executionMode": "work",
+          "permissionMode": "auto",
+          "speedMode": "fast",
+          "allowPaidFallback": false
+        }
+      },
+      "passwordHash": "",
+      "passwordSalt": ""
+    },
+    "guest-1e0c164a852fc9eb7c45add6": {
+      "profile": {
+        "id": "guest-1e0c164a852fc9eb7c45add6",
+        "email": null,
+        "displayName": "Guest session",
+        "initials": "GS",
+        "isGuest": true,
+        "createdAt": "2026-12-22T08:21:00.796Z",
+        "preferences": {
+          "assistantName": "Rare",
+          "preferredUserName": "",
+          "defaultModelId": "auto",
+          "tapFeedbackEnabled": true,
+          "tapMarkerColor": "#1D4ED8",
+          "tapMarkerSize": "md",
+          "wakePhraseEnabled": false,
+          "theme": "light",
+          "accentColor": "blue",
+          "updateChannel": "web-stable",
+          "executionMode": "work",
+          "permissionMode": "auto",
+          "speedMode": "fast",
+          "allowPaidFallback": false
+        }
+      },
+      "passwordHash": "",
+      "passwordSalt": ""
+    },
+    "guest-b8a28b9ecc91964641815034": {
+      "profile": {
+        "id": "guest-b8a28b9ecc91964641815034",
+        "email": null,
+        "displayName": "Guest session",
+        "initials": "GS",
+        "isGuest": true,
+        "createdAt": "2026-12-22T08:27:11.587Z",
+        "preferences": {
+          "assistantName": "Rare",
+          "preferredUserName": "",
+          "defaultModelId": "auto",
+          "tapFeedbackEnabled": true,
+          "tapMarkerColor": "#1D4ED8",
+          "tapMarkerSize": "md",
+          "wakePhraseEnabled": false,
+          "theme": "light",
+          "accentColor": "blue",
+          "updateChannel": "web-stable",
+          "executionMode": "work",
+          "permissionMode": "auto",
+          "speedMode": "fast",
+          "allowPaidFallback": false
+        }
+      },
+      "passwordHash": "",
+      "passwordSalt": ""
+    },
+    "guest-f6d3135eafacf1147e9ecadc": {
+      "profile": {
+        "id": "guest-f6d3135eafacf1147e9ecadc",
+        "email": null,
+        "displayName": "Guest session",
+        "initials": "GS",
+        "isGuest": true,
+        "createdAt": "2026-12-22T08:33:25.162Z",
+        "preferences": {
+          "assistantName": "Rare",
+          "preferredUserName": "",
+          "defaultModelId": "auto",
+          "tapFeedbackEnabled": true,
+          "tapMarkerColor": "#1D4ED8",
+          "tapMarkerSize": "md",
+          "wakePhraseEnabled": false,
+          "theme": "light",
+          "accentColor": "blue",
+          "updateChannel": "web-stable",
+          "executionMode": "work",
+          "permissionMode": "auto",
+          "speedMode": "fast",
+          "allowPaidFallback": false
+        }
+      },
+      "passwordHash": "",
+      "passwordSalt": ""
+    },
+    "guest-11ae3710a14d1b290b99e8bc": {
+      "profile": {
+        "id": "guest-11ae3710a14d1b290b99e8bc",
+        "email": null,
+        "displayName": "Guest session",
+        "initials": "GS",
+        "isGuest": true,
+        "createdAt": "2026-12-22T08:33:32.287Z",
+        "preferences": {
+          "assistantName": "Rare",
+          "preferredUserName": "",
+          "defaultModelId": "auto",
+          "tapFeedbackEnabled": true,
+          "tapMarkerColor": "#1D4ED8",
+          "tapMarkerSize": "md",
+          "wakePhraseEnabled": false,
+          "theme": "light",
+          "accentColor": "blue",
+          "updateChannel": "web-stable",
+          "executionMode": "work",
+          "permissionMode": "auto",
+          "speedMode": "fast",
+          "allowPaidFallback": false
+        }
+      },
+      "passwordHash": "",
+      "passwordSalt": ""
+    },
+    "guest-459e6795341354e828fc2546": {
+      "profile": {
+        "id": "guest-459e6795341354e828fc2546",
+        "email": null,
+        "displayName": "Guest session",
+        "initials": "GS",
+        "isGuest": true,
+        "createdAt": "2026-12-22T08:33:41.915Z",
+        "preferences": {
+          "assistantName": "Rare",
+          "preferredUserName": "",
+          "defaultModelId": "auto",
+          "tapFeedbackEnabled": true,
+          "tapMarkerColor": "#1D4ED8",
+          "tapMarkerSize": "md",
+          "wakePhraseEnabled": false,
+          "theme": "light",
+          "accentColor": "blue",
+          "updateChannel": "web-stable",
+          "executionMode": "work",
+          "permissionMode": "auto",
+          "speedMode": "fast",
+          "allowPaidFallback": false
+        }
+      },
+      "passwordHash": "",
+      "passwordSalt": ""
+    },
+    "guest-11eda6341d12ccf442db5767": {
+      "profile": {
+        "id": "guest-11eda6341d12ccf442db5767",
+        "email": null,
+        "displayName": "Guest session",
+        "initials": "GS",
+        "isGuest": true,
+        "createdAt": "2026-12-22T08:33:58.143Z",
+        "preferences": {
+          "assistantName": "Rare",
+          "preferredUserName": "",
+          "defaultModelId": "auto",
+          "tapFeedbackEnabled": true,
+          "tapMarkerColor": "#1D4ED8",
+          "tapMarkerSize": "md",
+          "wakePhraseEnabled": false,
+          "theme": "light",
+          "accentColor": "blue",
+          "updateChannel": "web-stable",
+          "executionMode": "work",
+          "permissionMode": "auto",
+          "speedMode": "fast",
+          "allowPaidFallback": false
+        }
+      },
+      "passwordHash": "",
+      "passwordSalt": ""
+    },
+    "guest-1e3b2e4bc9f3e7717bc1da76": {
+      "profile": {
+        "id": "guest-1e3b2e4bc9f3e7717bc1da76",
+        "email": null,
+        "displayName": "Guest session",
+        "initials": "GS",
+        "isGuest": true,
+        "createdAt": "2026-12-22T08:33:58.216Z",
+        "preferences": {
+          "assistantName": "Rare",
+          "preferredUserName": "",
+          "defaultModelId": "auto",
+          "tapFeedbackEnabled": true,
+          "tapMarkerColor": "#1D4ED8",
+          "tapMarkerSize": "md",
+          "wakePhraseEnabled": false,
+          "theme": "light",
+          "accentColor": "blue",
+          "updateChannel": "web-stable",
+          "executionMode": "work",
+          "permissionMode": "auto",
+          "speedMode": "fast",
+          "allowPaidFallback": false
+        }
+      },
+      "passwordHash": "",
+      "passwordSalt": ""
+    },
+    "guest-d56e50955e8b2609ae202da3": {
+      "profile": {
+        "id": "guest-d56e50955e8b2609ae202da3",
+        "email": null,
+        "displayName": "Guest session",
+        "initials": "GS",
+        "isGuest": true,
+        "createdAt": "2026-12-22T09:26:34.648Z",
+        "preferences": {
+          "assistantName": "Rare",
+          "preferredUserName": "",
+          "defaultModelId": "auto",
+          "tapFeedbackEnabled": true,
+          "tapMarkerColor": "#1D4ED8",
+          "tapMarkerSize": "md",
+          "wakePhraseEnabled": false,
+          "theme": "light",
+          "accentColor": "blue",
+          "updateChannel": "web-stable",
+          "executionMode": "work",
+          "permissionMode": "auto",
+          "speedMode": "fast",
+          "allowPaidFallback": false
+        }
+      },
+      "passwordHash": "",
+      "passwordSalt": ""
+    },
+    "guest-a12063c784f9c5d1d2a6b943": {
+      "profile": {
+        "id": "guest-a12063c784f9c5d1d2a6b943",
+        "email": null,
+        "displayName": "Guest session",
+        "initials": "GS",
+        "isGuest": true,
+        "createdAt": "2026-12-22T09:36:52.618Z",
+        "preferences": {
+          "assistantName": "Rare",
+          "preferredUserName": "",
+          "defaultModelId": "auto",
+          "tapFeedbackEnabled": true,
+          "tapMarkerColor": "#1D4ED8",
+          "tapMarkerSize": "md",
+          "wakePhraseEnabled": false,
+          "theme": "light",
+          "accentColor": "blue",
+          "updateChannel": "web-stable",
+          "executionMode": "work",
+          "permissionMode": "auto",
+          "speedMode": "fast",
+          "allowPaidFallback": false
+        }
+      },
+      "passwordHash": "",
+      "passwordSalt": ""
+    },
+    "guest-273e021bd41479ba07d37532": {
+      "profile": {
+        "id": "guest-273e021bd41479ba07d37532",
+        "email": null,
+        "displayName": "Guest session",
+        "initials": "GS",
+        "isGuest": true,
+        "createdAt": "2026-12-22T09:38:21.247Z",
+        "preferences": {
+          "assistantName": "Rare",
+          "preferredUserName": "",
+          "defaultModelId": "auto",
+          "tapFeedbackEnabled": true,
+          "tapMarkerColor": "#1D4ED8",
+          "tapMarkerSize": "md",
+          "wakePhraseEnabled": false,
+          "theme": "light",
+          "accentColor": "blue",
+          "updateChannel": "web-stable",
+          "executionMode": "work",
+          "permissionMode": "auto",
+          "speedMode": "fast",
+          "allowPaidFallback": false
+        }
+      },
+      "passwordHash": "",
+      "passwordSalt": ""
+    },
+    "guest-556c6dce3ada8a0ab69dcd01": {
+      "profile": {
+        "id": "guest-556c6dce3ada8a0ab69dcd01",
+        "email": null,
+        "displayName": "Guest session",
+        "initials": "GS",
+        "isGuest": true,
+        "createdAt": "2026-12-22T10:09:34.592Z",
+        "preferences": {
+          "assistantName": "Rare",
+          "preferredUserName": "",
+          "defaultModelId": "auto",
+          "tapFeedbackEnabled": true,
+          "tapMarkerColor": "#1D4ED8",
+          "tapMarkerSize": "md",
+          "wakePhraseEnabled": false,
+          "theme": "light",
+          "accentColor": "blue",
+          "updateChannel": "web-stable",
+          "executionMode": "work",
+          "permissionMode": "auto",
+          "speedMode": "fast",
+          "allowPaidFallback": false
+        }
+      },
+      "passwordHash": "",
+      "passwordSalt": ""
+    },
+    "guest-b00df17cf1b4a217e7eb109e": {
+      "profile": {
+        "id": "guest-b00df17cf1b4a217e7eb109e",
+        "email": null,
+        "displayName": "Guest session",
+        "initials": "GS",
+        "isGuest": true,
+        "createdAt": "2026-12-22T10:13:32.199Z",
+        "preferences": {
+          "assistantName": "Rare",
+          "preferredUserName": "",
+          "defaultModelId": "auto",
+          "tapFeedbackEnabled": true,
+          "tapMarkerColor": "#1D4ED8",
+          "tapMarkerSize": "md",
+          "wakePhraseEnabled": false,
+          "theme": "light",
+          "accentColor": "blue",
+          "updateChannel": "web-stable",
+          "executionMode": "work",
+          "permissionMode": "auto",
+          "speedMode": "fast",
+          "allowPaidFallback": false
+        }
+      },
+      "passwordHash": "",
+      "passwordSalt": ""
+    },
+    "guest-012d524d9b5ef18a7c12bf29": {
+      "profile": {
+        "id": "guest-012d524d9b5ef18a7c12bf29",
+        "email": null,
+        "displayName": "Guest session",
+        "initials": "GS",
+        "isGuest": true,
+        "createdAt": "2026-12-22T10:13:32.220Z",
+        "preferences": {
+          "assistantName": "Rare",
+          "preferredUserName": "",
+          "defaultModelId": "auto",
+          "tapFeedbackEnabled": true,
+          "tapMarkerColor": "#1D4ED8",
+          "tapMarkerSize": "md",
+          "wakePhraseEnabled": false,
+          "theme": "light",
+          "accentColor": "blue",
+          "updateChannel": "web-stable",
+          "executionMode": "work",
+          "permissionMode": "auto",
+          "speedMode": "fast",
+          "allowPaidFallback": false
+        }
+      },
+      "passwordHash": "",
+      "passwordSalt": ""
+    },
+    "guest-ef1ba8ee1a149a75d35a1108": {
+      "profile": {
+        "id": "guest-ef1ba8ee1a149a75d35a1108",
+        "email": null,
+        "displayName": "Guest session",
+        "initials": "GS",
+        "isGuest": true,
+        "createdAt": "2026-12-22T10:13:32.229Z",
+        "preferences": {
+          "assistantName": "Rare",
+          "preferredUserName": "",
+          "defaultModelId": "auto",
+          "tapFeedbackEnabled": true,
+          "tapMarkerColor": "#1D4ED8",
+          "tapMarkerSize": "md",
+          "wakePhraseEnabled": false,
+          "theme": "light",
+          "accentColor": "blue",
+          "updateChannel": "web-stable",
+          "executionMode": "work",
+          "permissionMode": "auto",
+          "speedMode": "fast",
+          "allowPaidFallback": false
+        }
+      },
+      "passwordHash": "",
+      "passwordSalt": ""
+    },
+    "guest-72948b2583d9c446d612c2d3": {
+      "profile": {
+        "id": "guest-72948b2583d9c446d612c2d3",
+        "email": null,
+        "displayName": "Guest session",
+        "initials": "GS",
+        "isGuest": true,
+        "createdAt": "2026-12-22T10:17:59.993Z",
+        "preferences": {
+          "assistantName": "Rare",
+          "preferredUserName": "",
+          "defaultModelId": "auto",
+          "tapFeedbackEnabled": true,
+          "tapMarkerColor": "#1D4ED8",
+          "tapMarkerSize": "md",
+          "wakePhraseEnabled": false,
+          "theme": "light",
+          "accentColor": "blue",
+          "updateChannel": "web-stable",
+          "executionMode": "work",
+          "permissionMode": "auto",
+          "speedMode": "fast",
+          "allowPaidFallback": false
+        }
+      },
+      "passwordHash": "",
+      "passwordSalt": ""
+    },
+    "guest-45ad6c8008ca0aaee785dc9f": {
+      "profile": {
+        "id": "guest-45ad6c8008ca0aaee785dc9f",
+        "email": null,
+        "displayName": "Guest session",
+        "initials": "GS",
+        "isGuest": true,
+        "createdAt": "2026-12-22T10:19:16.259Z",
+        "preferences": {
+          "assistantName": "Rare",
+          "preferredUserName": "",
+          "defaultModelId": "auto",
+          "tapFeedbackEnabled": true,
+          "tapMarkerColor": "#1D4ED8",
+          "tapMarkerSize": "md",
+          "wakePhraseEnabled": false,
+          "theme": "light",
+          "accentColor": "blue",
+          "updateChannel": "web-stable",
+          "executionMode": "work",
+          "permissionMode": "auto",
+          "speedMode": "fast",
+          "allowPaidFallback": false
+        }
+      },
+      "passwordHash": "",
+      "passwordSalt": ""
+    },
+    "guest-c50175fa21d73349759692f4": {
+      "profile": {
+        "id": "guest-c50175fa21d73349759692f4",
+        "email": null,
+        "displayName": "Guest session",
+        "initials": "GS",
+        "isGuest": true,
+        "createdAt": "2026-12-22T10:21:07.752Z",
+        "preferences": {
+          "assistantName": "Rare",
+          "preferredUserName": "",
+          "defaultModelId": "auto",
+          "tapFeedbackEnabled": true,
+          "tapMarkerColor": "#1D4ED8",
+          "tapMarkerSize": "md",
+          "wakePhraseEnabled": false,
+          "theme": "light",
+          "accentColor": "blue",
+          "updateChannel": "web-stable",
+          "executionMode": "work",
+          "permissionMode": "auto",
+          "speedMode": "fast",
+          "allowPaidFallback": false
+        }
+      },
+      "passwordHash": "",
+      "passwordSalt": ""
+    },
+    "guest-895c23b945f2967f1abf8105": {
+      "profile": {
+        "id": "guest-895c23b945f2967f1abf8105",
+        "email": null,
+        "displayName": "Guest session",
+        "initials": "GS",
+        "isGuest": true,
+        "createdAt": "2026-12-22T10:23:09.595Z",
+        "preferences": {
+          "assistantName": "Rare",
+          "preferredUserName": "",
+          "defaultModelId": "auto",
+          "tapFeedbackEnabled": true,
+          "tapMarkerColor": "#1D4ED8",
+          "tapMarkerSize": "md",
+          "wakePhraseEnabled": false,
+          "theme": "light",
+          "accentColor": "blue",
+          "updateChannel": "web-stable",
+          "executionMode": "work",
+          "permissionMode": "auto",
+          "speedMode": "fast",
+          "allowPaidFallback": false
+        }
+      },
+      "passwordHash": "",
+      "passwordSalt": ""
+    },
+    "guest-b0cde893559a265961396c64": {
+      "profile": {
+        "id": "guest-b0cde893559a265961396c64",
+        "email": null,
+        "displayName": "Guest session",
+        "initials": "GS",
+        "isGuest": true,
+        "createdAt": "2026-12-22T10:41:01.037Z",
+        "preferences": {
+          "assistantName": "Rare",
+          "preferredUserName": "",
+          "defaultModelId": "auto",
+          "tapFeedbackEnabled": true,
+          "tapMarkerColor": "#1D4ED8",
+          "tapMarkerSize": "md",
+          "wakePhraseEnabled": false,
+          "theme": "light",
+          "accentColor": "blue",
+          "updateChannel": "web-stable",
+          "executionMode": "work",
+          "permissionMode": "auto",
+          "speedMode": "fast",
+          "allowPaidFallback": false
+        }
+      },
+      "passwordHash": "",
+      "passwordSalt": ""
+    },
+    "guest-05281478e8821daea17df82e": {
+      "profile": {
+        "id": "guest-05281478e8821daea17df82e",
+        "email": null,
+        "displayName": "Guest session",
+        "initials": "GS",
+        "isGuest": true,
+        "createdAt": "2026-12-22T11:46:06.693Z",
+        "preferences": {
+          "assistantName": "Rare",
+          "preferredUserName": "",
+          "defaultModelId": "auto",
+          "tapFeedbackEnabled": true,
+          "tapMarkerColor": "#1D4ED8",
+          "tapMarkerSize": "md",
+          "wakePhraseEnabled": false,
+          "theme": "light",
+          "accentColor": "blue",
+          "updateChannel": "web-stable",
+          "executionMode": "work",
+          "permissionMode": "auto",
+          "speedMode": "fast",
+          "allowPaidFallback": false
+        }
+      },
+      "passwordHash": "",
+      "passwordSalt": ""
+    },
+    "guest-ab3adf141f9fd0055251ee75": {
+      "profile": {
+        "id": "guest-ab3adf141f9fd0055251ee75",
+        "email": null,
+        "displayName": "Guest session",
+        "initials": "GS",
+        "isGuest": true,
+        "createdAt": "2026-12-22T11:46:19.354Z",
+        "preferences": {
+          "assistantName": "Rare",
+          "preferredUserName": "",
+          "defaultModelId": "auto",
+          "tapFeedbackEnabled": true,
+          "tapMarkerColor": "#1D4ED8",
+          "tapMarkerSize": "md",
+          "wakePhraseEnabled": false,
+          "theme": "light",
+          "accentColor": "blue",
+          "updateChannel": "web-stable",
+          "executionMode": "work",
+          "permissionMode": "auto",
+          "speedMode": "fast",
+          "allowPaidFallback": false
+        }
+      },
+      "passwordHash": "",
+      "passwordSalt": ""
+    },
+    "guest-fa96268ddd3a5e517233044d": {
+      "profile": {
+        "id": "guest-fa96268ddd3a5e517233044d",
+        "email": null,
+        "displayName": "Guest session",
+        "initials": "GS",
+        "isGuest": true,
+        "createdAt": "2026-12-22T11:46:50.958Z",
+        "preferences": {
+          "assistantName": "Rare",
+          "preferredUserName": "",
+          "defaultModelId": "auto",
+          "tapFeedbackEnabled": true,
+          "tapMarkerColor": "#1D4ED8",
+          "tapMarkerSize": "md",
+          "wakePhraseEnabled": false,
+          "theme": "light",
+          "accentColor": "blue",
+          "updateChannel": "web-stable",
+          "executionMode": "work",
+          "permissionMode": "auto",
+          "speedMode": "fast",
+          "allowPaidFallback": false
+        }
+      },
+      "passwordHash": "",
+      "passwordSalt": ""
+    },
+    "guest-be54b921114aac0f903156ed": {
+      "profile": {
+        "id": "guest-be54b921114aac0f903156ed",
+        "email": null,
+        "displayName": "Guest session",
+        "initials": "GS",
+        "isGuest": true,
+        "createdAt": "2026-12-22T11:47:13.455Z",
+        "preferences": {
+          "assistantName": "Rare",
+          "preferredUserName": "",
+          "defaultModelId": "auto",
+          "tapFeedbackEnabled": true,
+          "tapMarkerColor": "#1D4ED8",
+          "tapMarkerSize": "md",
+          "wakePhraseEnabled": false,
+          "theme": "light",
+          "accentColor": "blue",
+          "updateChannel": "web-stable",
+          "executionMode": "work",
+          "permissionMode": "auto",
+          "speedMode": "fast",
+          "allowPaidFallback": false
+        }
+      },
+      "passwordHash": "",
+      "passwordSalt": ""
+    },
+    "guest-b15298dd47127b6a4f210c99": {
+      "profile": {
+        "id": "guest-b15298dd47127b6a4f210c99",
+        "email": null,
+        "displayName": "Guest session",
+        "initials": "GS",
+        "isGuest": true,
+        "createdAt": "2026-12-22T11:59:25.329Z",
+        "preferences": {
+          "assistantName": "Rare",
+          "preferredUserName": "",
+          "defaultModelId": "auto",
+          "tapFeedbackEnabled": true,
+          "tapMarkerColor": "#1D4ED8",
+          "tapMarkerSize": "md",
+          "wakePhraseEnabled": false,
+          "theme": "light",
+          "accentColor": "blue",
+          "updateChannel": "web-stable",
+          "executionMode": "work",
+          "permissionMode": "auto",
+          "speedMode": "fast",
+          "allowPaidFallback": false
+        }
+      },
+      "passwordHash": "",
+      "passwordSalt": ""
+    },
+    "guest-e90a643e48bff7d9b85017c5": {
+      "profile": {
+        "id": "guest-e90a643e48bff7d9b85017c5",
+        "email": null,
+        "displayName": "Guest session",
+        "initials": "GS",
+        "isGuest": true,
+        "createdAt": "2026-12-22T11:59:31.149Z",
+        "preferences": {
+          "assistantName": "Rare",
+          "preferredUserName": "",
+          "defaultModelId": "auto",
+          "tapFeedbackEnabled": true,
+          "tapMarkerColor": "#1D4ED8",
+          "tapMarkerSize": "md",
+          "wakePhraseEnabled": false,
+          "theme": "light",
+          "accentColor": "blue",
+          "updateChannel": "web-stable",
+          "executionMode": "work",
+          "permissionMode": "auto",
+          "speedMode": "fast",
+          "allowPaidFallback": false
+        }
+      },
+      "passwordHash": "",
+      "passwordSalt": ""
+    },
+    "guest-56380aa44c71ecbfd97c8102": {
+      "profile": {
+        "id": "guest-56380aa44c71ecbfd97c8102",
+        "email": null,
+        "displayName": "Guest session",
+        "initials": "GS",
+        "isGuest": true,
+        "createdAt": "2026-12-22T11:59:38.007Z",
+        "preferences": {
+          "assistantName": "Rare",
+          "preferredUserName": "",
+          "defaultModelId": "auto",
+          "tapFeedbackEnabled": true,
+          "tapMarkerColor": "#1D4ED8",
+          "tapMarkerSize": "md",
+          "wakePhraseEnabled": false,
+          "theme": "light",
+          "accentColor": "blue",
+          "updateChannel": "web-stable",
+          "executionMode": "work",
+          "permissionMode": "auto",
+          "speedMode": "fast",
+          "allowPaidFallback": false
+        }
+      },
+      "passwordHash": "",
+      "passwordSalt": ""
+    },
+    "guest-0af3a3a6561f900d9e2128cb": {
+      "profile": {
+        "id": "guest-0af3a3a6561f900d9e2128cb",
+        "email": null,
+        "displayName": "Guest session",
+        "initials": "GS",
+        "isGuest": true,
+        "createdAt": "2026-12-22T11:59:51.164Z",
+        "preferences": {
+          "assistantName": "Rare",
+          "preferredUserName": "",
+          "defaultModelId": "auto",
+          "tapFeedbackEnabled": true,
+          "tapMarkerColor": "#1D4ED8",
+          "tapMarkerSize": "md",
+          "wakePhraseEnabled": false,
+          "theme": "light",
+          "accentColor": "blue",
+          "updateChannel": "web-stable",
+          "executionMode": "work",
+          "permissionMode": "auto",
+          "speedMode": "fast",
+          "allowPaidFallback": false
+        }
+      },
+      "passwordHash": "",
+      "passwordSalt": ""
+    },
+    "guest-19206fd5f7adcb6d59410f64": {
+      "profile": {
+        "id": "guest-19206fd5f7adcb6d59410f64",
+        "email": null,
+        "displayName": "Guest session",
+        "initials": "GS",
+        "isGuest": true,
+        "createdAt": "2026-12-22T11:59:51.180Z",
+        "preferences": {
+          "assistantName": "Rare",
+          "preferredUserName": "",
+          "defaultModelId": "auto",
           "tapFeedbackEnabled": true,
           "tapMarkerColor": "#1D4ED8",
           "tapMarkerSize": "md",
@@ -892,6 +1761,339 @@
       ],
       "createdAt": "2026-12-22T06:19:52.056Z",
       "updatedAt": "2026-12-22T06:20:34.009Z"
+    },
+    "thr-862e5d28": {
+      "id": "thr-862e5d28",
+      "ownerId": "guest-7e5ef1cfccf4588a118a41c0",
+      "title": "Do you know you were supposed to have access to my phone",
+      "messages": [
+        {
+          "id": "b05d09ef-5480-462e-8594-43e9d1b80ccf",
+          "role": "user",
+          "text": "Do you know you were supposed to have access to my phone. Do you know zerotap?",
+          "createdAt": "2026-12-22T07:52:06.391Z"
+        },
+        {
+          "id": "fcdecbcf-08e3-42a3-8b81-5877a6554f31",
+          "role": "user",
+          "text": "Have I scheduled anything yet?",
+          "createdAt": "2026-12-22T08:27:08.156Z"
+        },
+        {
+          "id": "5d304cd4-9d19-4155-86cb-34847e3f1f33",
+          "role": "assistant",
+          "text": "I am Rare, your calm and precise personal assistant and computer workspace. \n\nTo address your questions directly:\n\n1. **Phone Access:** I do not have access to physical Android hardware or your device's local system. As an AI assistant, I only interact with what is provided within our current chat interface unless specific integrations are configured (which I currently do not have for your phone).\n2. **\"Zerotap\":** I am not familiar with \"Zerotap\" as an integrated tool or connected service within my current capabilities. \n3. **Scheduled Items:** Because I do not have access to your personal calendars, device storage, or external accounts, I have no way of knowing if you have scheduled anything yet. \n\nIf you would like me to help you draft a schedule, organize tasks, or process information you provide directly here in our chat, I am ready to assist.",
+          "modelUsed": "gemini-3.5-flash-lite",
+          "routeReason": "Completed on Gemini 3.5 Flash Lite.",
+          "interrupted": false,
+          "createdAt": "2026-12-22T08:27:12.285Z"
+        }
+      ],
+      "createdAt": "2026-12-22T07:52:06.391Z",
+      "updatedAt": "2026-12-22T08:27:12.285Z"
+    },
+    "thr-06a74eb1": {
+      "id": "thr-06a74eb1",
+      "ownerId": "guest-c37aa5c5585943eff41f95c3",
+      "title": "Say hello as Rare.",
+      "messages": [
+        {
+          "id": "fefef3a6-f2a2-468d-9317-9609b3b6f3c8",
+          "role": "user",
+          "text": "Say hello as Rare.",
+          "createdAt": "2026-12-22T07:53:24.029Z"
+        },
+        {
+          "id": "fd2ef5cb-8492-4725-8ffa-cbb93e415321",
+          "role": "assistant",
+          "text": "Hello. I am Rare, your personal assistant and computer workspace. How may I assist you today?",
+          "modelUsed": "gemini-3-flash-preview",
+          "routeReason": "Completed on Gemini 3 Flash.",
+          "interrupted": false,
+          "createdAt": "2026-12-22T07:53:25.127Z"
+        }
+      ],
+      "createdAt": "2026-12-22T07:53:24.029Z",
+      "updatedAt": "2026-12-22T07:53:25.127Z"
+    },
+    "thr-8673184a": {
+      "id": "thr-8673184a",
+      "ownerId": "guest-b8a28b9ecc91964641815034",
+      "title": "Smoke Test",
+      "messages": [
+        {
+          "id": "c00fc6d0-5654-4e2e-8f06-a5bee36a4155",
+          "role": "user",
+          "text": "Research electric bikes and build a web app for comparing them",
+          "createdAt": "2026-12-22T08:27:12.161Z"
+        },
+        {
+          "id": "aaaa89ba-f2fc-4e38-bcba-43c684c2ea7e",
+          "role": "assistant",
+          "text": "Here is my plan before taking action:\n\n1. Decompose objective across Research, Project Build (speed: fast).\n2. Run independent specialist agent nodes in parallel with shared memory handoffs.\n3. Stream live agent progress both inside Chat and each target workspace, then run QA checks.",
+          "modelUsed": "rare-planner",
+          "executionPlan": {
+            "id": "plan-fb2ac7ca",
+            "title": "Multi-Agent Plan (2 departments)",
+            "summary": "Research electric bikes and build a web app for comparing them",
+            "steps": [
+              "Decompose objective across Research, Project Build (speed: fast).",
+              "Run independent specialist agent nodes in parallel with shared memory handoffs.",
+              "Stream live agent progress both inside Chat and each target workspace, then run QA checks."
+            ],
+            "riskLevel": "medium",
+            "requiresApproval": true,
+            "status": "pending",
+            "action": {
+              "kind": "chat_execute",
+              "originalMessage": "Research electric bikes and build a web app for comparing them",
+              "sensitive": false,
+              "summary": "Research electric bikes and build a web app for comparing them"
+            }
+          },
+          "createdAt": "2026-12-22T08:27:12.164Z"
+        },
+        {
+          "id": "bca6cd42-9380-4376-8c30-7b70c4a3ce31",
+          "role": "user",
+          "text": "Create a project for a habit tracker app",
+          "createdAt": "2026-12-22T08:27:12.173Z"
+        },
+        {
+          "id": "d3e97ce4-5803-405b-9a17-e7e33ba43988",
+          "role": "assistant",
+          "text": "Permission needed to run: **Create a project for a habit tracker app**.",
+          "modelUsed": "rare-guard",
+          "permissionRequest": {
+            "id": "perm-0a07e45e",
+            "title": "Permission required",
+            "detail": "Rare wants to run: Create a project for a habit tracker app (Project Build).",
+            "riskLevel": "low",
+            "sensitive": false,
+            "status": "pending",
+            "action": {
+              "kind": "chat_execute",
+              "originalMessage": "Create a project for a habit tracker app",
+              "sensitive": false,
+              "summary": "Create a project for a habit tracker app"
+            }
+          },
+          "createdAt": "2026-12-22T08:27:12.175Z"
+        },
+        {
+          "id": "09686a7f-d3cd-4536-b119-77f58c17bf8b",
+          "role": "user",
+          "text": "Reply in one short sentence saying hello.",
+          "createdAt": "2026-12-22T08:27:12.182Z"
+        }
+      ],
+      "createdAt": "2026-12-22T08:27:12.154Z",
+      "updatedAt": "2026-12-22T08:27:12.182Z"
+    },
+    "thr-015a5fa0": {
+      "id": "thr-015a5fa0",
+      "ownerId": "guest-d56e50955e8b2609ae202da3",
+      "title": "What is Zerotap?",
+      "messages": [
+        {
+          "id": "6af96052-fb71-40e7-8734-365f453a2158",
+          "role": "user",
+          "text": "What is Zerotap?",
+          "createdAt": "2026-12-22T09:26:34.782Z"
+        },
+        {
+          "id": "7765f6c8-a693-4d65-ba27-8121b5f7db40",
+          "role": "assistant",
+          "text": "I don't have live web search access in this turn, so I can't verify a specific newer startup or standalone app named **Zerotap**. However, in tech and software, **zero-tap** most commonly refers to:\n\n### 1. WhatsApp Business Zero-Tap Authentication\nIn the **WhatsApp Business API** (and messaging providers like **Twilio**), *zero-tap authentication* is a one-time password (OTP) verification flow for Android apps:\n- When a user signs in, the OTP is delivered over WhatsApp.\n- Through an Android handshake between WhatsApp and your app, the code is automatically read and verified—no manual typing, copy/pasting, or tapping an autofill button required.\n- It reduces login friction compared to **one-tap autofill** or **copy-code** templates.\n\n*(Note: Rare's Plugins catalog includes both **WhatsApp Business** and **Twilio**—neither is currently connected.)*\n\n### 2. Zero-Tap UX / Authentication (General Concept)\nMore broadly, \"zero-tap\" describes interactions designed to complete automatically without a manual tap, such as:\n- **Silent Network Authentication (SNA)** or carrier-based SIM verification\n- **Automatic OTP retrieval** (e.g., Android SMS Retriever API)\n- **Passive contactless or proximity triggers** (e.g., automatic check-ins or hands-free payment/access flows)\n\n---\n\n### Looking for a specific app or company called \"Zerotap\"?\nBecause I couldn't run a live lookup here, if you're referring to a specific product, website, or tool (such as an AI agent, automation app, NFC/payment product, or open-source repo), you can:\n- Run a lookup in Rare's **Research** workspace (*Grounded Research*) to pull live sources, or\n- Paste the URL or a bit of context here (e.g., industry or platform) and I'll break down what it does and how it relates to your workspace.",
+          "modelUsed": "gemini-helium",
+          "switchedFrom": "gemini-3.5-flash-lite",
+          "routeReason": "Completed on Gemini Helium.",
+          "interrupted": false,
+          "createdAt": "2026-12-22T09:29:24.144Z"
+        }
+      ],
+      "createdAt": "2026-12-22T09:26:34.782Z",
+      "updatedAt": "2026-12-22T09:29:24.144Z"
+    },
+    "thr-25849ac0": {
+      "id": "thr-25849ac0",
+      "ownerId": "guest-a12063c784f9c5d1d2a6b943",
+      "title": "What is Zerotap?",
+      "messages": [
+        {
+          "id": "635c9d29-42c3-4e86-909a-8b542dbda180",
+          "role": "user",
+          "text": "What is Zerotap?",
+          "createdAt": "2026-12-22T09:36:52.673Z"
+        },
+        {
+          "id": "841937ca-110f-4b3a-9e15-94a3201f8f30",
+          "role": "assistant",
+          "text": "**\"Zerotap\"** most commonly refers to an AI Android automation companion app, though the name is also used by a few other smaller projects and mobile features:\n\n### Primary Match\n- **Zerotap (`zerotap-app/agent`)** — A companion app for Android that enables AI agent capabilities using Android's accessibility service and screen automation ([GitHub](https://github.com/zerotap-app/agent)).\n\n### Other Projects & Uses of \"Zero-Tap\"\n- **TakaLavi/ZeroTap** — An autonomous phone agent for Android 15 powered by Xiaomi MiMo ([GitHub](https://github.com/TakaLavi/ZeroTap)).\n- **julien-m/zerotap** — A minimal iPhone and Apple Watch stopwatch featuring one-tap reset while running ([GitHub](https://github.com/julien-m/zerotap)).\n- **Zero-Tap Sign-In (Android)** — A broader Android authentication change covered by [Corbado (April 2027 deadline)](https://news.google.com/rss/articles/CBMifkFVX3lxTE51MnVOUW9FWllqczhwUTJWQUFIbEtkeG1jNlktckZ5VlpxaFNab1lRODNDS003YWc5QzJDajh4dHVjSENXQ0otSkFodHoySWoxMUNtQzgxWW9uWVNWYzlfd2pPT3owRHlsYUFja1NYa2RBdjkwNVh5NXJXTTUydw?oc=5) and [Gadgets 360](https://news.google.com/rss/articles/CBMiwAFBVV95cUxOSmR5ckp3aTlONVpPXzU4ekpSWUttWUFhc0I3ZDlDeWl1bTd2VjRMX2dFUGtvU2hlYzNUOWdkR3EtOXFBWXBvaTFJS1pYbnpwRGVvbTM0VHV2Q29OU0dkVjZxVzFvdTh4MUpod3Z5RTNfNHZpcWxJQVJjU2tBNmx1WkQyd3RwRmdsNVNyRWNqbEVpUW5IT2NwWDd5Wnd3X0dUNW9Ha0R1cDVTbkd5LWtXUHpJcE1MTTc1UmJEWWk1OXTSAcYBQVVfeXFMTzhkZldDOFNsSjFYSmRkQnhuOUdsTUg0ZjU2dXpLNUtIb0paUllJLURGQXlHNTZZQ1BVbWdEbkY0R19KZEl1WHZzUmFFdVZBeFFybWxRYlZrUjlnaVhzQVY2U3MzM1NvSUt4d0lsbU1GbEdRbVNXQTBlMEVnX3NrYk12RFV2RGU3QmVoZUl6MzNYb1l3THNTckRTQVZtZ2lfblgxY2xVaUU5VDNEeDhVME05ODVzVHl5VFFSdjZfUi1sV3FaMU1n?oc=5).\n- **MTA \"Zero-Tap\" Arrivals** — A real-time transit tracking feature introduced in the revamped MTA mobile app ([Secret NYC](https://news.google.com/rss/articles/CBMiX0FVX3lxTE5sUC1wQXJpMEVlRUhkVmVIZFlBMzJ3R0hCQnl6TFZJaEthaVFhZVlmNnhYbDdreTBCTkpnY2ZGWmVhY1RieFhQeUNKNm9YbHA5T3R2aGtUdDVyalR2ZVJ3?oc=5)).\n\n*(Note: There is also a similarly named C library called [`dpt/zerotape`](https://github.com/dpt/zerotape) for saving and loading data structures as structured text.)*\n\n### Relation to Rare\nZerotap is not currently a plugin or connector in Rare's catalog (though Rare does include an `androidCompanion` server module and can export ready-to-build Android `.apk` packages). If you meant one specific Zerotap project or feature above, let me know and I can dig deeper.",
+          "modelUsed": "gemini-helium",
+          "routeReason": "Completed on Gemini Helium.",
+          "citations": [
+            {
+              "title": "zerotap-app/agent (16 stars)",
+              "url": "https://github.com/zerotap-app/agent",
+              "domain": "github.com"
+            },
+            {
+              "title": "dpt/zerotape (6 stars)",
+              "url": "https://github.com/dpt/zerotape",
+              "domain": "github.com"
+            },
+            {
+              "title": "TakaLavi/ZeroTap (1 stars)",
+              "url": "https://github.com/TakaLavi/ZeroTap",
+              "domain": "github.com"
+            },
+            {
+              "title": "julien-m/zerotap (0 stars)",
+              "url": "https://github.com/julien-m/zerotap",
+              "domain": "github.com"
+            },
+            {
+              "title": "Zero-Tap Sign-In: Android's April 2027 Deadline - Corbado",
+              "url": "https://news.google.com/rss/articles/CBMifkFVX3lxTE51MnVOUW9FWllqczhwUTJWQUFIbEtkeG1jNlktckZ5VlpxaFNab1lRODNDS003YWc5QzJDajh4dHVjSENXQ0otSkFodHoySWoxMUNtQzgxWW9uWVNWYzlfd2pPT3owRHlsYUFja1NYa2RBdjkwNVh5NXJXTTUydw?oc=5",
+              "domain": "news.google.com"
+            },
+            {
+              "title": "Elevating app quality: Reducing memory usage and improving device migration - Android Developers Blog",
+              "url": "https://news.google.com/rss/articles/CBMipwFBVV95cUxQb1hKbU9mZjFkejhiZU5nTFFqLW1MUXNETkUyYk5lWnB4bmE3eEF6WEJwMFktc0NhN1pyLXpKcDBDa0pwRHpTOGw0c3pfNngyQk5MOUl3dERTTGhGeWdGOS1CLTNrSllJVGtVUWhhT2xqQUtuVjh2RElRZmM2OVFyUXlyb2JOWlJlYkdTc0ZiYUg4bk9JbTVESktjUzhFczk2RHJDYlhhZw?oc=5",
+              "domain": "news.google.com"
+            }
+          ],
+          "interrupted": false,
+          "createdAt": "2026-12-22T09:37:35.348Z"
+        }
+      ],
+      "createdAt": "2026-12-22T09:36:52.673Z",
+      "updatedAt": "2026-12-22T09:37:35.348Z"
+    },
+    "thr-9c67ecfe": {
+      "id": "thr-9c67ecfe",
+      "ownerId": "guest-a12063c784f9c5d1d2a6b943",
+      "title": "List your own workspaces and how you publish apps withou",
+      "messages": [
+        {
+          "id": "908f2573-f279-4e51-b437-a54770adef3f",
+          "role": "user",
+          "text": "List your own workspaces and how you publish apps without Vercel.",
+          "createdAt": "2026-12-22T09:37:35.359Z"
+        },
+        {
+          "id": "7cc963eb-dd15-478b-88c5-310b6e4f8ad5",
+          "role": "assistant",
+          "text": "Could not run **vercel** (list_projects): Plugin \"vercel\" is not connected yet. Connect it in Plugins.",
+          "modelUsed": "plugin:vercel",
+          "createdAt": "2026-12-22T09:37:35.363Z"
+        }
+      ],
+      "createdAt": "2026-12-22T09:37:35.359Z",
+      "updatedAt": "2026-12-22T09:37:35.363Z"
+    },
+    "thr-90a86d9e": {
+      "id": "thr-90a86d9e",
+      "ownerId": "guest-273e021bd41479ba07d37532",
+      "title": "List your own workspaces and explain how you publish app",
+      "messages": [
+        {
+          "id": "216f3eff-7862-4ced-8caa-6c316c153ead",
+          "role": "user",
+          "text": "List your own workspaces and explain how you publish apps without Vercel.",
+          "createdAt": "2026-12-22T09:38:21.295Z"
+        },
+        {
+          "id": "d6ae5512-87d1-4e31-92b3-1fc88b21a235",
+          "role": "assistant",
+          "text": "I have **10 active UI workspaces** in my running interface:\n\n1. **Chat** (`ChatWorkspace`)\n2. **Documents** (`DocumentsWorkspace`)\n3. **Plugins** (`PluginsWorkspace`)\n4. **Projects** (`ProjectsWorkspace`)\n5. **Registry** (`RegistryWorkspace`)\n6. **Research** (`Grounded Research`)\n7. **SelfBuild** (`SelfBuildWorkspace`)\n8. **Settings** (`SettingsWorkspace`)\n9. **Studio** (`StudioWorkspace`)\n10. **Tasks** (`TasksWorkspace`)\n\n*(Outside of those core workspaces, I also have supporting components and overlays: `AssistantOverlay`, `AuthModal`, `MissionWorkstation`, `Sidebar`, and `VoiceCallModal`.)*\n\n---\n\n### How I Publish Apps Without Vercel\n\nYou do not need Vercel (or even GitHub) to host web apps built in Rare:\n\n- **Direct built-in web hosting:** Rare can publish web apps live directly on its own server under the path **`/published/<slug>/`**, bypassing external hosting platforms like Vercel or GitHub Pages entirely.\n- **Native package exports (optional):** If you want standalone installable builds rather than a web route, Rare's built-in packaging capability (`projectPackager`) can also export ready-to-build **Android (`.apk`)** and **Windows (`.exe`)** packages complete with automated GitHub Actions build workflows (that part only uses GitHub if you choose to run those automated build workflows; the **GitHub** connector is currently available in my catalog, though not connected right now).\n\nRight now, your workspace shows **0 projects** and **0 published live apps**. If you want to create and publish one, just let me know what you'd like to build.",
+          "modelUsed": "gemini-helium",
+          "routeReason": "Completed on Gemini Helium.",
+          "citations": [
+            {
+              "title": "Top 6 Vercel alternatives: Key features and pricing - Hostinger",
+              "url": "https://news.google.com/rss/articles/CBMia0FVX3lxTFBjZm5wQ0hTS3hsZFpUei1uMTBvVG9JWnFoUS1WNUlQeHZ1ZzQxemRzN2pjRUV3bllTeVZ0RTBNdkFpRjZoVFVPeGZWVXo3RmZFb0xQYS0teEpFN0FZdzVVV0JpWjJpYWIyM3NB?oc=5",
+              "domain": "news.google.com"
+            },
+            {
+              "title": "Vercel Token Pass vs OpenCode Go - Vercel",
+              "url": "https://news.google.com/rss/articles/CBMibEFVX3lxTE1nLVVOeFZIeEtreUM3dnhBajFSVTZKT0VRX3pmLWI1ZDZkUHh3YlZjZ21PbU1PbEpvakU0bkE5Q25MT016Y3hFQW5Yd2liUjZxamp6SVlIUWpxXzZtUDliUWYxQUtBekJ6UGJLSQ?oc=5",
+              "domain": "news.google.com"
+            },
+            {
+              "title": "Jev 1.16 LTSafe: 24-Month Support, 50% Off Through 2026 - explainx.ai",
+              "url": "https://news.google.com/rss/articles/CBMiugFBVV95cUxQNGtHTjNaSXhMZVdsOTEzQWt3MjY1c3I4dGt4NUVYVGN2Y2hBeTEyX3dIQWlFeDJMRWxXeVp5d0x4TnRPOUlnMzJyNGxZMl9XZmFaZ1dlS3ZzNkFfeDAtR0Vaa2xYWDJXZFlHSXdRTkszcXM4QWFEajlMQWh4TzFMNmVDeDJqbU1LR0JXTG1ZZEJNQXMxVEwwcFNld285Z1V2M1dyT1FxeVZGaVlVNW9PeENsRDQ2V2gzMFE?oc=5",
+              "domain": "news.google.com"
+            },
+            {
+              "title": "real-world gen AI use cases from the world's leading organizations - Google Cloud",
+              "url": "https://news.google.com/rss/articles/CBMimwFBVV95cUxNNFZzcHc0ckFXSnFSMkVKZ3JyZmdlWmZpOGpOOFJWZUszN1dsaFl5MndRVWloX0Y3ZjRRanhhYTlqTGlLVjQwazVvQ2dyMlAwQU1SR3ZHSmxXYUlCSTZjblV0THNEaVlTM21XMGdwc0xYcnRyWUdZcFBmZHdIWXdfLWxRWUpnVm95WW9WLVZWcVFKMzU0RHdXR3ZKRQ?oc=5",
+              "domain": "news.google.com"
+            }
+          ],
+          "interrupted": false,
+          "createdAt": "2026-12-22T09:38:41.520Z"
+        }
+      ],
+      "createdAt": "2026-12-22T09:38:21.295Z",
+      "updatedAt": "2026-12-22T09:38:41.520Z"
+    },
+    "thr-5fd58e20": {
+      "id": "thr-5fd58e20",
+      "ownerId": "guest-56380aa44c71ecbfd97c8102",
+      "title": "Reply with exactly: OK",
+      "messages": [
+        {
+          "id": "758618a3-fa90-481c-baff-a36e66042ec6",
+          "role": "user",
+          "text": "Reply with exactly: OK",
+          "createdAt": "2026-12-22T11:59:38.056Z"
+        },
+        {
+          "id": "c236942e-71b7-452d-805b-d67755e289d6",
+          "role": "assistant",
+          "text": "OK",
+          "modelUsed": "gemini-3.1-flash-lite-preview",
+          "routeReason": "Completed on Gemini 3.1 Flash Lite.",
+          "citations": [
+            {
+              "title": "arashstar1/bot-lua (44 stars)",
+              "url": "https://github.com/arashstar1/bot-lua",
+              "domain": "github.com"
+            },
+            {
+              "title": "johnlewis321/Strike-note-on-Sap-Users-Email-List-Up-in-Arms-About-Sap-Users-Email-List- (1 stars)",
+              "url": "https://github.com/johnlewis321/Strike-note-on-Sap-Users-Email-List-Up-in-Arms-About-Sap-Users-Email-List-",
+              "domain": "github.com"
+            },
+            {
+              "title": "Reply 1988",
+              "url": "https://en.wikipedia.org/wiki/Reply_1988",
+              "domain": "en.wikipedia.org"
+            },
+            {
+              "title": "Gunfight at the O.K. Corral",
+              "url": "https://en.wikipedia.org/wiki/Gunfight_at_the_O.K._Corral",
+              "domain": "en.wikipedia.org"
+            },
+            {
+              "title": "OkCupid",
+              "url": "https://en.wikipedia.org/wiki/OkCupid",
+              "domain": "en.wikipedia.org"
+            },
+            {
+              "title": "Will these apparent research fraudsters apologize? Will they return the government funds that they misallocated? Will their employers be ok with them continuing to teach students, release purported research papers, and draw salaries? I don’t know the answer - Columbia University",
+              "url": "https://news.google.com/rss/articles/CBMiZkFVX3lxTFB5T3ZpSmJrSEZUa2lONHYxZEVJcU9ncHFyUnUyRjMxcjBfT2RaY1VuMEVNNE11ZkZjTnQ1eDVpRkxiT3doZThvLTRUVTFDako1NWRhck9DS0RlUVlCamFjcmRZVHVvdw?oc=5",
+              "domain": "news.google.com"
+            }
+          ],
+          "interrupted": false,
+          "createdAt": "2026-12-22T11:59:39.432Z"
+        }
+      ],
+      "createdAt": "2026-12-22T11:59:38.056Z",
+      "updatedAt": "2026-12-22T11:59:39.432Z"
     }
   },
   "documents": {
@@ -909,6 +2111,21 @@
       "pdfExportReady": true,
       "createdAt": "2026-12-22T05:08:00.860Z",
       "updatedAt": "2026-12-22T05:08:00.860Z"
+    },
+    "doc-8d14cc9d": {
+      "id": "doc-8d14cc9d",
+      "ownerId": "guest-556c6dce3ada8a0ab69dcd01",
+      "title": "Test Note",
+      "sourceType": "transcript",
+      "originalFilename": "test.wav",
+      "mimeType": "audio/wav",
+      "sizeBytes": 38,
+      "contentText": "No speech detected in audio recording.",
+      "sha256": "b98717bb8b803e4db49b596ca7b6dde43d470292e56d36d0a3b2d0cbae828843",
+      "pdfExportReady": true,
+      "transcribedByModel": "gemini-3.5-transcribe",
+      "createdAt": "2026-12-22T10:09:35.310Z",
+      "updatedAt": "2026-12-22T10:09:35.310Z"
     }
   },
   "researchReports": {},
@@ -930,6 +2147,273 @@
     }
   },
   "voiceProfiles": {},
+  "speechProfiles": {
+    "guest-f6d3135eafacf1147e9ecadc": {
+      "ownerId": "guest-f6d3135eafacf1147e9ecadc",
+      "accentOrStyle": "",
+      "styleNotes": "",
+      "customVocabulary": [],
+      "corrections": [],
+      "stats": {
+        "totalTranscriptions": 0,
+        "totalCorrections": 0,
+        "autoReplacementsApplied": 0
+      },
+      "updatedAt": "2026-12-22T08:33:25.181Z"
+    },
+    "guest-11ae3710a14d1b290b99e8bc": {
+      "ownerId": "guest-11ae3710a14d1b290b99e8bc",
+      "accentOrStyle": "",
+      "styleNotes": "",
+      "customVocabulary": [],
+      "corrections": [],
+      "stats": {
+        "totalTranscriptions": 0,
+        "totalCorrections": 0,
+        "autoReplacementsApplied": 0
+      },
+      "updatedAt": "2026-12-22T08:33:32.301Z"
+    },
+    "guest-459e6795341354e828fc2546": {
+      "ownerId": "guest-459e6795341354e828fc2546",
+      "accentOrStyle": "West African English",
+      "styleNotes": "Fast cadence",
+      "customVocabulary": [
+        "RareSpecials"
+      ],
+      "corrections": [
+        {
+          "id": "spc-7e5ee7f6",
+          "fromPhrase": "rare special",
+          "toPhrase": "RareSpecials",
+          "context": "chat",
+          "count": 1,
+          "createdAt": "2026-12-22T08:33:41.963Z"
+        }
+      ],
+      "stats": {
+        "totalTranscriptions": 0,
+        "totalCorrections": 1,
+        "autoReplacementsApplied": 0
+      },
+      "updatedAt": "2026-12-22T08:33:41.963Z"
+    },
+    "guest-11eda6341d12ccf442db5767": {
+      "ownerId": "guest-11eda6341d12ccf442db5767",
+      "accentOrStyle": "",
+      "styleNotes": "",
+      "customVocabulary": [],
+      "corrections": [],
+      "stats": {
+        "totalTranscriptions": 0,
+        "totalCorrections": 0,
+        "autoReplacementsApplied": 0
+      },
+      "updatedAt": "2026-12-22T08:33:58.223Z"
+    },
+    "guest-1e3b2e4bc9f3e7717bc1da76": {
+      "ownerId": "guest-1e3b2e4bc9f3e7717bc1da76",
+      "accentOrStyle": "",
+      "styleNotes": "",
+      "customVocabulary": [],
+      "corrections": [],
+      "stats": {
+        "totalTranscriptions": 0,
+        "totalCorrections": 0,
+        "autoReplacementsApplied": 0
+      },
+      "updatedAt": "2026-12-22T08:33:58.217Z"
+    },
+    "guest-d56e50955e8b2609ae202da3": {
+      "ownerId": "guest-d56e50955e8b2609ae202da3",
+      "accentOrStyle": "",
+      "styleNotes": "",
+      "customVocabulary": [],
+      "corrections": [],
+      "stats": {
+        "totalTranscriptions": 0,
+        "totalCorrections": 0,
+        "autoReplacementsApplied": 0
+      },
+      "updatedAt": "2026-12-22T09:26:34.659Z"
+    },
+    "guest-a12063c784f9c5d1d2a6b943": {
+      "ownerId": "guest-a12063c784f9c5d1d2a6b943",
+      "accentOrStyle": "",
+      "styleNotes": "",
+      "customVocabulary": [],
+      "corrections": [],
+      "stats": {
+        "totalTranscriptions": 0,
+        "totalCorrections": 0,
+        "autoReplacementsApplied": 0
+      },
+      "updatedAt": "2026-12-22T09:36:52.629Z"
+    },
+    "guest-273e021bd41479ba07d37532": {
+      "ownerId": "guest-273e021bd41479ba07d37532",
+      "accentOrStyle": "",
+      "styleNotes": "",
+      "customVocabulary": [],
+      "corrections": [],
+      "stats": {
+        "totalTranscriptions": 0,
+        "totalCorrections": 0,
+        "autoReplacementsApplied": 0
+      },
+      "updatedAt": "2026-12-22T09:38:21.256Z"
+    },
+    "guest-556c6dce3ada8a0ab69dcd01": {
+      "ownerId": "guest-556c6dce3ada8a0ab69dcd01",
+      "accentOrStyle": "",
+      "styleNotes": "",
+      "customVocabulary": [],
+      "corrections": [],
+      "stats": {
+        "totalTranscriptions": 0,
+        "totalCorrections": 0,
+        "autoReplacementsApplied": 0
+      },
+      "updatedAt": "2026-12-22T10:09:34.613Z"
+    },
+    "guest-ef1ba8ee1a149a75d35a1108": {
+      "ownerId": "guest-ef1ba8ee1a149a75d35a1108",
+      "accentOrStyle": "",
+      "styleNotes": "",
+      "customVocabulary": [],
+      "corrections": [],
+      "stats": {
+        "totalTranscriptions": 0,
+        "totalCorrections": 0,
+        "autoReplacementsApplied": 0
+      },
+      "updatedAt": "2026-12-22T10:13:32.232Z"
+    },
+    "guest-72948b2583d9c446d612c2d3": {
+      "ownerId": "guest-72948b2583d9c446d612c2d3",
+      "accentOrStyle": "",
+      "styleNotes": "",
+      "customVocabulary": [],
+      "corrections": [],
+      "stats": {
+        "totalTranscriptions": 0,
+        "totalCorrections": 0,
+        "autoReplacementsApplied": 0
+      },
+      "updatedAt": "2026-12-22T10:18:00.053Z"
+    },
+    "guest-c50175fa21d73349759692f4": {
+      "ownerId": "guest-c50175fa21d73349759692f4",
+      "accentOrStyle": "",
+      "styleNotes": "",
+      "customVocabulary": [],
+      "corrections": [],
+      "stats": {
+        "totalTranscriptions": 0,
+        "totalCorrections": 0,
+        "autoReplacementsApplied": 0
+      },
+      "updatedAt": "2026-12-22T10:21:08.359Z"
+    },
+    "guest-895c23b945f2967f1abf8105": {
+      "ownerId": "guest-895c23b945f2967f1abf8105",
+      "accentOrStyle": "",
+      "styleNotes": "",
+      "customVocabulary": [],
+      "corrections": [],
+      "stats": {
+        "totalTranscriptions": 0,
+        "totalCorrections": 0,
+        "autoReplacementsApplied": 0
+      },
+      "updatedAt": "2026-12-22T10:23:13.175Z"
+    },
+    "guest-b0cde893559a265961396c64": {
+      "ownerId": "guest-b0cde893559a265961396c64",
+      "accentOrStyle": "",
+      "styleNotes": "",
+      "customVocabulary": [],
+      "corrections": [],
+      "stats": {
+        "totalTranscriptions": 0,
+        "totalCorrections": 0,
+        "autoReplacementsApplied": 0
+      },
+      "updatedAt": "2026-12-22T10:41:04.604Z"
+    },
+    "guest-ab3adf141f9fd0055251ee75": {
+      "ownerId": "guest-ab3adf141f9fd0055251ee75",
+      "accentOrStyle": "",
+      "styleNotes": "",
+      "customVocabulary": [],
+      "corrections": [],
+      "stats": {
+        "totalTranscriptions": 0,
+        "totalCorrections": 0,
+        "autoReplacementsApplied": 0
+      },
+      "updatedAt": "2026-12-22T11:46:19.974Z"
+    },
+    "guest-7e5ef1cfccf4588a118a41c0": {
+      "ownerId": "guest-7e5ef1cfccf4588a118a41c0",
+      "accentOrStyle": "",
+      "styleNotes": "",
+      "customVocabulary": [],
+      "corrections": [],
+      "stats": {
+        "totalTranscriptions": 0,
+        "totalCorrections": 0,
+        "autoReplacementsApplied": 0
+      },
+      "updatedAt": "2026-12-22T11:58:13.515Z"
+    },
+    "guest-56380aa44c71ecbfd97c8102": {
+      "ownerId": "guest-56380aa44c71ecbfd97c8102",
+      "accentOrStyle": "",
+      "styleNotes": "",
+      "customVocabulary": [],
+      "corrections": [],
+      "stats": {
+        "totalTranscriptions": 0,
+        "totalCorrections": 0,
+        "autoReplacementsApplied": 0
+      },
+      "updatedAt": "2026-12-22T11:59:38.566Z"
+    }
+  },
+  "sharedChats": {
+    "chat-bca6e6b9-df6": {
+      "id": "chat-bca6e6b9-df6",
+      "ownerId": "guest-72948b2583d9c446d612c2d3",
+      "threadId": "thr-684951c4",
+      "title": "QA <script>alert(1)</script> Thread",
+      "messages": [
+        {
+          "role": "user",
+          "text": "Reply with only the word OK.",
+          "createdAt": "2026-12-22T10:18:00.205Z"
+        },
+        {
+          "role": "assistant",
+          "text": "OK",
+          "modelUsed": "gemini-3.5-flash-lite",
+          "createdAt": "2026-12-22T10:18:06.456Z"
+        },
+        {
+          "role": "user",
+          "text": "Say hi in 2 words.",
+          "createdAt": "2026-12-22T10:18:06.468Z"
+        },
+        {
+          "role": "assistant",
+          "text": "Hello there.",
+          "modelUsed": "gemini-3-flash-preview",
+          "createdAt": "2026-12-22T10:19:16.231Z"
+        }
+      ],
+      "createdAt": "2026-12-22T10:19:16.239Z"
+    }
+  },
   "deviceStates": {
     "guest-db9f2317eeab0b8fff6a7d20": {
       "activeScreen": "clock",
@@ -1095,6 +2579,568 @@
   },
   "pluginMetadata": {},
   "auditLog": [
+    {
+      "id": "4f46d169-780a-4db7-9e18-bbd8a67bc08f",
+      "ownerId": "guest-56380aa44c71ecbfd97c8102",
+      "action": "chat.reply",
+      "actor": "guest-56380aa44c71ecbfd97c8102",
+      "provider": "gemini-3.1-flash-lite-preview",
+      "outcome": "succeeded",
+      "detail": "Generated streaming reply in thread thr-5fd58e20.",
+      "timestamp": "2026-12-22T11:59:39.434Z"
+    },
+    {
+      "id": "a6e14d8e-0d06-448a-b35a-eff4d04d6a3b",
+      "ownerId": "guest-be54b921114aac0f903156ed",
+      "action": "studio.podcast_overview",
+      "actor": "guest-be54b921114aac0f903156ed",
+      "provider": "gemini-3.1-flash-lite-preview",
+      "outcome": "succeeded",
+      "detail": "Created Studio artifact \"Two sentences on multi-model free routing.\".",
+      "evidence": "18bb37ed-f36a-4719-9c5f-467358d2e89b",
+      "timestamp": "2026-12-22T11:47:20.681Z"
+    },
+    {
+      "id": "34a775ce-7dc8-465e-871f-2e258fca5556",
+      "ownerId": "guest-ab3adf141f9fd0055251ee75",
+      "action": "document.transcribe",
+      "actor": "guest-ab3adf141f9fd0055251ee75",
+      "provider": "gemini-transcribe-1",
+      "outcome": "succeeded",
+      "detail": "Transcribed audio \"probe.wav\" into document \"probe\" (0 learned fix(es)).",
+      "evidence": "doc-2b0cdcf8",
+      "timestamp": "2026-12-22T11:46:30.019Z"
+    },
+    {
+      "id": "b70cdbb8-242d-4496-b678-1de956c8a441",
+      "ownerId": "guest-ab3adf141f9fd0055251ee75",
+      "action": "chat.reply",
+      "actor": "guest-ab3adf141f9fd0055251ee75",
+      "provider": "gemini-3.1-flash-lite-preview",
+      "outcome": "succeeded",
+      "detail": "Generated streaming reply in thread thr-5cecf5b7 (auto-switched from gemma-4-26b-a4b-it).",
+      "timestamp": "2026-12-22T11:46:29.560Z"
+    },
+    {
+      "id": "f6a8aaf0-1d22-4b37-9379-05caaff7e9a9",
+      "ownerId": "guest-ab3adf141f9fd0055251ee75",
+      "action": "chat.reply",
+      "actor": "guest-ab3adf141f9fd0055251ee75",
+      "provider": "gemini-3.1-flash-lite-preview",
+      "outcome": "succeeded",
+      "detail": "Generated streaming reply in thread thr-5cecf5b7 (auto-switched from gemini-3.6-flash).",
+      "timestamp": "2026-12-22T11:46:27.817Z"
+    },
+    {
+      "id": "b62c3b22-682f-4165-b2f8-a24bf68a84e8",
+      "ownerId": "guest-ab3adf141f9fd0055251ee75",
+      "action": "chat.reply",
+      "actor": "guest-ab3adf141f9fd0055251ee75",
+      "provider": "gemini-robotics-er-2-preview",
+      "outcome": "succeeded",
+      "detail": "Generated streaming reply in thread thr-5cecf5b7.",
+      "timestamp": "2026-12-22T11:46:21.962Z"
+    },
+    {
+      "id": "4e557315-1b60-4136-9d60-a61764b6184b",
+      "ownerId": "guest-ab3adf141f9fd0055251ee75",
+      "action": "chat.reply",
+      "actor": "guest-ab3adf141f9fd0055251ee75",
+      "provider": "gemini-3.1-flash-lite-preview",
+      "outcome": "succeeded",
+      "detail": "Generated streaming reply in thread thr-5cecf5b7.",
+      "timestamp": "2026-12-22T11:46:20.616Z"
+    },
+    {
+      "id": "fc8645be-a52c-48a3-bf28-65e4d28374d4",
+      "ownerId": "guest-b0cde893559a265961396c64",
+      "action": "chat.reply",
+      "actor": "guest-b0cde893559a265961396c64",
+      "provider": "gemini-3.5-flash-lite",
+      "outcome": "succeeded",
+      "detail": "Generated streaming reply in thread thr-a1ab85a6.",
+      "timestamp": "2026-12-22T10:41:17.233Z"
+    },
+    {
+      "id": "87157486-5dd8-4434-a679-bb88317de22e",
+      "ownerId": "guest-b0cde893559a265961396c64",
+      "action": "chat.reply",
+      "actor": "guest-b0cde893559a265961396c64",
+      "provider": "gemini-3.1-flash-lite-preview",
+      "outcome": "succeeded",
+      "detail": "Generated streaming reply in thread thr-a1ab85a6 (auto-switched from gemini-helium).",
+      "timestamp": "2026-12-22T10:41:09.670Z"
+    },
+    {
+      "id": "122a7852-a583-46d0-b058-0cdb92db64de",
+      "ownerId": "guest-b0cde893559a265961396c64",
+      "action": "chat.reply",
+      "actor": "guest-b0cde893559a265961396c64",
+      "provider": "gemini-3.1-flash-lite-preview",
+      "outcome": "succeeded",
+      "detail": "Generated streaming reply in thread thr-a1ab85a6 (auto-switched from gemini-4-hydrogen).",
+      "timestamp": "2026-12-22T10:41:05.462Z"
+    },
+    {
+      "id": "e4863d65-b37e-4a68-943a-a7a4b910d081",
+      "ownerId": "guest-895c23b945f2967f1abf8105",
+      "action": "chat.reply",
+      "actor": "guest-895c23b945f2967f1abf8105",
+      "provider": "gemini-3-flash-preview",
+      "outcome": "succeeded",
+      "detail": "Generated streaming reply in thread thr-856f75ed.",
+      "timestamp": "2026-12-22T10:23:49.183Z"
+    },
+    {
+      "id": "3643829d-784d-49f7-9d61-de640ed88df1",
+      "ownerId": "guest-895c23b945f2967f1abf8105",
+      "action": "chat.reply",
+      "actor": "guest-895c23b945f2967f1abf8105",
+      "provider": "gemini-3-flash-preview",
+      "outcome": "succeeded",
+      "detail": "Generated streaming reply in thread thr-856f75ed (auto-switched from gemini-helium).",
+      "timestamp": "2026-12-22T10:23:43.689Z"
+    },
+    {
+      "id": "a487e753-ee57-4529-9e12-1e1a4b455188",
+      "ownerId": "guest-895c23b945f2967f1abf8105",
+      "action": "chat.reply",
+      "actor": "guest-895c23b945f2967f1abf8105",
+      "provider": "gemini-3.1-flash-lite-preview",
+      "outcome": "succeeded",
+      "detail": "Generated streaming reply in thread thr-856f75ed (auto-switched from gemini-4-hydrogen).",
+      "timestamp": "2026-12-22T10:23:19.124Z"
+    },
+    {
+      "id": "9c7d3630-62a0-4f38-8a34-f8b6d6d6f23e",
+      "ownerId": "guest-c50175fa21d73349759692f4",
+      "action": "chat.reply",
+      "actor": "guest-c50175fa21d73349759692f4",
+      "provider": "gemini-3.5-flash-lite",
+      "outcome": "succeeded",
+      "detail": "Generated streaming reply in thread thr-49c3957b.",
+      "timestamp": "2026-12-22T10:22:29.908Z"
+    },
+    {
+      "id": "b91513de-86a8-4862-9513-f3c3758adc4f",
+      "ownerId": "guest-c50175fa21d73349759692f4",
+      "action": "chat.reply",
+      "actor": "guest-c50175fa21d73349759692f4",
+      "provider": "gemini-3-flash-preview",
+      "outcome": "succeeded",
+      "detail": "Generated streaming reply in thread thr-49c3957b.",
+      "timestamp": "2026-12-22T10:22:25.904Z"
+    },
+    {
+      "id": "0d28db7f-16cb-42ca-841e-9c2a72838dd9",
+      "ownerId": "guest-c50175fa21d73349759692f4",
+      "action": "chat.reply",
+      "actor": "guest-c50175fa21d73349759692f4",
+      "provider": "gemini-3-flash-preview",
+      "outcome": "succeeded",
+      "detail": "Generated streaming reply in thread thr-49c3957b (auto-switched from gemini-helium).",
+      "timestamp": "2026-12-22T10:22:20.602Z"
+    },
+    {
+      "id": "46788bf9-dd1e-409d-a9e0-3f0f9220886e",
+      "ownerId": "guest-c50175fa21d73349759692f4",
+      "action": "chat.reply",
+      "actor": "guest-c50175fa21d73349759692f4",
+      "provider": "gemini-3-flash-preview",
+      "outcome": "succeeded",
+      "detail": "Generated streaming reply in thread thr-49c3957b (auto-switched from gemini-4-hydrogen).",
+      "timestamp": "2026-12-22T10:22:15.252Z"
+    },
+    {
+      "id": "91ad7fc3-672f-4053-b19f-3d56ff101023",
+      "ownerId": "guest-72948b2583d9c446d612c2d3",
+      "action": "self_awareness.repair",
+      "actor": "guest-72948b2583d9c446d612c2d3",
+      "outcome": "succeeded",
+      "detail": "Auto-repaired 2 issue(s); 2 remaining.",
+      "timestamp": "2026-12-22T10:19:47.652Z"
+    },
+    {
+      "id": "39e2f03c-0b83-4981-978d-296ca34320f2",
+      "ownerId": "guest-72948b2583d9c446d612c2d3",
+      "action": "document.transcribe",
+      "actor": "guest-72948b2583d9c446d612c2d3",
+      "provider": "gemini-3.5-transcribe",
+      "outcome": "succeeded",
+      "detail": "Transcribed audio \"qa_tone.wav\" into document \"QA Tone Check\" (0 learned fix(es)).",
+      "evidence": "doc-ac713736",
+      "timestamp": "2026-12-22T10:19:17.040Z"
+    },
+    {
+      "id": "b1659382-e099-43de-871d-f1b8a23ad4f8",
+      "ownerId": "guest-72948b2583d9c446d612c2d3",
+      "action": "document.export_pdf",
+      "actor": "guest-72948b2583d9c446d612c2d3",
+      "outcome": "succeeded",
+      "detail": "Converted \"Chat: QA <script>alert(1)</script> Thread\" to downloadable PDF (1679 bytes).",
+      "evidence": "sha256:4d9c10e1f8ce",
+      "timestamp": "2026-12-22T10:19:16.397Z"
+    },
+    {
+      "id": "4704151e-a818-4f9b-a101-8ba26b4ae8fb",
+      "ownerId": "guest-72948b2583d9c446d612c2d3",
+      "action": "chat.export_document",
+      "actor": "guest-72948b2583d9c446d612c2d3",
+      "outcome": "succeeded",
+      "detail": "Exported conversation \"QA <script>alert(1)</script> Thread\" (4 messages) to document \"Chat: QA <script>alert(1)</script> Thread\".",
+      "evidence": "doc-db718ddc",
+      "timestamp": "2026-12-22T10:19:16.265Z"
+    },
+    {
+      "id": "08c4b8e6-a152-4a62-8670-4dc93bea886f",
+      "ownerId": "guest-72948b2583d9c446d612c2d3",
+      "action": "chat.reply",
+      "actor": "guest-72948b2583d9c446d612c2d3",
+      "provider": "gemini-3-flash-preview",
+      "outcome": "succeeded",
+      "detail": "Generated streaming reply in thread thr-684951c4 (auto-switched from gemini-4-hydrogen).",
+      "timestamp": "2026-12-22T10:19:16.233Z"
+    },
+    {
+      "id": "eceadb5f-cb71-4844-9ad2-181729514bd1",
+      "ownerId": "guest-72948b2583d9c446d612c2d3",
+      "action": "chat.reply",
+      "actor": "guest-72948b2583d9c446d612c2d3",
+      "provider": "gemini-3.5-flash-lite",
+      "outcome": "succeeded",
+      "detail": "Generated streaming reply in thread thr-684951c4.",
+      "timestamp": "2026-12-22T10:18:06.459Z"
+    },
+    {
+      "id": "d16c600a-4aad-4b9f-8e22-e9e02fefbc5e",
+      "ownerId": "guest-556c6dce3ada8a0ab69dcd01",
+      "action": "document.transcribe",
+      "actor": "guest-556c6dce3ada8a0ab69dcd01",
+      "provider": "gemini-3.5-transcribe",
+      "outcome": "succeeded",
+      "detail": "Transcribed audio \"test.wav\" into document \"Test Note\" (0 learned fix(es)).",
+      "evidence": "doc-8d14cc9d",
+      "timestamp": "2026-12-22T10:09:35.313Z"
+    },
+    {
+      "id": "ca7c6831-97ce-49f6-817a-b7cd61924c70",
+      "ownerId": "guest-273e021bd41479ba07d37532",
+      "action": "self_awareness.repair",
+      "actor": "guest-273e021bd41479ba07d37532",
+      "outcome": "succeeded",
+      "detail": "Auto-repaired 0 issue(s); 0 remaining.",
+      "timestamp": "2026-12-22T09:38:41.532Z"
+    },
+    {
+      "id": "741d89e5-c520-47f9-a473-2330a1733ec4",
+      "ownerId": "guest-273e021bd41479ba07d37532",
+      "action": "chat.reply",
+      "actor": "guest-273e021bd41479ba07d37532",
+      "provider": "gemini-helium",
+      "outcome": "succeeded",
+      "detail": "Generated streaming reply in thread thr-90a86d9e.",
+      "timestamp": "2026-12-22T09:38:41.521Z"
+    },
+    {
+      "id": "c52f255d-40ad-4c8a-8815-91cdb9d2bf3f",
+      "ownerId": "guest-a12063c784f9c5d1d2a6b943",
+      "action": "plugin.vercel.list_projects",
+      "actor": "guest-a12063c784f9c5d1d2a6b943",
+      "provider": "vercel",
+      "outcome": "failed",
+      "detail": "Plugin \"vercel\" is not connected yet. Connect it in Plugins.",
+      "timestamp": "2026-12-22T09:37:35.364Z"
+    },
+    {
+      "id": "5ebe8ca7-c557-4a43-91e3-dbd8e5e9cee0",
+      "ownerId": "guest-a12063c784f9c5d1d2a6b943",
+      "action": "chat.reply",
+      "actor": "guest-a12063c784f9c5d1d2a6b943",
+      "provider": "gemini-helium",
+      "outcome": "succeeded",
+      "detail": "Generated streaming reply in thread thr-25849ac0.",
+      "timestamp": "2026-12-22T09:37:35.349Z"
+    },
+    {
+      "id": "03f43fe7-9da5-4833-8b14-700c2e88ee5f",
+      "ownerId": "guest-d56e50955e8b2609ae202da3",
+      "action": "chat.reply",
+      "actor": "guest-d56e50955e8b2609ae202da3",
+      "provider": "gemini-helium",
+      "outcome": "succeeded",
+      "detail": "Generated streaming reply in thread thr-015a5fa0 (auto-switched from gemini-3.5-flash-lite).",
+      "timestamp": "2026-12-22T09:29:24.145Z"
+    },
+    {
+      "id": "fcac8c1c-682b-470d-a88d-a3d5ad7f8652",
+      "ownerId": "test-tenant-a-b53141",
+      "action": "mission.create",
+      "actor": "test-tenant-a-b53141",
+      "outcome": "succeeded",
+      "detail": "Created simple mission \"Write a private tenant A strategy memo\" (1 DAG nodes).",
+      "evidence": "msn-e51835d3-e",
+      "timestamp": "2026-12-22T08:27:13.739Z"
+    },
+    {
+      "id": "377f7fdb-37b9-4270-bb04-70c391f4517d",
+      "ownerId": "verify-cli-ac513b3e",
+      "action": "mission.complete",
+      "actor": "orch-lead",
+      "outcome": "succeeded",
+      "detail": "Completed mission \"Turn on Wi-Fi and set an alarm for 06:45 am\" (1/1 workstreams succeeded). Independent QA passed all 2/2 verification checks. Deliverables: Device Sandbox (wifiEnabled=true, alarm=06:45).",
+      "evidence": "msn-7fa0cd44-a",
+      "timestamp": "2026-12-22T08:27:13.729Z"
+    },
+    {
+      "id": "df3931f3-c003-4e77-9913-7b5a4e702c3e",
+      "ownerId": "verify-cli-ac513b3e",
+      "action": "mission.create",
+      "actor": "verify-cli-ac513b3e",
+      "outcome": "succeeded",
+      "detail": "Created simple mission \"Turn on Wi-Fi and set an alarm for 06:45 am\" (1 DAG nodes).",
+      "evidence": "msn-7fa0cd44-a",
+      "timestamp": "2026-12-22T08:27:13.713Z"
+    },
+    {
+      "id": "8ad3a642-9ec0-4a03-9d3e-02976613a635",
+      "ownerId": "verify-cli-ac513b3e",
+      "action": "mission.complete",
+      "actor": "orch-lead",
+      "outcome": "succeeded",
+      "detail": "Completed mission \"Self-build a capability gap extension in RARE to export Markdown tables cleanly\" (6/6 workstreams succeeded, 1 parallel batch(es)). Independent QA passed all 15/15 verification checks. Deliverables: Self-build a capability gap extension in RARE to export Markdown tables cleanly, Research: Self-build a capability gap extension in RARE to export Markdown tables , Self-build a capability gap extension in RARE to, Author structured plan & PDF report, Spreadsheet: Self-build a capability gap extension in RARE to export Mark.csv, Upgrade: Self-build a capability gap extension in RARE to export .",
+      "evidence": "msn-661511e9-d",
+      "timestamp": "2026-12-22T08:27:13.705Z"
+    },
+    {
+      "id": "faa42be4-2680-48c9-9cbe-eb3c6bef4c43",
+      "ownerId": "verify-cli-ac513b3e",
+      "action": "mission.create",
+      "actor": "verify-cli-ac513b3e",
+      "outcome": "succeeded",
+      "detail": "Created cross_department mission \"Self-build a capability gap extension in RARE to export Markdown table\" (6 DAG nodes).",
+      "evidence": "msn-661511e9-d",
+      "timestamp": "2026-12-22T08:27:13.648Z"
+    },
+    {
+      "id": "3217418b-2766-47b2-9e07-163a25420a19",
+      "ownerId": "verify-cli-ac513b3e",
+      "action": "mission.complete",
+      "actor": "orch-lead",
+      "outcome": "succeeded",
+      "detail": "Completed mission \"Research Q4 product analytics telemetry, build a KPI CSV spreadsheet, write an executive strategy PDF report, and generate a leadership presentation slide deck\" (6/6 workstreams succeeded, 1 parallel batch(es)). Independent QA passed all 16/16 verification checks. Deliverables: Research Q4 product analytics telemetry, build a KPI CSV spreadsheet, write an e, Research: Research Q4 product analytics telemetry, build a KPI CSV spreadsheet, wr, Research Q4 product analytics telemetry, build a, Author structured plan & PDF report, Spreadsheet: Research Q4 product analytics telemetry, build a KPI CSV spr.csv, Deck: Research Q4 product analytics telemetry, build a.",
+      "evidence": "msn-2b13668b-f",
+      "timestamp": "2026-12-22T08:27:13.639Z"
+    },
+    {
+      "id": "5e94c23b-10d4-41d6-b825-306d20648efb",
+      "ownerId": "verify-cli-ac513b3e",
+      "action": "mission.create",
+      "actor": "verify-cli-ac513b3e",
+      "outcome": "succeeded",
+      "detail": "Created cross_department mission \"Research Q4 product analytics telemetry, build a KPI CSV spreadsheet, \" (6 DAG nodes).",
+      "evidence": "msn-2b13668b-f",
+      "timestamp": "2026-12-22T08:27:13.592Z"
+    },
+    {
+      "id": "52c8b9d4-567c-4b27-80b1-334c3d055439",
+      "ownerId": "verify-cli-ac513b3e",
+      "action": "mission.complete",
+      "actor": "orch-lead",
+      "outcome": "succeeded",
+      "detail": "Completed mission \"Build a TypeScript utility package with JSON manifest\" (3/3 workstreams succeeded). Independent QA passed all 9/9 verification checks. Deliverables: Build a TypeScript utility package with JSON manifest, Research: Build a TypeScript utility package with JSON manifest, Build a TypeScript utility package with JSON man.",
+      "evidence": "msn-e060d60d-8",
+      "timestamp": "2026-12-22T08:27:13.587Z"
+    },
+    {
+      "id": "48232c41-d8e0-4bc3-a93c-7de36a2b6911",
+      "ownerId": "verify-cli-ac513b3e",
+      "action": "mission.create",
+      "actor": "verify-cli-ac513b3e",
+      "outcome": "succeeded",
+      "detail": "Created cross_department mission \"Build a TypeScript utility package with JSON manifest\" (3 DAG nodes).",
+      "evidence": "msn-e060d60d-8",
+      "timestamp": "2026-12-22T08:27:13.557Z"
+    },
+    {
+      "id": "7cf15634-2e5f-4b4e-954b-d38be2d5f68d",
+      "ownerId": "verify-cli-ac513b3e",
+      "action": "mission.complete",
+      "actor": "orch-lead",
+      "outcome": "succeeded",
+      "detail": "Completed mission \"Write an architecture note for aurora-d45217\" (1/1 workstreams succeeded). Independent QA passed all 2/2 verification checks. Deliverables: Direct analysis & response.",
+      "evidence": "msn-450a4958-0",
+      "timestamp": "2026-12-22T08:27:13.553Z"
+    },
+    {
+      "id": "2278870d-588b-4dc2-a798-5c940a368055",
+      "ownerId": "verify-cli-ac513b3e",
+      "action": "mission.create",
+      "actor": "verify-cli-ac513b3e",
+      "outcome": "succeeded",
+      "detail": "Created simple mission \"Write an architecture note for aurora-d45217\" (1 DAG nodes).",
+      "evidence": "msn-450a4958-0",
+      "timestamp": "2026-12-22T08:27:13.519Z"
+    },
+    {
+      "id": "49ec6856-c72b-4f52-a919-aaaee71d58c4",
+      "ownerId": "verify-cli-ac513b3e",
+      "action": "mission.complete",
+      "actor": "orch-lead",
+      "outcome": "succeeded",
+      "detail": "Completed mission \"Write a resilient deployment architecture report\" (1/1 workstreams succeeded). Independent QA passed all 3/3 verification checks. Deliverables: Author requested document & PDF.",
+      "evidence": "msn-bb0a6a17-e",
+      "timestamp": "2026-12-22T08:27:13.513Z"
+    },
+    {
+      "id": "b558794a-25e6-4ec6-b765-e999522f4bba",
+      "ownerId": "verify-cli-ac513b3e",
+      "action": "mission.create",
+      "actor": "verify-cli-ac513b3e",
+      "outcome": "succeeded",
+      "detail": "Created simple mission \"Write a resilient deployment architecture report\" (1 DAG nodes).",
+      "evidence": "msn-bb0a6a17-e",
+      "timestamp": "2026-12-22T08:27:13.497Z"
+    },
+    {
+      "id": "7af19ca1-402d-4725-b63b-dad068740fa7",
+      "ownerId": "verify-cli-ac513b3e",
+      "action": "mission.complete",
+      "actor": "orch-lead",
+      "outcome": "succeeded",
+      "detail": "Completed mission \"Research distributed cache invalidation strategies and produce a technical report based on findings\" (3/3 workstreams succeeded). Independent QA passed all 6/6 verification checks. Deliverables: Research distributed cache invalidation strategies and produce a technical repor, Research: Research distributed cache invalidation strategies and produce a technic, Author structured plan & PDF report.",
+      "evidence": "msn-4de986b7-2",
+      "timestamp": "2026-12-22T08:27:13.493Z"
+    },
+    {
+      "id": "c24fd6cf-808b-4372-976e-93cb2e55124a",
+      "ownerId": "verify-cli-ac513b3e",
+      "action": "mission.create",
+      "actor": "verify-cli-ac513b3e",
+      "outcome": "succeeded",
+      "detail": "Created cross_department mission \"Research distributed cache invalidation strategies and produce a techn\" (3 DAG nodes).",
+      "evidence": "msn-4de986b7-2",
+      "timestamp": "2026-12-22T08:27:13.472Z"
+    },
+    {
+      "id": "3149b891-dd93-40f7-8849-610131b9a8ac",
+      "ownerId": "verify-cli-ac513b3e",
+      "action": "mission.complete",
+      "actor": "orch-lead",
+      "outcome": "succeeded",
+      "detail": "Completed mission \"Research market metrics, create a comparison CSV spreadsheet, write an executive PDF plan, and design a stakeholder slide deck\" (6/6 workstreams succeeded, 1 parallel batch(es)). Independent QA passed all 16/16 verification checks. Deliverables: Research market metrics, create a comparison CSV spreadsheet, write an executive, Research: Research market metrics, create a comparison CSV spreadsheet, write an e, Research market metrics, create a comparison CSV, Author structured plan & PDF report, Spreadsheet: Research market metrics, create a comparison CSV spreadsheet.csv, Deck: Research market metrics, create a comparison CSV.",
+      "evidence": "msn-aced8cb2-1",
+      "timestamp": "2026-12-22T08:27:13.469Z"
+    },
+    {
+      "id": "15994f54-5cef-4628-bb90-00ed317a6c81",
+      "ownerId": "verify-cli-ac513b3e",
+      "action": "mission.create",
+      "actor": "verify-cli-ac513b3e",
+      "outcome": "succeeded",
+      "detail": "Created cross_department mission \"Research market metrics, create a comparison CSV spreadsheet, write an\" (6 DAG nodes).",
+      "evidence": "msn-aced8cb2-1",
+      "timestamp": "2026-12-22T08:27:13.371Z"
+    },
+    {
+      "id": "7ae77bbf-8014-4aaa-abb2-08f652b4be33",
+      "ownerId": "verify-cli-ac513b3e",
+      "action": "mission.complete",
+      "actor": "orch-lead",
+      "outcome": "succeeded",
+      "detail": "Completed mission \"Research architectural patterns, build a multi-file expense tracker web app module, and write technical documentation\" (4/4 workstreams succeeded, 1 parallel batch(es)). Independent QA passed all 11/11 verification checks. Deliverables: Research architectural patterns, build a multi-file expense tracker web app modu, Research: Research architectural patterns, build a multi-file expense tracker web , Research architectural patterns, build a multi-f, Author structured plan & PDF report.",
+      "evidence": "msn-cfba2f76-7",
+      "timestamp": "2026-12-22T08:27:13.368Z"
+    },
+    {
+      "id": "e2d58f6d-bad8-490c-bafc-15a81fc23ce7",
+      "ownerId": "verify-cli-ac513b3e",
+      "action": "mission.create",
+      "actor": "verify-cli-ac513b3e",
+      "outcome": "succeeded",
+      "detail": "Created cross_department mission \"Research architectural patterns, build a multi-file expense tracker we\" (4 DAG nodes).",
+      "evidence": "msn-cfba2f76-7",
+      "timestamp": "2026-12-22T08:27:13.288Z"
+    },
+    {
+      "id": "6b4f765e-34b5-4446-82c9-d820719b8310",
+      "ownerId": "verify-cli-ac513b3e",
+      "action": "mission.complete",
+      "actor": "orch-lead",
+      "outcome": "succeeded",
+      "detail": "Completed mission \"Turn on Do Not Disturb\" (1/1 workstreams succeeded). Independent QA passed all 2/2 verification checks. Deliverables: Device Sandbox (doNotDisturb=true).",
+      "evidence": "msn-e06ca164-7",
+      "timestamp": "2026-12-22T08:27:13.285Z"
+    },
+    {
+      "id": "a1046d77-c90b-4d5b-94d4-99836599ce8c",
+      "ownerId": "verify-cli-ac513b3e",
+      "action": "mission.create",
+      "actor": "verify-cli-ac513b3e",
+      "outcome": "succeeded",
+      "detail": "Created simple mission \"Turn on Do Not Disturb\" (1 DAG nodes).",
+      "evidence": "msn-e06ca164-7",
+      "timestamp": "2026-12-22T08:27:13.278Z"
+    },
+    {
+      "id": "fd70c57a-d09e-4ecc-8b84-c7211405fdb3",
+      "ownerId": "guest-7e5ef1cfccf4588a118a41c0",
+      "action": "chat.reply",
+      "actor": "guest-7e5ef1cfccf4588a118a41c0",
+      "provider": "gemini-3.5-flash-lite",
+      "outcome": "succeeded",
+      "detail": "Generated streaming reply in thread thr-862e5d28.",
+      "timestamp": "2026-12-22T08:27:12.286Z"
+    },
+    {
+      "id": "d9f1f177-a152-4c4b-bb61-2c2e60ac2152",
+      "ownerId": "guest-7e5ef1cfccf4588a118a41c0",
+      "action": "audio.transcribe",
+      "actor": "guest-7e5ef1cfccf4588a118a41c0",
+      "provider": "gemini-3.5-transcribe",
+      "outcome": "succeeded",
+      "detail": "Transcribed 59222 bytes (audio/webm) via gemini-3.5-transcribe.",
+      "timestamp": "2026-12-22T08:26:44.867Z"
+    },
+    {
+      "id": "7334d907-3114-44e6-86e1-21dfbcaa6b9d",
+      "ownerId": "guest-7e5ef1cfccf4588a118a41c0",
+      "action": "audio.transcribe",
+      "actor": "guest-7e5ef1cfccf4588a118a41c0",
+      "provider": "gemini-3.5-transcribe",
+      "outcome": "succeeded",
+      "detail": "Transcribed 132638 bytes (audio/webm) via gemini-3.5-transcribe.",
+      "timestamp": "2026-12-22T08:26:28.652Z"
+    },
+    {
+      "id": "9d329091-e19c-47fb-9d4a-75dc5f85bca5",
+      "ownerId": "guest-1e0c164a852fc9eb7c45add6",
+      "action": "chat.reply",
+      "actor": "guest-1e0c164a852fc9eb7c45add6",
+      "provider": "gemini-helium",
+      "outcome": "succeeded",
+      "detail": "Generated streaming reply in thread thr-e4af24c9.",
+      "timestamp": "2026-12-22T08:21:11.656Z"
+    },
+    {
+      "id": "2551bad3-7717-47fb-92fa-16cd2889177e",
+      "ownerId": "guest-3122957545570614ea39477a",
+      "action": "chat.reply",
+      "actor": "guest-3122957545570614ea39477a",
+      "provider": "gemini-3.5-flash-lite",
+      "outcome": "succeeded",
+      "detail": "Generated streaming reply in thread thr-783fd9ae.",
+      "timestamp": "2026-12-22T08:18:54.453Z"
+    },
+    {
+      "id": "a5d7e5c6-f9b4-4372-b397-d574a18c4515",
+      "ownerId": "guest-c37aa5c5585943eff41f95c3",
+      "action": "chat.reply",
+      "actor": "guest-c37aa5c5585943eff41f95c3",
+      "provider": "gemini-3-flash-preview",
+      "outcome": "succeeded",
+      "detail": "Generated streaming reply in thread thr-06a74eb1.",
+      "timestamp": "2026-12-22T07:53:25.128Z"
+    },
     {
       "id": "a572df1b-d7e7-4356-9b8a-1f3561915182",
       "ownerId": "guest-5167ae1e246c7ad20c709347",
@@ -1325,5 +3371,6 @@
       "evidence": "tsk-f1927e18",
       "timestamp": "2026-12-22T04:05:30.290Z"
     }
-  ]
+  ],
+  "migratedDefaultModelAuto": true
 }

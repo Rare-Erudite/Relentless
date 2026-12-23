@@ -1,0 +1,10 @@
+{
+  "gemini-4-hydrogen": {
+    "until": 1798012799729,
+    "reason": "Google Free Tier daily cap (20/day) reached — resets in ~21h 18m."
+  },
+  "gemini-helium": {
+    "until": 1798012799076,
+    "reason": "Google Free Tier daily cap (20/day) reached — resets in ~21h 18m."
+  }
+}

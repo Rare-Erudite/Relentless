@@ -121,7 +121,7 @@ export function defaultUserPreferences(): UserProfile['preferences'] {
   return {
     assistantName: 'Rare',
     preferredUserName: '',
-    defaultModelId: 'gemini-helium',
+    defaultModelId: 'auto',
     tapFeedbackEnabled: true,
     tapMarkerColor: '#1D4ED8',
     tapMarkerSize: 'md',

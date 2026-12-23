@@ -245,6 +245,20 @@ export default function App() {
     };
   }, []);
 
+  // Global live polling when any autonomous mission is active so Chat, Projects, Self-Build, and Tasks stay in sync
+  const hasActiveMission = missions.some((m) => ['queued', 'planning', 'running'].includes(m.status));
+  useEffect(() => {
+    if (!hasActiveMission || offline) return;
+    const timer = window.setInterval(() => {
+      void apiFetch<{ missions: MissionRun[] }>('/api/missions')
+        .then((res) => {
+          if (Array.isArray(res.missions)) setMissions(res.missions);
+        })
+        .catch(() => {});
+    }, 2200);
+    return () => window.clearInterval(timer);
+  }, [hasActiveMission, offline]);
+
   // Browser Back navigation closes drawers/overlays first, then steps through in-app history
   useEffect(() => {
     const onPopState = (event: PopStateEvent) => {
@@ -619,7 +633,9 @@ export default function App() {
               }}
               onOpenWorkspace={navigateWorkspace}
               onRefreshData={() => void hydrateAll()}
+              models={models}
               selectedModelId={user.preferences.defaultModelId}
+              onSelectModel={(defaultModelId) => void updatePreferences({ defaultModelId })}
               assistantName={assistantName}
               preferredUserName={preferredUserName}
               onUserUpdated={setUser}
@@ -685,6 +701,13 @@ export default function App() {
               projects={projects}
               toolchains={toolchains}
               onProjectsChange={setProjects}
+              missions={missions}
+              plugins={plugins}
+              onOpenWorkspace={navigateWorkspace}
+              onOpenMission={(missionId) => {
+                setSelectedMissionId(missionId);
+                navigateWorkspace('tasks');
+              }}
             />
           )}
 
@@ -697,7 +720,15 @@ export default function App() {
           )}
 
           {activeWorkspace === 'self-build' && (
-            <SelfBuildWorkspace proposals={proposals} onProposalsChange={setProposals} />
+            <SelfBuildWorkspace
+              proposals={proposals}
+              onProposalsChange={setProposals}
+              missions={missions}
+              onOpenMission={(missionId) => {
+                setSelectedMissionId(missionId);
+                navigateWorkspace('tasks');
+              }}
+            />
           )}
 
           {activeWorkspace === 'registry' && (

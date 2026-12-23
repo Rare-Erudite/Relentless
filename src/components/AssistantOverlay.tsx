@@ -54,6 +54,7 @@ export function AssistantOverlay({
   onInspectTask,
 }: AssistantOverlayProps) {
   const [text, setText] = useState('');
+  const [lastVoiceRaw, setLastVoiceRaw] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
   const [listening, setListening] = useState(false);
   const [level, setLevel] = useState(0);
@@ -141,9 +142,30 @@ export function AssistantOverlay({
         rec.lang = 'en-US';
         rec.onresult = (event) => {
           const last = event.results[event.results.length - 1]?.[0]?.transcript || '';
-          if (last) setText(last);
+          if (last) {
+            setText(last);
+            setLastVoiceRaw(last);
+          }
         };
-        rec.onend = () => stopListening();
+        rec.onend = () => {
+          stopListening();
+          setText((current) => {
+            if (current.trim() && !offline) {
+              void apiFetch<{ text: string }>('/api/speech-profile/apply', {
+                method: 'POST',
+                body: JSON.stringify({ text: current, trackTranscription: true }),
+              })
+                .then((res) => {
+                  if (res.text) {
+                    setText(res.text);
+                    setLastVoiceRaw(res.text);
+                  }
+                })
+                .catch(() => {});
+            }
+            return current;
+          });
+        };
         rec.start();
         recRef.current = rec;
       }
@@ -157,6 +179,14 @@ export function AssistantOverlay({
     e?.preventDefault();
     const cleaned = text.trim();
     if (!cleaned || busy) return;
+    if (lastVoiceRaw && lastVoiceRaw.trim() !== cleaned && !offline) {
+      const rawSnap = lastVoiceRaw;
+      void apiFetch('/api/speech-profile/corrections', {
+        method: 'POST',
+        body: JSON.stringify({ rawText: rawSnap, correctedText: cleaned, context: 'overlay' }),
+      }).catch(() => {});
+    }
+    setLastVoiceRaw(null);
     stopListening();
     setError('');
     setBusy(true);

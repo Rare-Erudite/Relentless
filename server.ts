@@ -33,11 +33,44 @@ import {
   resolveAuth,
 } from './server/auth.ts';
 import { buildAndroidCompanionZip, buildProjectZip } from './server/androidCompanion.ts';
+import {
+  buildProjectAndroidApkPackageZip,
+  buildProjectWindowsExePackageZip,
+} from './server/projectPackager.ts';
+import { runLiveMultiSourceSearch } from './server/liveSearch.ts';
+import {
+  autoRepairRuntimeIssues,
+  buildSelfAwarenessPrompt,
+  buildSelfAwarenessSnapshot,
+  clearRuntimeErrors,
+  detectHealthIssues,
+  invalidateSelfAwarenessCache,
+  recordRuntimeError,
+  runTypeCheckDiagnostic,
+} from './server/selfAwareness.ts';
+import {
+  applyStagedProposalWithSafety,
+  generateCodebaseAwareProposal,
+  rollbackProposalSnapshot,
+  scanCodebaseFiles,
+} from './server/selfBuildEngine.ts';
+import {
+  addVocabularyTerm,
+  applyLearnedSpeechCorrections,
+  buildSpeechPromptContext,
+  deleteSpeechCorrection,
+  getSpeechProfile,
+  learnFromTranscriptEdit,
+  recordExplicitCorrection,
+  resetSpeechProfile,
+  updateSpeechProfileSettings,
+} from './server/speechLearning.ts';
 import { generateDynamicHomeContext } from './server/homeContext.ts';
 import {
   checkModelHealth,
   classifyUpstreamError,
   getLiveAiClient,
+  getOrderedSpecialistModels,
   getTaskRoutingMatrix,
   listModels,
   resetModelCooldown,
@@ -372,6 +405,186 @@ app.delete('/api/chat/threads/:id', (req, res) => {
   res.json({ ok: true });
 });
 
+app.delete('/api/chat/threads/:threadId/messages/:messageId', (req, res) => {
+  const store = loadStore();
+  const thread = store.threads[req.params.threadId];
+  if (!thread || thread.ownerId !== req.auth!.ownerId) {
+    res.status(404).json({ error: 'Conversation not found.' });
+    return;
+  }
+  const idx = thread.messages.findIndex((m) => m.id === req.params.messageId);
+  if (idx === -1) {
+    res.status(404).json({ error: 'Message not found.' });
+    return;
+  }
+  thread.messages.splice(idx, 1);
+  thread.updatedAt = new Date().toISOString();
+  persistStore();
+  res.json({ ok: true, thread });
+});
+
+app.post('/api/chat/threads/:threadId/share', (req, res) => {
+  const store = loadStore();
+  const thread = store.threads[req.params.threadId];
+  if (!thread || thread.ownerId !== req.auth!.ownerId) {
+    res.status(404).json({ error: 'Conversation not found.' });
+    return;
+  }
+  if (!store.sharedChats) store.sharedChats = {};
+  const shareId = `chat-${crypto.randomUUID().slice(0, 12)}`;
+  const now = new Date().toISOString();
+  store.sharedChats[shareId] = {
+    id: shareId,
+    ownerId: req.auth!.ownerId,
+    threadId: thread.id,
+    title: thread.title,
+    messages: thread.messages.map((m) => ({
+      role: m.role,
+      text: m.text,
+      modelUsed: m.modelUsed,
+      createdAt: m.createdAt,
+    })),
+    createdAt: now,
+  };
+  persistStore();
+  const urlPath = `/shared/chat/${shareId}`;
+  res.status(201).json({ shareId, url: urlPath });
+});
+
+app.get('/api/shared/chat/:shareId', (req, res) => {
+  const store = loadStore();
+  const shared = store.sharedChats?.[req.params.shareId];
+  if (!shared) {
+    res.status(404).json({ error: 'Shared chat not found.' });
+    return;
+  }
+  res.json({
+    id: shared.id,
+    title: shared.title,
+    messages: shared.messages,
+    createdAt: shared.createdAt,
+  });
+});
+
+function escapeHtmlSafe(input: string): string {
+  return String(input || '')
+    .replace(/&/g, '&amp;')
+    .replace(/</g, '&lt;')
+    .replace(/>/g, '&gt;')
+    .replace(/"/g, '&quot;')
+    .replace(/'/g, '&#39;');
+}
+
+app.get('/shared/chat/:shareId', (req, res) => {
+  const store = loadStore();
+  const shared = store.sharedChats?.[req.params.shareId];
+  res.setHeader(
+    'Content-Security-Policy',
+    "default-src 'none'; style-src 'unsafe-inline'; base-uri 'none'; form-action 'none'"
+  );
+  res.setHeader('X-Content-Type-Options', 'nosniff');
+  res.setHeader('Content-Type', 'text/html; charset=utf-8');
+  if (!shared) {
+    res.status(404).send(
+      '<!doctype html><html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Chat Not Found</title><style>body{font-family:system-ui,sans-serif;background:#0b1020;color:#eef2ff;padding:2rem}</style></head><body><h1>Shared chat not found</h1><p>This link may have expired or been removed.</p></body></html>'
+    );
+    return;
+  }
+  const safeTitle = escapeHtmlSafe(shared.title || 'Shared Conversation');
+  const safeDate = escapeHtmlSafe(new Date(shared.createdAt).toLocaleString());
+  const bodyHtml = shared.messages
+    .map((m) => {
+      const isUser = m.role === 'user';
+      const label = isUser ? 'User' : m.modelUsed ? `Rare (${escapeHtmlSafe(m.modelUsed)})` : 'Rare';
+      const msgText = escapeHtmlSafe(m.text);
+      const time = escapeHtmlSafe(new Date(m.createdAt).toLocaleString());
+      return `<article class="msg ${isUser ? 'user' : 'assistant'}"><div class="meta"><strong>${label}</strong> · <span>${time}</span></div><div class="text">${msgText}</div></article>`;
+    })
+    .join('\n');
+  res.send(`<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>${safeTitle}</title>
+<style>
+  body{margin:0;background:#0b1020;color:#eef2ff;font-family:system-ui,-apple-system,sans-serif;line-height:1.55}
+  main{max-width:780px;margin:0 auto;padding:24px 16px 48px}
+  header{border-bottom:1px solid rgba(255,255,255,.12);padding-bottom:16px;margin-bottom:24px}
+  h1{font-size:1.35rem;margin:0 0 6px}
+  .sub{font-size:.82rem;color:#94a3b8;margin:0}
+  .msg{padding:14px 16px;border-radius:12px;margin-bottom:14px;border:1px solid rgba(255,255,255,.1)}
+  .msg.user{background:#1e3a8a33;border-color:rgba(96,165,250,.35)}
+  .msg.assistant{background:#111827}
+  .meta{font-size:.75rem;color:#94a3b8;margin-bottom:8px}
+  .text{white-space:pre-wrap;word-break:break-word;font-size:.93rem}
+</style>
+</head>
+<body>
+<main>
+  <header>
+    <h1>${safeTitle}</h1>
+    <p class="sub">Shared conversation snapshot · ${safeDate} · ${shared.messages.length} message(s)</p>
+  </header>
+  ${bodyHtml || '<p class="sub">No messages in this snapshot.</p>'}
+</main>
+</body>
+</html>`);
+});
+
+app.post('/api/chat/threads/:threadId/export-document', (req, res) => {
+  const store = loadStore();
+  const thread = store.threads[req.params.threadId];
+  if (!thread || thread.ownerId !== req.auth!.ownerId) {
+    res.status(404).json({ error: 'Conversation not found.' });
+    return;
+  }
+  const ownerId = req.auth!.ownerId;
+  const now = new Date().toISOString();
+  const title = `Chat: ${thread.title}`.slice(0, 100);
+  const lines: string[] = [
+    `# ${thread.title}`,
+    `Exported: ${new Date(now).toLocaleString()}`,
+    `Messages: ${thread.messages.length}`,
+    '',
+    '---',
+    '',
+  ];
+  for (const m of thread.messages) {
+    const speaker = m.role === 'user' ? 'User' : `Rare${m.modelUsed ? ` (${m.modelUsed})` : ''}`;
+    lines.push(`## ${speaker} — ${new Date(m.createdAt).toLocaleString()}`);
+    lines.push('');
+    lines.push(m.text);
+    lines.push('');
+  }
+  const contentText = lines.join('\n').trim();
+  const docId = `doc-${crypto.randomUUID().slice(0, 8)}`;
+  const doc: DocumentItem = {
+    id: docId,
+    ownerId,
+    title,
+    sourceType: 'created',
+    mimeType: 'text/markdown',
+    sizeBytes: Buffer.byteLength(contentText, 'utf8'),
+    contentText,
+    sha256: sha256Hex(contentText),
+    pdfExportReady: true,
+    createdAt: now,
+    updatedAt: now,
+  };
+  store.documents[docId] = doc;
+  persistStore();
+  appendAudit({
+    ownerId,
+    action: 'chat.export_document',
+    actor: ownerId,
+    outcome: 'succeeded',
+    detail: `Exported conversation "${thread.title}" (${thread.messages.length} messages) to document "${doc.title}".`,
+    evidence: docId,
+  });
+  res.status(201).json({ document: doc });
+});
+
 app.post('/api/chat/stream', aiLimiter, async (req: Request, res: Response) => {
   const parsed = z
     .object({
@@ -451,10 +664,33 @@ app.post('/api/chat/stream', aiLimiter, async (req: Request, res: Response) => {
   const bypassGates = Boolean(parsed.data.bypassGates);
 
   // Detect connected plugin intent or sensitive/action cues BEFORE mutating state
+  const lowerMsg = userMsg.text.toLowerCase();
   const pluginIntent = parsed.data.autoTaskMode !== false ? detectPluginIntent(userMsg.text) : null;
-  const actionCue = /\b(set (?:an )?alarm|wake me at|turn (?:on|off) (?:wi-?fi|bluetooth|mobile data|airplane mode|location|hotspot|flashlight|torch|battery saver|auto.?rotate|nfc|do not disturb|dnd)|set brightness|dim screen|set volume|mute|vibrate|ring mode|save (?:a )?note|create (?:a )?(?:task|document|pdf|deck|slides|poster|graphic|project|app|website|study guide|quiz)|plan (?:a )?task|run task|build (?:an?|the) (?:app|website|project)|research\s+)\b/i;
-  const isActionRequest = Boolean(pluginIntent) || actionCue.test(userMsg.text);
+  const actionCue = /\b(set (?:an )?alarm|wake me at|turn (?:on|off) (?:wi-?fi|bluetooth|mobile data|airplane mode|location|hotspot|flashlight|torch|battery saver|auto.?rotate|nfc|do not disturb|dnd)|set brightness|dim screen|set volume|mute|vibrate|ring mode|save (?:a )?note|create (?:a )?(?:task|document|pdf|deck|slides|poster|graphic|project|app|website|study guide|quiz|csv|spreadsheet|table)|plan (?:a )?task|run task|build (?:an?|the) (?:app|website|project)|research\s+|self[- ]build|upgrade rare|capability gap|deploy|publish|push to github|orchestrate|multi[- ]agent|autonomous mission|run mission)\b/i;
+  const multiCapabilityMatches = [
+    /(research|investigate|compare|market|sources)/i.test(lowerMsg),
+    /(document|report|plan|roadmap|pdf|memo)/i.test(lowerMsg),
+    /(spreadsheet|csv|table|budget|matrix)/i.test(lowerMsg),
+    /(slide|presentation|deck|pptx)/i.test(lowerMsg),
+    /(build|create|code|app|website|project|module)/i.test(lowerMsg),
+    /(self[- ]build|upgrade rare|capability gap)/i.test(lowerMsg),
+    /(alarm|wifi|wi-fi|bluetooth|do not disturb|dnd|open app|tap|swipe)/i.test(lowerMsg),
+  ].filter(Boolean).length;
+  const wantsAutonomousMission =
+    /\b(orchestrate|multi[- ]agent|autonomous mission|run mission)\b/i.test(lowerMsg) ||
+    multiCapabilityMatches >= 2;
+  const isActionRequest = Boolean(pluginIntent) || wantsAutonomousMission || actionCue.test(userMsg.text);
   const isSensitive = Boolean(pluginIntent?.sensitive) || isSensitiveTaskText(userMsg.text);
+
+  const inferredDepartments = [
+    /(research|investigate|compare|market|sources)/i.test(lowerMsg) ? 'Research' : '',
+    /(document|report|plan|roadmap|pdf|memo)/i.test(lowerMsg) ? 'Documents' : '',
+    /(spreadsheet|csv|table|budget|matrix)/i.test(lowerMsg) ? 'Spreadsheets' : '',
+    /(slide|presentation|deck|pptx|poster|graphic)/i.test(lowerMsg) ? 'Studio' : '',
+    /(build|create|code|app|website|project|module|deploy|publish|github)/i.test(lowerMsg) ? 'Project Build' : '',
+    /(self[- ]build|upgrade rare|capability gap)/i.test(lowerMsg) ? 'Self-Build' : '',
+    /(alarm|wifi|wi-fi|bluetooth|do not disturb|dnd|open app|tap|swipe)/i.test(lowerMsg) ? 'Tasks & Device' : '',
+  ].filter(Boolean);
 
   // PLAN MODE: present a crisp step-by-step Execution Plan before running anything
   if (!bypassGates && effectiveExecMode === 'plan' && isActionRequest) {
@@ -463,7 +699,7 @@ app.post('/api/chat/stream', aiLimiter, async (req: Request, res: Response) => {
       kind: 'chat_execute' as const,
       originalMessage: userMsg.text,
       sensitive: isSensitive,
-      summary: userMsg.text.slice(0, 120),
+      summary: userMsg.text.slice(0, 140),
     };
     const steps = pluginIntent?.pluginId
       ? [
@@ -471,19 +707,29 @@ app.post('/api/chat/stream', aiLimiter, async (req: Request, res: Response) => {
           `Execute action: ${pluginIntent.summary}.`,
           'Return the structured result directly inside this conversation.',
         ]
+      : wantsAutonomousMission
+      ? [
+          `Decompose objective across ${inferredDepartments.join(', ') || 'multiple departments'} (speed: ${effectiveSpeedMode}).`,
+          'Run independent specialist agent nodes in parallel with shared memory handoffs.',
+          'Stream live agent progress both inside Chat and each target workspace, then run QA checks.',
+        ]
       : [
-          'Interpret your request and identify the workspace tools needed.',
+          `Route request to ${inferredDepartments[0] || 'the best workspace tool'} (speed: ${effectiveSpeedMode}).`,
           isSensitive
             ? 'Pause for explicit sensitive-action confirmation before making changes.'
-            : 'Execute the action using the fastest suitable free model route.',
-          'Save outputs to your workspace and report the result clearly.',
+            : 'Execute using the best healthy free model route with automatic failover.',
+          'Save outputs to your workspace and display a live linked card here in Chat.',
         ];
     const executionPlan: ChatExecutionPlan = {
       id: planId,
-      title: pluginIntent?.pluginId ? `Plan: ${pluginIntent.pluginId} action` : 'Execution Plan',
+      title: pluginIntent?.pluginId
+        ? `Plan: ${pluginIntent.pluginId} action`
+        : wantsAutonomousMission
+        ? `Multi-Agent Plan (${inferredDepartments.length || 2} departments)`
+        : 'Execution Plan',
       summary: plannedAction.summary,
       steps,
-      riskLevel: isSensitive ? 'high' : pluginIntent ? 'medium' : 'low',
+      riskLevel: isSensitive ? 'high' : pluginIntent || wantsAutonomousMission ? 'medium' : 'low',
       requiresApproval: true,
       status: 'pending',
       action: plannedAction,
@@ -514,14 +760,14 @@ app.post('/api/chat/stream', aiLimiter, async (req: Request, res: Response) => {
       kind: 'chat_execute' as const,
       originalMessage: userMsg.text,
       sensitive: isSensitive,
-      summary: userMsg.text.slice(0, 120),
+      summary: userMsg.text.slice(0, 140),
     };
     const permissionRequest: ChatPermissionRequest = {
       id: permId,
       title: isSensitive ? 'Sensitive action approval needed' : 'Permission required',
       detail: isSensitive
         ? `This request looks sensitive or destructive ("${plannedAction.summary}"). Confirm before Rare proceeds.`
-        : `Rare wants to run: ${plannedAction.summary}.`,
+        : `Rare wants to run: ${plannedAction.summary}${inferredDepartments.length ? ` (${inferredDepartments.join(', ')})` : ''}.`,
       riskLevel: isSensitive ? 'high' : 'low',
       sensitive: isSensitive,
       status: 'pending',
@@ -583,28 +829,13 @@ app.post('/api/chat/stream', aiLimiter, async (req: Request, res: Response) => {
     return;
   }
 
-  // Multi-Department / Complex Autonomous Mission Detection
-  const lowerMsg = userMsg.text.toLowerCase();
-  const multiCapabilityMatches = [
-    /(research|investigate|compare|market|sources)/i.test(lowerMsg),
-    /(document|report|plan|roadmap|pdf|memo)/i.test(lowerMsg),
-    /(spreadsheet|csv|table|budget|matrix)/i.test(lowerMsg),
-    /(slide|presentation|deck|pptx)/i.test(lowerMsg),
-    /(build|create|code|app|website|project|module)/i.test(lowerMsg),
-    /(self[- ]build|upgrade rare|capability gap)/i.test(lowerMsg),
-    /(alarm|wifi|wi-fi|bluetooth|do not disturb|dnd)/i.test(lowerMsg),
-  ].filter(Boolean).length;
-  const wantsAutonomousMission =
-    /\b(orchestrate|multi[- ]agent|autonomous mission|run mission)\b/i.test(lowerMsg) ||
-    multiCapabilityMatches >= 2;
-
   if (parsed.data.autoTaskMode !== false && wantsAutonomousMission) {
     try {
       const mission = await createMission({
         ownerId,
         objective: userMsg.text,
         preferredModelId: parsed.data.modelId || req.auth!.user.preferences.defaultModelId,
-        useAiPlanner: true,
+        useAiPlanner: effectiveSpeedMode !== 'fast',
         autoStart: true,
       });
       sendEvent('mission_created', { mission });
@@ -742,7 +973,8 @@ app.post('/api/chat/stream', aiLimiter, async (req: Request, res: Response) => {
     sendEvent('preferences_updated', { user: userRec.profile });
   }
 
-  const historyInput = thread.messages.slice(-12).map((m) => ({
+  const historyLimit = effectiveSpeedMode === 'fast' ? 8 : effectiveSpeedMode === 'balanced' ? 12 : 16;
+  const historyInput = thread.messages.slice(-historyLimit).map((m) => ({
     type: m.role === 'user' ? 'user_input' : 'model_output',
     content: [{ type: 'text', text: m.text }],
   }));
@@ -759,12 +991,31 @@ app.post('/api/chat/stream', aiLimiter, async (req: Request, res: Response) => {
     .filter(Boolean)
     .join(' ');
 
+  const isTrivialGreeting = /^(hi|hello|hey|yo|good (morning|afternoon|evening)|thanks|thank you|ok|okay|bye|goodbye)[.!?\s]*$/i.test(
+    userMsg.text.trim()
+  );
+  const isPureSelfIntro = /^(who are you|what is your name|what are your capabilities|what can you do)\??$/i.test(
+    userMsg.text.trim()
+  );
+  const useLiveSearch = !linkedTaskId && !isTrivialGreeting && !isPureSelfIntro && effectiveExecMode !== 'plan';
+
+  const liveSearch = useLiveSearch
+    ? await runLiveMultiSourceSearch(userMsg.text).catch(() => ({ query: '', results: [], contextBlock: '' }))
+    : { query: '', results: [], contextBlock: '' };
+
+  const selfAwarenessContext = buildSelfAwarenessPrompt(ownerId, userMsg.text, app);
+  const searchBlock = liveSearch.contextBlock ? `\n\n${liveSearch.contextBlock}` : '';
   const systemInstruction = linkedTaskId
-    ? `You are ${assistantName}, a calm, capable personal assistant and computer workspace. ${identityNote} Acknowledge that you queued durable task ${linkedTaskId} for the user's request ("${userMsg.text}"). Explain honestly that device actions execute inside the interactive Web Sandbox Simulator (with real Android intent deep links generated) rather than controlling physical Android hardware directly. Be concise and direct.`
-    : `You are ${assistantName}, a calm, precise personal assistant and computer workspace. ${identityNote} Distinguish requests for information from requests for action. Be truthful about platform capabilities: never claim to have accessed unconfigured accounts, paid providers, or physical Android hardware. Format responses cleanly with Markdown.`;
+    ? `You are ${assistantName}, a calm, capable personal assistant and computer workspace. ${identityNote}\n\n${selfAwarenessContext}\n\nAcknowledge that you queued durable task ${linkedTaskId} for the user's request ("${userMsg.text}"). Explain honestly that physical device hardware actions require the paired Rare Android Companion app (with AccessibilityService), while sandbox actions run in the Web Sandbox Simulator. Be concise and direct.`
+    : `You are ${assistantName}, a calm, precise, self-aware personal assistant and operating system. ${identityNote}\n\n${selfAwarenessContext}${searchBlock}\n\nDistinguish requests for information from requests for action. Format responses cleanly with Markdown. Be truthful about live capabilities and never invent fake integrations.`;
 
   let assistantText = '';
-  let modelUsed = parsed.data.modelId || req.auth!.user.preferences.defaultModelId || 'gemini-helium';
+  let citations: CitationSource[] = liveSearch.results.slice(0, 6).map((r) => ({
+    title: r.title,
+    url: r.url,
+    domain: r.domain,
+  }));
+  let modelUsed = parsed.data.modelId || req.auth!.user.preferences.defaultModelId || 'auto';
   let switchedFrom: string | undefined;
   let routeReason = '';
 
@@ -789,10 +1040,21 @@ app.post('/api/chat/stream', aiLimiter, async (req: Request, res: Response) => {
     modelUsed = result.modelUsed;
     switchedFrom = result.switchedFrom || switchedFrom;
     routeReason = result.routeReason;
+    if (result.citations && result.citations.length > 0) {
+      const seen = new Set(citations.map((c) => c.url));
+      for (const c of result.citations) {
+        if (!seen.has(c.url)) {
+          seen.add(c.url);
+          citations.push({ title: c.title, url: c.url, domain: c.domain });
+        }
+      }
+      citations = citations.slice(0, 8);
+    }
   } catch (err) {
     const classified = classifyUpstreamError(err);
     const interrupted = abortController.signal.aborted;
     if (!interrupted) {
+      recordRuntimeError('chat.stream', `[HTTP ${classified.status}] ${classified.message}`);
       sendEvent('error', { message: classified.message, status: classified.status });
     }
     const errMsg: ChatMessage = {
@@ -823,6 +1085,7 @@ app.post('/api/chat/stream', aiLimiter, async (req: Request, res: Response) => {
     switchedFrom,
     routeReason,
     linkedTaskId,
+    citations: citations.length > 0 ? citations : undefined,
     interrupted: abortController.signal.aborted,
     createdAt: new Date().toISOString(),
   };
@@ -1436,7 +1699,7 @@ app.post('/api/documents/transcribe-url', aiLimiter, async (req, res) => {
       return;
     }
     const mime = ct.startsWith('audio/') ? ct.split(';')[0] : 'audio/mpeg';
-    const result = await transcribeAudioBuffer(buf, mime);
+    const result = await transcribeAudioBuffer(buf, mime, req.auth!.ownerId);
     const transcriptText = result.text || 'No speech detected.';
     const now = new Date().toISOString();
     const id = `doc-${crypto.randomUUID().slice(0, 8)}`;
@@ -1458,9 +1721,15 @@ app.post('/api/documents/transcribe-url', aiLimiter, async (req, res) => {
     const store = loadStore();
     store.documents[id] = doc;
     persistStore();
-    res.status(201).json({ document: doc, modelUsed: result.modelUsed });
+    res.status(201).json({
+      document: doc,
+      modelUsed: result.modelUsed,
+      rawText: result.rawText,
+      appliedCorrections: result.appliedCorrections,
+    });
   } catch (err) {
     const classified = classifyUpstreamError(err);
+    recordRuntimeError('document.transcribe_url', `[HTTP ${classified.status}] ${classified.message}`);
     res.status(classified.status).json({ error: classified.message });
   }
 });
@@ -1523,6 +1792,143 @@ app.delete('/api/documents/:id', (req, res) => {
   res.json({ ok: true });
 });
 
+app.patch('/api/documents/:id/transcript', (req, res) => {
+  const store = loadStore();
+  const doc = store.documents[req.params.id];
+  if (!doc || doc.ownerId !== req.auth!.ownerId) {
+    res.status(404).json({ error: 'Document not found.' });
+    return;
+  }
+  const parsed = z
+    .object({
+      contentText: z.string().min(1).max(200_000),
+      learnFromEdit: z.boolean().default(true),
+    })
+    .safeParse(req.body);
+  if (!parsed.success) {
+    res.status(400).json({ error: 'Provide updated transcript text.' });
+    return;
+  }
+  const previousText = doc.contentText;
+  const updatedText = parsed.data.contentText.trim();
+  doc.contentText = updatedText;
+  doc.sizeBytes = Buffer.byteLength(updatedText, 'utf8');
+  doc.sha256 = sha256Hex(updatedText);
+  doc.updatedAt = new Date().toISOString();
+  persistStore();
+
+  let learnedPairs: Array<{ fromPhrase: string; toPhrase: string }> = [];
+  if (parsed.data.learnFromEdit && previousText !== updatedText) {
+    learnedPairs = learnFromTranscriptEdit(
+      req.auth!.ownerId,
+      previousText,
+      updatedText,
+      'documents'
+    ).learnedPairs;
+  }
+  res.json({ document: doc, learnedPairs });
+});
+
+// ---------------------------------------------------------------------------
+// Adaptive Speech Learning Profile (User-Scoped Vocabulary & Corrections)
+// ---------------------------------------------------------------------------
+app.get('/api/speech-profile', (req, res) => {
+  res.json({ profile: getSpeechProfile(req.auth!.ownerId) });
+});
+
+app.patch('/api/speech-profile', (req, res) => {
+  const parsed = z
+    .object({
+      accentOrStyle: z.string().max(220).optional(),
+      styleNotes: z.string().max(400).optional(),
+      customVocabulary: z.array(z.string().max(64)).max(120).optional(),
+    })
+    .safeParse(req.body);
+  if (!parsed.success) {
+    res.status(400).json({ error: 'Invalid speech profile update.' });
+    return;
+  }
+  const profile = updateSpeechProfileSettings(req.auth!.ownerId, parsed.data);
+  res.json({ profile });
+});
+
+app.post('/api/speech-profile/vocab', (req, res) => {
+  const parsed = z.object({ term: z.string().trim().min(1).max(64) }).safeParse(req.body);
+  if (!parsed.success) {
+    res.status(400).json({ error: 'Provide a valid word or name to remember.' });
+    return;
+  }
+  const profile = addVocabularyTerm(req.auth!.ownerId, parsed.data.term);
+  res.json({ profile });
+});
+
+app.post('/api/speech-profile/corrections', (req, res) => {
+  const parsed = z
+    .object({
+      fromPhrase: z.string().max(120).optional(),
+      toPhrase: z.string().max(120).optional(),
+      rawText: z.string().max(12_000).optional(),
+      correctedText: z.string().max(12_000).optional(),
+      context: z.enum(['chat', 'documents', 'overlay', 'live_voice', 'manual']).default('manual'),
+    })
+    .safeParse(req.body);
+  if (!parsed.success) {
+    res.status(400).json({ error: 'Invalid speech correction payload.' });
+    return;
+  }
+  if (parsed.data.fromPhrase && parsed.data.toPhrase) {
+    const out = recordExplicitCorrection(
+      req.auth!.ownerId,
+      parsed.data.fromPhrase,
+      parsed.data.toPhrase,
+      parsed.data.context
+    );
+    res.status(201).json({
+      profile: out.profile,
+      learnedPairs: out.added ? [{ fromPhrase: out.added.fromPhrase, toPhrase: out.added.toPhrase }] : [],
+    });
+    return;
+  }
+  if (parsed.data.rawText && parsed.data.correctedText) {
+    const out = learnFromTranscriptEdit(
+      req.auth!.ownerId,
+      parsed.data.rawText,
+      parsed.data.correctedText,
+      parsed.data.context
+    );
+    res.status(201).json({ profile: out.profile, learnedPairs: out.learnedPairs });
+    return;
+  }
+  res.status(400).json({ error: 'Provide either fromPhrase/toPhrase or rawText/correctedText.' });
+});
+
+app.post('/api/speech-profile/apply', (req, res) => {
+  const parsed = z
+    .object({
+      text: z.string().max(12_000),
+      trackTranscription: z.boolean().default(false),
+    })
+    .safeParse(req.body);
+  if (!parsed.success) {
+    res.status(400).json({ error: 'Provide text to normalize.' });
+    return;
+  }
+  const adapted = applyLearnedSpeechCorrections(req.auth!.ownerId, parsed.data.text, {
+    trackTranscription: parsed.data.trackTranscription,
+  });
+  res.json(adapted);
+});
+
+app.delete('/api/speech-profile/corrections/:id', (req, res) => {
+  const profile = deleteSpeechCorrection(req.auth!.ownerId, req.params.id);
+  res.json({ profile });
+});
+
+app.delete('/api/speech-profile', (req, res) => {
+  const profile = resetSpeechProfile(req.auth!.ownerId);
+  res.json({ profile });
+});
+
 // ---------------------------------------------------------------------------
 // Audio Transcription (Chat voice notes & Documents audio/voice transcripts)
 // ---------------------------------------------------------------------------
@@ -1533,18 +1939,24 @@ app.post('/api/audio/transcribe', aiLimiter, audioUpload.single('audio'), async 
   }
   try {
     const mimeType = resolveAudioMime(req.file);
-    const result = await transcribeAudioBuffer(req.file.buffer, mimeType);
+    const result = await transcribeAudioBuffer(req.file.buffer, mimeType, req.auth!.ownerId);
     appendAudit({
       ownerId: req.auth!.ownerId,
       action: 'audio.transcribe',
       actor: req.auth!.ownerId,
       provider: result.modelUsed,
       outcome: 'succeeded',
-      detail: `Transcribed ${req.file.size} bytes (${mimeType}) via ${result.modelUsed}.`,
+      detail: `Transcribed ${req.file.size} bytes (${mimeType}) via ${result.modelUsed} (${result.appliedCorrections.length} learned fix(es)).`,
     });
-    res.json({ text: result.text, modelUsed: result.modelUsed });
+    res.json({
+      text: result.text,
+      rawText: result.rawText,
+      appliedCorrections: result.appliedCorrections,
+      modelUsed: result.modelUsed,
+    });
   } catch (err) {
     const classified = classifyUpstreamError(err);
+    recordRuntimeError('audio.transcribe', `[HTTP ${classified.status}] ${classified.message}`);
     res.status(classified.status).json({ error: classified.message });
   }
 });
@@ -1557,7 +1969,7 @@ app.post('/api/documents/transcribe', aiLimiter, audioUpload.single('audio'), as
   try {
     const ownerId = req.auth!.ownerId;
     const mimeType = resolveAudioMime(req.file);
-    const result = await transcribeAudioBuffer(req.file.buffer, mimeType);
+    const result = await transcribeAudioBuffer(req.file.buffer, mimeType, ownerId);
     const transcriptText = result.text || 'No speech detected in audio recording.';
     const rawTitle =
       typeof req.body?.title === 'string' && req.body.title.trim()
@@ -1591,13 +2003,18 @@ app.post('/api/documents/transcribe', aiLimiter, audioUpload.single('audio'), as
       actor: ownerId,
       provider: result.modelUsed,
       outcome: 'succeeded',
-      detail: `Transcribed audio "${doc.originalFilename}" into document "${doc.title}".`,
+      detail: `Transcribed audio "${doc.originalFilename}" into document "${doc.title}" (${result.appliedCorrections.length} learned fix(es)).`,
       evidence: id,
     });
 
-    res.status(201).json({ document: doc, modelUsed: result.modelUsed });
+    res.status(201).json({
+      document: doc,
+      modelUsed: result.modelUsed,
+      appliedCorrections: result.appliedCorrections,
+    });
   } catch (err) {
     const classified = classifyUpstreamError(err);
+    recordRuntimeError('document.transcribe', `[HTTP ${classified.status}] ${classified.message}`);
     res.status(classified.status).json({ error: classified.message });
   }
 });
@@ -1952,8 +2369,329 @@ app.patch('/api/projects/:id/files', (req, res) => {
   res.json({ project });
 });
 
+app.get('/api/projects/:id/package/android', async (req, res) => {
+  const store = loadStore();
+  const project = store.projects[req.params.id];
+  if (!project || project.ownerId !== req.auth!.ownerId) {
+    res.status(404).json({ error: 'Project not found.' });
+    return;
+  }
+  try {
+    const zipBuffer = await buildProjectAndroidApkPackageZip(project.name, project.files);
+    const safeName = project.name.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '') || 'rare-app';
+    res.setHeader('Content-Type', 'application/zip');
+    res.setHeader('Content-Disposition', `attachment; filename="${safeName}-android-apk-project.zip"`);
+    res.setHeader('Content-Length', String(zipBuffer.byteLength));
+    res.send(zipBuffer);
+  } catch (err) {
+    res.status(500).json({ error: err instanceof Error ? err.message : 'Could not build Android APK package.' });
+  }
+});
+
+app.get('/api/projects/:id/package/windows', async (req, res) => {
+  const store = loadStore();
+  const project = store.projects[req.params.id];
+  if (!project || project.ownerId !== req.auth!.ownerId) {
+    res.status(404).json({ error: 'Project not found.' });
+    return;
+  }
+  try {
+    const zipBuffer = await buildProjectWindowsExePackageZip(project.name, project.files, {
+      description: project.description,
+    });
+    const safeName = project.name.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '') || 'rare-app';
+    res.setHeader('Content-Type', 'application/zip');
+    res.setHeader('Content-Disposition', `attachment; filename="${safeName}-windows-exe-project.zip"`);
+    res.setHeader('Content-Length', String(zipBuffer.byteLength));
+    res.send(zipBuffer);
+  } catch (err) {
+    res.status(500).json({ error: err instanceof Error ? err.message : 'Could not build Windows EXE package.' });
+  }
+});
+
+app.get('/api/desktop-companion/download', async (req, res) => {
+  try {
+    const appName = req.auth!.user.preferences.assistantName || 'Rare';
+    const webUrl = process.env.APP_URL || `${req.protocol}://${req.get('host')}`;
+    const zipBuffer = await buildProjectWindowsExePackageZip(appName, [], {
+      hostedUrl: webUrl,
+      description: `${appName} standalone Windows Desktop (.exe) wrapper.`,
+    });
+    res.setHeader('Content-Type', 'application/zip');
+    res.setHeader('Content-Disposition', 'attachment; filename="RareDesktop-Windows.zip"');
+    res.setHeader('Content-Length', String(zipBuffer.byteLength));
+    res.send(zipBuffer);
+  } catch (err) {
+    res.status(500).json({ error: err instanceof Error ? err.message : 'Could not build Windows desktop package.' });
+  }
+});
+
+app.post('/api/projects/:id/publish', async (req, res) => {
+  const store = loadStore();
+  const project = store.projects[req.params.id];
+  if (!project || project.ownerId !== req.auth!.ownerId) {
+    res.status(404).json({ error: 'Project not found.' });
+    return;
+  }
+  const parsed = z
+    .object({
+      target: z.enum(['rare-host', 'github', 'vercel']).default('rare-host'),
+      repo: z.string().trim().max(120).optional(),
+      branch: z.string().trim().max(64).optional(),
+      commitMessage: z.string().trim().max(140).optional(),
+      deploymentId: z.string().trim().max(100).optional(),
+      vercelProjectName: z.string().trim().max(100).optional(),
+    })
+    .safeParse(req.body);
+  if (!parsed.success) {
+    res.status(400).json({ error: 'Select rare-host, github, or vercel and supply valid target fields.' });
+    return;
+  }
+
+  const ownerId = req.auth!.ownerId;
+
+  // Built-in instant publishing directly on Rare (no Vercel or GitHub required!)
+  if (parsed.data.target === 'rare-host') {
+    const baseSlug =
+      project.name
+        .toLowerCase()
+        .replace(/[^a-z0-9]+/g, '-')
+        .replace(/^-+|-+$/g, '')
+        .slice(0, 32) || 'app';
+    const slug = project.publishedSlug || `${baseSlug}-${project.id.slice(-6)}`;
+    const baseUrl = process.env.APP_URL || `${req.protocol}://${req.get('host')}`;
+    const liveUrl = `${baseUrl.replace(/\/+$/, '')}/published/${slug}/`;
+    const now = new Date().toISOString();
+    project.publishedSlug = slug;
+    project.publishedUrl = liveUrl;
+    project.publishedAt = now;
+    project.publishTarget = 'rare-host';
+    project.publishVersion = (project.publishVersion || 0) + 1;
+    project.updatedAt = now;
+    persistStore();
+    appendAudit({
+      ownerId,
+      action: 'project.publish.rare_host',
+      actor: ownerId,
+      outcome: 'succeeded',
+      detail: `Published "${project.name}" v${project.publishVersion} live at ${liveUrl}.`,
+      evidence: project.id,
+    });
+    res.json({
+      ok: true,
+      target: 'rare-host',
+      project,
+      url: liveUrl,
+      summary: `Published live (v${project.publishVersion}) at ${liveUrl} — no Vercel or GitHub needed.`,
+    });
+    return;
+  }
+
+  const plugins = listPluginsForOwner(ownerId);
+  const plugin = plugins.find((p) => p.id === parsed.data.target);
+  if (!plugin || !plugin.connected) {
+    res.status(409).json({
+      error: `${parsed.data.target === 'github' ? 'GitHub' : 'Vercel'} is not connected yet. Use Publish Live directly on Rare, or connect ${parsed.data.target === 'github' ? 'GitHub' : 'Vercel'} in Plugins & Connectors.`,
+      needsPlugin: true,
+      pluginId: parsed.data.target,
+    });
+    return;
+  }
+
+  if (parsed.data.target === 'github') {
+    const repo = (parsed.data.repo || '').trim();
+    if (!repo || !/^[\w.-]+\/[\w.-]+$/.test(repo)) {
+      res.status(400).json({ error: 'Provide an existing GitHub repository in owner/name format.' });
+      return;
+    }
+    const branch = parsed.data.branch || 'main';
+    const message = parsed.data.commitMessage || `Publish ${project.name} from Rare`;
+    const pushed: string[] = [];
+    const failed: Array<{ path: string; error: string }> = [];
+    for (const file of project.files.slice(0, 12)) {
+      const cleanPath = file.path.replace(/^\/+/, '').replace(/\.\./g, '_');
+      const result = await executePluginAction(ownerId, 'github', 'create_or_update_file', {
+        repo,
+        path: cleanPath,
+        message,
+        content: file.content,
+        branch,
+      });
+      if (result.ok) {
+        pushed.push(cleanPath);
+      } else {
+        failed.push({ path: cleanPath, error: result.error || 'Commit failed' });
+      }
+    }
+    appendAudit({
+      ownerId,
+      action: 'project.publish.github',
+      actor: ownerId,
+      provider: 'github',
+      outcome: failed.length === 0 ? 'succeeded' : pushed.length > 0 ? 'paused' : 'failed',
+      detail: `Pushed ${pushed.length}/${project.files.length} file(s) of "${project.name}" to ${repo}@${branch}.`,
+      evidence: project.id,
+    });
+    res.json({
+      ok: pushed.length > 0 && failed.length === 0,
+      target: 'github',
+      summary:
+        failed.length === 0
+          ? `Published ${pushed.length} file(s) to https://github.com/${repo} (${branch}).`
+          : `Pushed ${pushed.length} file(s), ${failed.length} failed (${failed[0]?.error}).`,
+      pushedFiles: pushed,
+      failedFiles: failed,
+      url: `https://github.com/${repo}`,
+    });
+    return;
+  }
+
+  // Vercel real deployment inspection or redeploy
+  if (parsed.data.deploymentId && parsed.data.vercelProjectName) {
+    const out = await executePluginAction(ownerId, 'vercel', 'redeploy', {
+      deploymentId: parsed.data.deploymentId,
+      name: parsed.data.vercelProjectName,
+    });
+    if (!out.ok) {
+      res.status(502).json({ error: out.error || 'Vercel redeploy failed.' });
+      return;
+    }
+    res.json({ ok: true, target: 'vercel', summary: out.summary, data: out.data });
+    return;
+  }
+
+  const out = await executePluginAction(ownerId, 'vercel', 'list_deployments', {});
+  if (!out.ok) {
+    res.status(502).json({ error: out.error || 'Could not query Vercel deployments.' });
+    return;
+  }
+  res.json({
+    ok: true,
+    target: 'vercel',
+    summary: out.summary,
+    data: out.data,
+    note: 'Push the project to a connected GitHub repo linked to Vercel for automatic builds, or provide a Deployment ID + Project Name to trigger a redeploy.',
+  });
+});
+
 // ---------------------------------------------------------------------------
-// Self-Build Proposal & Rollback Workflow
+// Native Android Companion Pairing Queue (Owner-Scoped, ZeroTap-style)
+// ---------------------------------------------------------------------------
+interface CompanionActionItem {
+  id: string;
+  type: 'open_app' | 'tap_label' | 'tap_xy' | 'swipe' | 'type_text' | 'global_action' | 'inspect_screen';
+  target: string;
+  value?: string;
+  x?: number;
+  y?: number;
+  x2?: number;
+  y2?: number;
+  status: 'pending' | 'dispatched' | 'succeeded' | 'failed';
+  detail?: string;
+  createdAt: string;
+  completedAt?: string;
+}
+
+const companionStateByOwner = new Map<
+  string,
+  {
+    queue: CompanionActionItem[];
+    lastSeenAt: string | null;
+    lastScreenState: Record<string, unknown> | null;
+  }
+>();
+
+function getCompanionState(ownerId: string) {
+  let state = companionStateByOwner.get(ownerId);
+  if (!state) {
+    state = { queue: [], lastSeenAt: null, lastScreenState: null };
+    companionStateByOwner.set(ownerId, state);
+  }
+  return state;
+}
+
+app.get('/api/companion/status', (req, res) => {
+  const state = getCompanionState(req.auth!.ownerId);
+  const lastSeenMs = state.lastSeenAt ? Date.now() - Date.parse(state.lastSeenAt) : Infinity;
+  res.json({
+    pairedOnline: lastSeenMs < 20_000,
+    lastSeenAt: state.lastSeenAt,
+    queue: state.queue.slice(-20).reverse(),
+    lastScreenState: state.lastScreenState,
+  });
+});
+
+app.post('/api/companion/queue', (req, res) => {
+  const parsed = z
+    .object({
+      type: z.enum(['open_app', 'tap_label', 'tap_xy', 'swipe', 'type_text', 'global_action', 'inspect_screen']),
+      target: z.string().trim().max(120).default(''),
+      value: z.string().max(400).optional(),
+      x: z.number().min(0).max(4000).optional(),
+      y: z.number().min(0).max(6000).optional(),
+      x2: z.number().min(0).max(4000).optional(),
+      y2: z.number().min(0).max(6000).optional(),
+    })
+    .safeParse(req.body);
+  if (!parsed.success) {
+    res.status(400).json({ error: 'Invalid companion action payload.' });
+    return;
+  }
+  const state = getCompanionState(req.auth!.ownerId);
+  const item: CompanionActionItem = {
+    id: `cmp-${crypto.randomUUID().slice(0, 8)}`,
+    ...parsed.data,
+    status: 'pending',
+    createdAt: new Date().toISOString(),
+  };
+  state.queue.push(item);
+  if (state.queue.length > 50) state.queue.splice(0, state.queue.length - 50);
+  res.status(201).json({ action: item, queue: state.queue.slice(-20).reverse() });
+});
+
+app.get('/api/companion/next-action', (req, res) => {
+  const state = getCompanionState(req.auth!.ownerId);
+  state.lastSeenAt = new Date().toISOString();
+  const next = state.queue.find((a) => a.status === 'pending') || null;
+  if (next) next.status = 'dispatched';
+  res.json({ action: next });
+});
+
+app.post('/api/companion/report', (req, res) => {
+  const parsed = z
+    .object({
+      actionId: z.string().max(64).optional(),
+      ok: z.boolean(),
+      detail: z.string().max(400).default(''),
+      screenState: z.record(z.string(), z.unknown()).optional(),
+    })
+    .safeParse(req.body);
+  if (!parsed.success) {
+    res.status(400).json({ error: 'Invalid companion report payload.' });
+    return;
+  }
+  const state = getCompanionState(req.auth!.ownerId);
+  state.lastSeenAt = new Date().toISOString();
+  if (parsed.data.screenState) state.lastScreenState = parsed.data.screenState;
+  if (parsed.data.actionId) {
+    const item = state.queue.find((a) => a.id === parsed.data.actionId);
+    if (item) {
+      item.status = parsed.data.ok ? 'succeeded' : 'failed';
+      item.detail = parsed.data.detail;
+      item.completedAt = state.lastSeenAt;
+    }
+  }
+  res.json({ ok: true });
+});
+
+app.delete('/api/companion/queue', (req, res) => {
+  const state = getCompanionState(req.auth!.ownerId);
+  state.queue = [];
+  res.json({ ok: true, queue: [] });
+});
+
+// ---------------------------------------------------------------------------
+// Self-Build Proposal, Live Codebase Inspection, Apply & Rollback Workflow
 // ---------------------------------------------------------------------------
 app.get('/api/self-build', (req, res) => {
   const store = loadStore();
@@ -1963,10 +2701,16 @@ app.get('/api/self-build', (req, res) => {
   res.json({ proposals });
 });
 
+app.get('/api/self-build/codebase', (_req, res) => {
+  const files = scanCodebaseFiles(160);
+  res.json({ files, count: files.length, scannedAt: new Date().toISOString() });
+});
+
 app.post('/api/self-build/propose', aiLimiter, async (req, res) => {
   const parsed = z
     .object({
       gapIdentified: z.string().min(6).max(1200),
+      modelId: z.string().max(120).optional(),
     })
     .safeParse(req.body);
   if (!parsed.success) {
@@ -1975,66 +2719,238 @@ app.post('/api/self-build/propose', aiLimiter, async (req, res) => {
   }
 
   try {
-    const result = await runInteraction({
-      taskCategory: 'coding',
-      systemInstruction:
-        'You are proposing an auditable, isolated branch change for Rare. Never claim production has been modified. Provide a crisp design plan, affected files, risk level, and a short illustrative diff preview in JSON.',
-      input: `Capability gap: ${parsed.data.gapIdentified}`,
-      responseFormat: {
-        type: 'text',
-        mime_type: 'application/json',
-        schema: {
-          type: 'object',
-          properties: {
-            title: { type: 'string' },
-            branchName: { type: 'string' },
-            proposedDesign: { type: 'string' },
-            filesTouched: { type: 'array', items: { type: 'string' } },
-            riskLevel: { type: 'string', enum: ['low', 'medium', 'high'] },
-            diffPreview: { type: 'string' },
-          },
-          required: ['title', 'branchName', 'proposedDesign', 'filesTouched', 'riskLevel', 'diffPreview'],
-        },
-      },
-    });
-
-    const data = JSON.parse(result.interaction.output_text?.trim() || '{}') as Partial<SelfBuildProposal>;
-    const now = new Date().toISOString();
-    const id = `sb-${crypto.randomUUID().slice(0, 8)}`;
-    const proposal: SelfBuildProposal = {
-      id,
+    const built = await generateCodebaseAwareProposal({
       ownerId: req.auth!.ownerId,
-      title: data.title || 'Proposed capability extension',
       gapIdentified: parsed.data.gapIdentified,
-      branchName: (data.branchName || `proposal/${id}`).replace(/[^a-zA-Z0-9/_-]/g, '-'),
-      proposedDesign: data.proposedDesign || 'Design proposal awaiting review.',
-      filesTouched: Array.isArray(data.filesTouched) ? data.filesTouched.slice(0, 12) : [],
-      riskLevel: data.riskLevel || 'medium',
-      diffPreview: data.diffPreview || '',
-      status: 'draft',
-      createdAt: now,
-      updatedAt: now,
-    };
-
+      preferredModelId: parsed.data.modelId || req.auth!.user.preferences.defaultModelId,
+    });
     const store = loadStore();
-    store.proposals[id] = proposal;
+    store.proposals[built.proposal.id] = built.proposal;
     persistStore();
 
     appendAudit({
       ownerId: req.auth!.ownerId,
       action: 'self_build.propose',
       actor: req.auth!.ownerId,
-      provider: result.modelUsed,
+      provider: built.modelUsed,
       outcome: 'succeeded',
-      detail: `Created isolated draft proposal "${proposal.title}" on ${proposal.branchName}.`,
-      evidence: id,
+      detail: `Created codebase-aware proposal "${built.proposal.title}" on ${built.proposal.branchName} (${built.filesInspected.length} live files inspected, ${built.stagedFiles.length} staged).`,
+      evidence: built.proposal.id,
     });
 
-    res.status(201).json({ proposal });
+    res.status(201).json({
+      proposal: built.proposal,
+      validation: built.validation,
+      filesInspected: built.filesInspected,
+      stagedFileCount: built.stagedFiles.length,
+      modelUsed: built.modelUsed,
+    });
   } catch (err) {
     const classified = classifyUpstreamError(err);
     res.status(classified.status).json({ error: classified.message });
   }
+});
+
+app.post('/api/self-build/:id/apply', async (req, res) => {
+  const store = loadStore();
+  const proposal = store.proposals[req.params.id];
+  if (!proposal || proposal.ownerId !== req.auth!.ownerId) {
+    res.status(404).json({ error: 'Proposal not found.' });
+    return;
+  }
+  const outcome = await applyStagedProposalWithSafety(proposal.id);
+  if (outcome.ok) invalidateSelfAwarenessCache();
+  proposal.status = outcome.ok ? 'approved' : outcome.rolledBack ? 'rolled_back' : proposal.status;
+  proposal.reviewNote = outcome.message;
+  proposal.updatedAt = new Date().toISOString();
+  persistStore();
+
+  appendAudit({
+    ownerId: req.auth!.ownerId,
+    action: outcome.ok ? 'self_build.apply' : 'self_build.apply_reverted',
+    actor: req.auth!.ownerId,
+    outcome: outcome.ok ? 'succeeded' : 'failed',
+    detail: outcome.message,
+    evidence: proposal.id,
+  });
+
+  res.status(outcome.ok ? 200 : 409).json({ proposal, ...outcome });
+});
+
+app.post('/api/self-build/:id/rollback', (req, res) => {
+  const store = loadStore();
+  const proposal = store.proposals[req.params.id];
+  if (!proposal || proposal.ownerId !== req.auth!.ownerId) {
+    res.status(404).json({ error: 'Proposal not found.' });
+    return;
+  }
+  const outcome = rollbackProposalSnapshot(proposal.id);
+  if (outcome.ok) {
+    proposal.status = 'rolled_back';
+    invalidateSelfAwarenessCache();
+  }
+  proposal.reviewNote = outcome.message;
+  proposal.updatedAt = new Date().toISOString();
+  persistStore();
+
+  appendAudit({
+    ownerId: req.auth!.ownerId,
+    action: 'self_build.rollback',
+    actor: req.auth!.ownerId,
+    outcome: outcome.ok ? 'succeeded' : 'failed',
+    detail: outcome.message,
+    evidence: proposal.id,
+  });
+
+  res.status(outcome.ok ? 200 : 409).json({ proposal, ...outcome });
+});
+
+// ---------------------------------------------------------------------------
+// Dynamic Self-Awareness, Diagnostics & Autonomous Auto-Repair
+// ---------------------------------------------------------------------------
+app.get('/api/self-awareness/snapshot', (req, res) => {
+  const snapshot = buildSelfAwarenessSnapshot(req.auth!.ownerId, app);
+  res.json({ snapshot });
+});
+
+app.get('/api/self-awareness/diagnostics', async (req, res) => {
+  const issues = detectHealthIssues(req.auth!.ownerId);
+  const deep = String(req.query.deep || '') === 'true';
+  let typeCheck: { ok: boolean; errors: string[] } | undefined;
+  if (deep) {
+    typeCheck = await runTypeCheckDiagnostic();
+    if (!typeCheck.ok) {
+      issues.unshift({
+        id: 'tsc-errors',
+        severity: 'critical',
+        category: 'type_error',
+        title: `TypeScript check reported ${typeCheck.errors.length} issue(s)`,
+        detail: typeCheck.errors.slice(0, 6).join(' | '),
+        autoRepairable: false,
+        recommendedAction: 'Draft a Self-Build repair proposal from these diagnostics.',
+        detectedAt: new Date().toISOString(),
+      });
+    }
+  }
+  res.json({ issues, typeCheck, checkedAt: new Date().toISOString() });
+});
+
+app.post('/api/self-awareness/repair', async (req, res) => {
+  const parsed = z
+    .object({
+      issueId: z.string().max(120).optional(),
+      proposeCodeFix: z.boolean().optional(),
+      clearErrors: z.boolean().optional(),
+    })
+    .safeParse(req.body || {});
+  if (!parsed.success) {
+    res.status(400).json({ error: 'Invalid repair request.' });
+    return;
+  }
+  const ownerId = req.auth!.ownerId;
+  if (parsed.data.clearErrors) {
+    clearRuntimeErrors();
+  }
+  const result = await autoRepairRuntimeIssues(ownerId, parsed.data.issueId);
+  let proposal: SelfBuildProposal | undefined;
+
+  if (parsed.data.proposeCodeFix && result.needsCodeRepair.length > 0) {
+    const gap = `Auto-diagnose and repair detected system issues: ${result.needsCodeRepair
+      .slice(0, 4)
+      .map((i) => `[${i.category}] ${i.title}: ${i.detail}`)
+      .join(' ; ')}`;
+    try {
+      const generated = await generateCodebaseAwareProposal({
+        ownerId,
+        gapIdentified: gap,
+      });
+      const store = loadStore();
+      store.proposals[generated.proposal.id] = generated.proposal;
+      persistStore();
+      proposal = generated.proposal;
+    } catch {
+      // Keep runtime repair response intact even if code proposal generation fails
+    }
+  }
+
+  appendAudit({
+    ownerId,
+    action: 'self_awareness.repair',
+    actor: ownerId,
+    outcome: 'succeeded',
+    detail: `Auto-repaired ${result.repaired.length} issue(s); ${result.remaining.length} remaining${proposal ? `; drafted proposal ${proposal.id}` : ''}.`,
+  });
+
+  res.json({
+    ok: true,
+    ...result,
+    proposal,
+  });
+});
+
+// ---------------------------------------------------------------------------
+// Built-in Sandboxed Public Hosting for Published Projects (no Vercel needed)
+// ---------------------------------------------------------------------------
+function guessHostedMime(filePath: string): string {
+  const ext = path.extname(filePath).toLowerCase();
+  if (ext === '.html' || ext === '.htm') return 'text/html; charset=utf-8';
+  if (ext === '.css') return 'text/css; charset=utf-8';
+  if (ext === '.js' || ext === '.mjs') return 'application/javascript; charset=utf-8';
+  if (ext === '.json') return 'application/json; charset=utf-8';
+  if (ext === '.svg') return 'image/svg+xml';
+  if (ext === '.png') return 'image/png';
+  if (ext === '.jpg' || ext === '.jpeg') return 'image/jpeg';
+  if (ext === '.txt' || ext === '.md') return 'text/plain; charset=utf-8';
+  return 'application/octet-stream';
+}
+
+function servePublishedProject(slug: string, reqPath: string, res: Response): void {
+  const store = loadStore();
+  const project = Object.values(store.projects).find((p) => p.publishedSlug === slug);
+  if (!project) {
+    res.status(404).type('text/plain').send('Published app not found.');
+    return;
+  }
+  const cleanRel = (reqPath || '').replace(/^\/+/, '').replace(/\.\./g, '');
+  const targetRel = cleanRel || 'index.html';
+  const match =
+    project.files.find((f) => f.path.replace(/^\/+/, '').toLowerCase() === targetRel.toLowerCase()) ||
+    (!cleanRel ? project.files.find((f) => /(^|\/)index\.html$/i.test(f.path)) : undefined);
+
+  // Strict opaque-origin sandbox CSP prevents untrusted published code from accessing Rare cookies or APIs
+  res.setHeader(
+    'Content-Security-Policy',
+    'sandbox allow-scripts allow-forms allow-modals allow-popups allow-downloads'
+  );
+  res.setHeader('X-Content-Type-Options', 'nosniff');
+
+  if (match) {
+    res.setHeader('Content-Type', guessHostedMime(match.path));
+    res.send(match.content);
+    return;
+  }
+  if (!cleanRel) {
+    const safeTitle = project.name.replace(/[<>&"]/g, '');
+    const list = project.files
+      .map((f) => `<li><code>${f.path.replace(/[<>&"]/g, '')}</code></li>`)
+      .join('');
+    res.setHeader('Content-Type', 'text/html; charset=utf-8');
+    res.send(
+      `<!doctype html><html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>${safeTitle}</title><style>body{font-family:system-ui,sans-serif;margin:2rem;background:#0b1020;color:#eef2ff}code{background:rgba(255,255,255,.1);padding:2px 6px;border-radius:4px}</style></head><body><h1>${safeTitle}</h1><p>Published live from Rare (v${project.publishVersion || 1}). Files in this project:</p><ul>${list}</ul></body></html>`
+    );
+    return;
+  }
+  res.status(404).type('text/plain').send('File not found in published app.');
+}
+
+app.get('/published/:slug', (req, res) => {
+  servePublishedProject(String(req.params.slug), '', res);
+});
+
+app.get('/published/:slug/*splat', (req, res) => {
+  const splat = (req.params as { splat?: string | string[] }).splat;
+  const rel = Array.isArray(splat) ? splat.join('/') : String(splat || '');
+  servePublishedProject(String(req.params.slug), rel, res);
 });
 
 app.patch('/api/self-build/:id', (req, res) => {
@@ -2710,6 +3626,8 @@ app.post('/api/chat/execute-plan', aiLimiter, async (req, res) => {
   const action = msg.executionPlan.action;
   let resultSummary = '';
   let ok = true;
+  let linkedMissionId: string | undefined;
+  const userSpeed = req.auth!.user.preferences.speedMode || 'fast';
   if (action.kind === 'plugin_action' && action.pluginId && action.action) {
     const out = await executePluginAction(req.auth!.ownerId, action.pluginId, action.action, action.params || {});
     ok = out.ok;
@@ -2717,24 +3635,46 @@ app.post('/api/chat/execute-plan', aiLimiter, async (req, res) => {
       ? `${out.summary}\n\n\`\`\`json\n${JSON.stringify(out.data, null, 2).slice(0, 4000)}\n\`\`\``
       : out.error || 'Plugin action failed.';
   } else if (action.originalMessage) {
-    const dispatched = await executeIntegratedRequest({
-      ownerId: req.auth!.ownerId,
-      text: action.originalMessage,
-      modelId: req.auth!.user.preferences.defaultModelId,
-      forceDispatch: false,
-    });
-    if (dispatched.handled) {
-      resultSummary = dispatched.summaryText;
-      msg.linkedArtifacts = dispatched.linkedArtifacts;
-    } else {
-      const reply = await runInteraction({
-        modelId: req.auth!.user.preferences.defaultModelId,
-        taskCategory: 'chat',
-        preferFast: (req.auth!.user.preferences.speedMode || 'fast') === 'fast',
-        input: [{ type: 'user_input', content: [{ type: 'text', text: action.originalMessage }] }],
-        systemInstruction: 'Carry out the approved plan concisely and clearly.',
+    const lowerOrig = action.originalMessage.toLowerCase();
+    const multiCount = [
+      /(research|investigate|compare|market|sources)/i.test(lowerOrig),
+      /(document|report|plan|roadmap|pdf|memo)/i.test(lowerOrig),
+      /(spreadsheet|csv|table|budget|matrix)/i.test(lowerOrig),
+      /(slide|presentation|deck|pptx)/i.test(lowerOrig),
+      /(build|create|code|app|website|project|module)/i.test(lowerOrig),
+      /(self[- ]build|upgrade rare|capability gap)/i.test(lowerOrig),
+      /(alarm|wifi|wi-fi|bluetooth|do not disturb|dnd)/i.test(lowerOrig),
+    ].filter(Boolean).length;
+    if (/\b(orchestrate|multi[- ]agent|autonomous mission|run mission)\b/i.test(lowerOrig) || multiCount >= 2) {
+      const mission = await createMission({
+        ownerId: req.auth!.ownerId,
+        objective: action.originalMessage,
+        preferredModelId: req.auth!.user.preferences.defaultModelId,
+        useAiPlanner: userSpeed !== 'fast',
+        autoStart: true,
       });
-      resultSummary = reply.interaction.output_text || 'Plan executed.';
+      linkedMissionId = mission.id;
+      resultSummary = `Launched **${mission.complexity.replace('_', ' ')} autonomous mission** (\`${mission.id}\`) with ${mission.teamStrategy.activeAgentIds.length} specialist agent(s) across ${mission.nodes.length} node(s).\n\n${mission.teamStrategy.summary}`;
+    } else {
+      const dispatched = await executeIntegratedRequest({
+        ownerId: req.auth!.ownerId,
+        text: action.originalMessage,
+        modelId: req.auth!.user.preferences.defaultModelId,
+        forceDispatch: false,
+      });
+      if (dispatched.handled) {
+        resultSummary = dispatched.summaryText;
+        msg.linkedArtifacts = dispatched.linkedArtifacts;
+      } else {
+        const reply = await runInteraction({
+          modelId: req.auth!.user.preferences.defaultModelId,
+          taskCategory: 'chat',
+          preferFast: userSpeed === 'fast',
+          input: [{ type: 'user_input', content: [{ type: 'text', text: action.originalMessage }] }],
+          systemInstruction: 'Carry out the approved plan concisely and clearly.',
+        });
+        resultSummary = reply.interaction.output_text || 'Plan executed.';
+      }
     }
   } else {
     resultSummary = 'Plan approved.';
@@ -2746,8 +3686,9 @@ app.post('/api/chat/execute-plan', aiLimiter, async (req, res) => {
     id: crypto.randomUUID(),
     role: 'assistant',
     text: ok ? resultSummary : `Plan execution failed: ${resultSummary}`,
-    modelUsed: action.pluginId ? `plugin:${action.pluginId}` : 'rare-executor',
+    modelUsed: linkedMissionId ? 'rare-orchestrator' : action.pluginId ? `plugin:${action.pluginId}` : 'rare-executor',
     linkedArtifacts: msg.linkedArtifacts,
+    linkedMissionId,
     createdAt: new Date().toISOString(),
   };
   thread.messages.push(followUp);
@@ -2796,6 +3737,8 @@ app.post('/api/chat/approve-action', aiLimiter, async (req, res) => {
   const action = msg.permissionRequest.action;
   let resultSummary = '';
   let ok = true;
+  let linkedMissionId: string | undefined;
+  const userSpeed = req.auth!.user.preferences.speedMode || 'fast';
   if (action.kind === 'plugin_action' && action.pluginId && action.action) {
     const out = await executePluginAction(req.auth!.ownerId, action.pluginId, action.action, action.params || {});
     ok = out.ok;
@@ -2803,24 +3746,46 @@ app.post('/api/chat/approve-action', aiLimiter, async (req, res) => {
       ? `${out.summary}\n\n\`\`\`json\n${JSON.stringify(out.data, null, 2).slice(0, 4000)}\n\`\`\``
       : out.error || 'Plugin action failed.';
   } else if (action.originalMessage) {
-    const dispatched = await executeIntegratedRequest({
-      ownerId: req.auth!.ownerId,
-      text: action.originalMessage,
-      modelId: req.auth!.user.preferences.defaultModelId,
-      forceDispatch: false,
-    });
-    if (dispatched.handled) {
-      resultSummary = dispatched.summaryText;
-      msg.linkedArtifacts = dispatched.linkedArtifacts;
-    } else {
-      const reply = await runInteraction({
-        modelId: req.auth!.user.preferences.defaultModelId,
-        taskCategory: 'chat',
-        preferFast: (req.auth!.user.preferences.speedMode || 'fast') === 'fast',
-        input: [{ type: 'user_input', content: [{ type: 'text', text: action.originalMessage }] }],
-        systemInstruction: 'The user approved this request. Respond concisely and truthfully about platform capabilities.',
+    const lowerOrig = action.originalMessage.toLowerCase();
+    const multiCount = [
+      /(research|investigate|compare|market|sources)/i.test(lowerOrig),
+      /(document|report|plan|roadmap|pdf|memo)/i.test(lowerOrig),
+      /(spreadsheet|csv|table|budget|matrix)/i.test(lowerOrig),
+      /(slide|presentation|deck|pptx)/i.test(lowerOrig),
+      /(build|create|code|app|website|project|module)/i.test(lowerOrig),
+      /(self[- ]build|upgrade rare|capability gap)/i.test(lowerOrig),
+      /(alarm|wifi|wi-fi|bluetooth|do not disturb|dnd)/i.test(lowerOrig),
+    ].filter(Boolean).length;
+    if (/\b(orchestrate|multi[- ]agent|autonomous mission|run mission)\b/i.test(lowerOrig) || multiCount >= 2) {
+      const mission = await createMission({
+        ownerId: req.auth!.ownerId,
+        objective: action.originalMessage,
+        preferredModelId: req.auth!.user.preferences.defaultModelId,
+        useAiPlanner: userSpeed !== 'fast',
+        autoStart: true,
       });
-      resultSummary = reply.interaction.output_text || 'Completed.';
+      linkedMissionId = mission.id;
+      resultSummary = `Approved and launched **${mission.complexity.replace('_', ' ')} autonomous mission** (\`${mission.id}\`) with ${mission.teamStrategy.activeAgentIds.length} specialist agent(s).\n\n${mission.teamStrategy.summary}`;
+    } else {
+      const dispatched = await executeIntegratedRequest({
+        ownerId: req.auth!.ownerId,
+        text: action.originalMessage,
+        modelId: req.auth!.user.preferences.defaultModelId,
+        forceDispatch: false,
+      });
+      if (dispatched.handled) {
+        resultSummary = dispatched.summaryText;
+        msg.linkedArtifacts = dispatched.linkedArtifacts;
+      } else {
+        const reply = await runInteraction({
+          modelId: req.auth!.user.preferences.defaultModelId,
+          taskCategory: 'chat',
+          preferFast: userSpeed === 'fast',
+          input: [{ type: 'user_input', content: [{ type: 'text', text: action.originalMessage }] }],
+          systemInstruction: 'The user approved this request. Respond concisely and truthfully about platform capabilities.',
+        });
+        resultSummary = reply.interaction.output_text || 'Completed.';
+      }
     }
   }
 
@@ -2830,8 +3795,9 @@ app.post('/api/chat/approve-action', aiLimiter, async (req, res) => {
     id: crypto.randomUUID(),
     role: 'assistant',
     text: ok ? resultSummary : `Action failed: ${resultSummary}`,
-    modelUsed: action.pluginId ? `plugin:${action.pluginId}` : 'rare-executor',
+    modelUsed: linkedMissionId ? 'rare-orchestrator' : action.pluginId ? `plugin:${action.pluginId}` : 'rare-executor',
     linkedArtifacts: msg.linkedArtifacts,
+    linkedMissionId,
     createdAt: new Date().toISOString(),
   };
   thread.messages.push(followUp);
@@ -3204,15 +4170,21 @@ app.use('/api/*', (_req, res) => {
   res.status(404).json({ error: 'API endpoint not found.' });
 });
 
-app.use((err: Error, _req: Request, res: Response, _next: NextFunction) => {
+app.use((err: Error, req: Request, res: Response, _next: NextFunction) => {
   const status = err.message.includes('File too large') ? 413 : 400;
+  recordRuntimeError(`http:${req.method} ${req.path}`, `[HTTP ${status}] ${err.message || 'Invalid request.'}`);
   res.status(status).json({ error: err.message || 'Invalid request.' });
 });
 
 // ---------------------------------------------------------------------------
 // Live Voice Call WebSocket Bridge (gemini-4-live, v1beta)
 // ---------------------------------------------------------------------------
-function resolveWsIdentity(req: http.IncomingMessage): { assistantName: string; preferredUserName: string; voiceName: string } {
+function resolveWsIdentity(req: http.IncomingMessage): {
+  ownerId?: string;
+  assistantName: string;
+  preferredUserName: string;
+  voiceName: string;
+} {
   let voiceFromQuery = '';
   try {
     const parsedUrl = new URL(req.url || '/api/live/voice', 'http://localhost');
@@ -3234,6 +4206,7 @@ function resolveWsIdentity(req: http.IncomingMessage): { assistantName: string; 
       const prefs = store.users[ownerId].profile.preferences;
       const savedVoice = prefs.voiceName && ALLOWED_VOICES.has(prefs.voiceName) ? prefs.voiceName : 'Zephyr';
       return {
+        ownerId,
         assistantName: prefs.assistantName || 'Rare',
         preferredUserName: prefs.preferredUserName || '',
         voiceName: voiceFromQuery || savedVoice,
@@ -3245,6 +4218,7 @@ function resolveWsIdentity(req: http.IncomingMessage): { assistantName: string; 
       const prefs = store.users[guestId].profile.preferences;
       const savedVoice = prefs.voiceName && ALLOWED_VOICES.has(prefs.voiceName) ? prefs.voiceName : 'Zephyr';
       return {
+        ownerId: guestId,
         assistantName: prefs.assistantName || 'Rare',
         preferredUserName: prefs.preferredUserName || '',
         voiceName: voiceFromQuery || savedVoice,
@@ -3293,69 +4267,93 @@ async function startServer() {
 
     try {
       const liveAi = getLiveAiClient();
+      const speechContext = identity.ownerId ? buildSpeechPromptContext(identity.ownerId) : '';
       const systemPrompt = [
         `You are ${identity.assistantName}, a friendly, warm, natural personal AI assistant on a live two-way voice call.`,
         identity.preferredUserName
           ? `Call the user "${identity.preferredUserName}".`
           : 'Speak naturally, warmly, and concisely like a real phone call.',
+        speechContext ? `Adapt your listening and transcription to this speaker's profile:\n${speechContext}` : '',
         'Keep replies brief and conversational (1-3 sentences unless asked for detail). Never claim to control physical phone hardware outside the web workspace.',
-      ].join(' ');
+      ].filter(Boolean).join(' ');
 
       safeSend({ type: 'status', status: 'connecting', assistantName: identity.assistantName, voiceName: identity.voiceName });
 
-      session = await liveAi.live.connect({
-        model: 'gemini-4-live',
-        config: {
-          responseModalities: [Modality.AUDIO],
-          inputAudioTranscription: {},
-          outputAudioTranscription: {},
-          speechConfig: {
-            voiceConfig: { prebuiltVoiceConfig: { voiceName: identity.voiceName } },
-          },
-          systemInstruction: {
-            parts: [{ text: systemPrompt }],
-          },
-        },
-        callbacks: {
-          onopen: () => {
-            safeSend({ type: 'status', status: 'connected', assistantName: identity.assistantName });
-          },
-          onmessage: (message: LiveServerMessage) => {
-            if (closed) return;
-            const sc = message.serverContent;
-            if (!sc) return;
-            if (sc.interrupted) {
-              safeSend({ type: 'interrupted' });
-            }
-            if (sc.inputTranscription?.text) {
-              safeSend({ type: 'input_transcript', text: sc.inputTranscription.text });
-            }
-            if (sc.outputTranscription?.text) {
-              safeSend({ type: 'output_transcript', text: sc.outputTranscription.text });
-            }
-            const parts = sc.modelTurn?.parts;
-            if (Array.isArray(parts)) {
-              for (const part of parts) {
-                if (part.inlineData?.data) {
-                  safeSend({ type: 'audio', data: part.inlineData.data, mimeType: part.inlineData.mimeType || 'audio/pcm;rate=24000' });
+      const liveCandidates = getOrderedSpecialistModels('live_voice');
+      let lastLiveErr: unknown;
+      for (const liveModel of liveCandidates) {
+        try {
+          session = await liveAi.live.connect({
+            model: liveModel,
+            config: {
+              responseModalities: [Modality.AUDIO],
+              inputAudioTranscription: {},
+              outputAudioTranscription: {},
+              speechConfig: {
+                voiceConfig: { prebuiltVoiceConfig: { voiceName: identity.voiceName } },
+              },
+              systemInstruction: {
+                parts: [{ text: systemPrompt }],
+              },
+            },
+            callbacks: {
+              onopen: () => {
+                safeSend({ type: 'status', status: 'connected', assistantName: identity.assistantName, modelUsed: liveModel });
+              },
+              onmessage: (message: LiveServerMessage) => {
+                if (closed) return;
+                const sc = message.serverContent;
+                if (!sc) return;
+                if (sc.interrupted) {
+                  safeSend({ type: 'interrupted' });
                 }
-              }
-            }
-            if (sc.turnComplete) {
-              safeSend({ type: 'turn_complete' });
-            }
-          },
-          onerror: (err: unknown) => {
-            const msg = err instanceof Error ? err.message : 'Live voice session error.';
-            safeSend({ type: 'error', message: msg });
-          },
-          onclose: () => {
-            if (!closed) {
-              safeSend({ type: 'status', status: 'disconnected' });
-            }
-          },
-        },
-      });
+                if (sc.inputTranscription?.text) {
+                  const rawInput = sc.inputTranscription.text;
+                  const adapted = identity.ownerId
+                    ? applyLearnedSpeechCorrections(identity.ownerId, rawInput, { trackTranscription: false })
+                    : { text: rawInput, rawText: rawInput, applied: [] };
+                  safeSend({
+                    type: 'input_transcript',
+                    text: adapted.text,
+                    rawText: adapted.rawText,
+                    appliedCorrections: adapted.applied,
+                  });
+                }
+                if (sc.outputTranscription?.text) {
+                  safeSend({ type: 'output_transcript', text: sc.outputTranscription.text });
+                }
+                const parts = sc.modelTurn?.parts;
+                if (Array.isArray(parts)) {
+                  for (const part of parts) {
+                    if (part.inlineData?.data) {
+                      safeSend({ type: 'audio', data: part.inlineData.data, mimeType: part.inlineData.mimeType || 'audio/pcm;rate=24000' });
+                    }
+                  }
+                }
+                if (sc.turnComplete) {
+                  safeSend({ type: 'turn_complete' });
+                }
+              },
+              onerror: (err: unknown) => {
+                const msg = err instanceof Error ? err.message : 'Live voice session error.';
+                safeSend({ type: 'error', message: msg });
+              },
+              onclose: () => {
+                if (!closed) {
+                  safeSend({ type: 'status', status: 'disconnected' });
+                }
+              },
+            },
+          });
+          lastLiveErr = undefined;
+          break;
+        } catch (connErr) {
+          lastLiveErr = connErr;
+        }
+      }
+      if (!session) {
+        throw lastLiveErr instanceof Error ? lastLiveErr : new Error('Could not connect any live voice model.');
+      }
     } catch (err) {
       const classified = classifyUpstreamError(err);
       safeSend({ type: 'error', message: classified.message });

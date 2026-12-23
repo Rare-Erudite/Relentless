@@ -14,6 +14,7 @@ import type {
   ResearchReport,
   SelfBuildProposal,
   SoftwareProject,
+  SpeechProfile,
   StudioArtifact,
   TestSuiteRun,
   UserProfile,
@@ -52,6 +53,15 @@ export interface RareStoreData {
   proposals: Record<string, SelfBuildProposal>;
   studioArtifacts: Record<string, StudioArtifact>;
   voiceProfiles: Record<string, VoiceCloneProfile>;
+  speechProfiles?: Record<string, SpeechProfile>;
+  sharedChats?: Record<string, {
+    id: string;
+    ownerId: string;
+    threadId: string;
+    title: string;
+    messages: Array<{ role: 'user' | 'assistant'; text: string; createdAt: string; modelUsed?: string }>;
+    createdAt: string;
+  }>;
   deviceStates: Record<string, DeviceSandboxState>;
   userIntegrations: Record<string, string[]>;
   customPlugins?: Record<string, Array<{
@@ -73,6 +83,7 @@ export interface RareStoreData {
     encryptedToken?: string;
   }>>;
   auditLog: AuditEntry[];
+  migratedDefaultModelAuto?: boolean;
 }
 
 const DATA_DIR = path.resolve(process.cwd(), 'data');
@@ -97,6 +108,8 @@ function createDefaultData(): RareStoreData {
     proposals: {},
     studioArtifacts: {},
     voiceProfiles: {},
+    speechProfiles: {},
+    sharedChats: {},
     deviceStates: {},
     userIntegrations: {},
     customPlugins: {},
@@ -287,6 +300,17 @@ export function loadStore(): RareStoreData {
     cache = { ...createDefaultData(), ...parsed };
   } catch {
     cache = createDefaultData();
+  }
+  if (!cache.migratedDefaultModelAuto) {
+    let changed = false;
+    for (const rec of Object.values(cache.users || {})) {
+      if (rec?.profile?.preferences?.defaultModelId === 'gemini-helium') {
+        rec.profile.preferences.defaultModelId = 'auto';
+        changed = true;
+      }
+    }
+    cache.migratedDefaultModelAuto = true;
+    if (changed || fs.existsSync(STORE_FILE)) persistStore();
   }
   return cache;
 }
